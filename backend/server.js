@@ -1,0 +1,38 @@
+const express = require('express');
+const cors = require('cors');
+require('dotenv').config();
+const app = express();
+const PORT = 5000; // dotenv later
+const connectDB = require('./config/db');
+
+connectDB()
+
+app.use(cors());
+app.use(express.json());
+// USER ROUGH SCHEMA (i made this with mongo in mind, but if we really want to use sql we can change it later)
+// { userID: , email: 'example', password: 'example123', isAdmin: false, adminOf: [] , memberOf: [], favoritedEvents: []}
+
+// EVENT ROUGH SCHEMA
+// { eventID: , eventName: 'example', date: 'MM/DD/YYYY', startTime: "HH:MI:SS", endTime: "HH:MI:SS", RSVPNeeded: true,
+// location: 'example location',description: 'example event', tags: ['tag1', 'tag2'], createdBy: userID, muLifeLink: 'example link'}
+
+// the timestamp actually also includes the day in sql if we are using that, not sure the best way to deal with it, mabye pass in time as string ? 
+
+// the arrays can be done as foreign keys in sql, i believe, so there will have to be a table for tags, groups, users, events etc.
+
+// there are all just dummy api calls, feel free to remove them for your branch when you start passing in and out data
+// For now, data should roughly look like this, feel free to message the groupchat if you think something should be altered
+
+
+
+const authRoutes = require('./routes/authRoutes');
+const dataRoutes = require('./routes/dataRoutes');
+console.log('authRoutes:', authRoutes);
+console.log('dataRoutes:', dataRoutes);
+
+app.use('/api/auth', authRoutes);
+app.use('/api/data', dataRoutes);
+
+app.listen(PORT, () => {
+  console.log(`PORT:${PORT}`);
+});
