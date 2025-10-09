@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+//const mongoose = require("../config/db.js")
 
 const dataSchema = new mongoose.Schema({
   eventName: {
@@ -47,9 +48,3 @@ const dataSchema = new mongoose.Schema({
 // this is just a demo schema, change it to whatever you want
 
 module.exports = mongoose.model('Data', dataSchema); 
-
-
-const mongoose = require('mongoose');
-
-
-module.exports = mongoose.model('Event', eventSchema);
