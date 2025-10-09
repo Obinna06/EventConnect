@@ -27,8 +27,6 @@ app.use(express.json());
 
 const authRoutes = require('./routes/authRoutes');
 const dataRoutes = require('./routes/dataRoutes');
-console.log('authRoutes:', authRoutes);
-console.log('dataRoutes:', dataRoutes);
 
 app.use('/api/auth', authRoutes);
 app.use('/api/data', dataRoutes);
