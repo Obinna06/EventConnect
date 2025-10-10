@@ -124,3 +124,35 @@ exports.searchEvents = async (req, res) => {
         });
     }
 };
+
+/**
+ * Get All Available Tags
+ * Returns a list of all unique tags across all events
+ * Useful for populating filter dropdowns
+ */
+exports.getAllTags = async (req, res) => {
+    try {
+        //Use aggregation to get all unique tags
+        const tags = await Data.aggregate([
+            { $unwind: "$tags" }, //Separate each tag into its own document
+            { $group: { _id: "$tags" } }, //Group by tag to get unique values
+            { $project: { _id: 1 } } //Sort alphabetically
+        ]);
+
+        //Extract just the tag values
+        const tagList = tags.map(tag => tag._id);
+
+        res.status(200).json({
+            success: true,
+            count: tagList.length,
+            data: tagList,
+        });
+    } catch (error) {
+        console.error('Get tags error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Error fetching tags',
+            error: error.message
+        });
+    }
+};
