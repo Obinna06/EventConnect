@@ -42,6 +42,11 @@ const dataSchema = new mongoose.Schema({
   muLifeLink: {
     type: String,
   },
+  clubId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'club',
+    required: true,
+  }
 }, {
   timestamps: true, // Adds createdAt and updatedAt
 });

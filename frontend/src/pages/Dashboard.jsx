@@ -1,5 +1,6 @@
 import {useState , useEffect} from "react";
 import Square from "../components/Square";
+import SquareHolder from "../components/SquareHolder";
 function Dashboard() {
 
     const [data, setData] = useState(null);
@@ -22,13 +23,20 @@ function Dashboard() {
         <div>
             <h1>Dashboard</h1>
             {data ? (
-                <ul>
-                    {data.map((item) => (
-                        <li key={item._id}>
-                            <Square obj={item} />
-                        </li>
-                    ))}
-                </ul>
+
+                // This is where we will map through the data and create squares for each event
+                // For now, i am simply printing the data to the console
+                // it is another task to make it so the proper display shows up when clicked
+                // To do this, i would advise getting the id of the event, and then using that to fetch the data for that event
+                // I am currently printing that id to the console when clicked, so you can see how to do it
+                // Ferdia
+
+                <SquareHolder tasks={data} onTaskClick={(data) => {
+                console.log('Task clicked:', data);
+                console.log('Task ID:', data._id);
+                console.log('Task name:', data.eventName);
+                }}/>
+
             ) : (
                 <p>Loading data...</p>
             )}
@@ -37,6 +45,9 @@ function Dashboard() {
 }
 
 export default Dashboard;
+
+// I HAVE PUT THE CURRENT TASK SCHEMA BELOW, IT IS IN JSON FORMAT
+// USE THE NAMES ON THE LEFT HAND SIDE TO GRAB THE DATA FROM AN OBJECT
 
 // {
 //     "_id":{"$oid":"68e7deb66c1c8cb3254a235c"},
@@ -50,4 +61,5 @@ export default Dashboard;
 //     "tags":["commuter","stem","sport"],
 //     "createdBy":{"$oid":"6712345678901234567890ab"},
 //     "muLifeLink":"https://mulife.ie"
+//     "clubId": {"$oid":"68e8ee4fcb948e0ad9fd4120"} //THIS LINKS TO SEPERATE MONGODB DATABASE FOR CLUBS
 // }
