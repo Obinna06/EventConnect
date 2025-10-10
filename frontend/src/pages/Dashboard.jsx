@@ -21,7 +21,6 @@ function Dashboard() {
 
     return (
         <div>
-            <h1>Dashboard</h1>
             {data ? (
 
                 // This is where we will map through the data and create squares for each event
@@ -63,3 +62,7 @@ export default Dashboard;
 //     "muLifeLink":"https://mulife.ie"
 //     "clubId": {"$oid":"68e8ee4fcb948e0ad9fd4120"} //THIS LINKS TO SEPERATE MONGODB DATABASE FOR CLUBS
 // }
+
+// each lookup will take the clubId from the event and match it to the _id in the clubs collection
+// then it will add a "club" field to the event containing the matched club document
+// so you can access the club data like event.club.name, event.club.description, etc.
