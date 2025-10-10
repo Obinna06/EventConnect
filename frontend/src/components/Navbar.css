@@ -1,0 +1,234 @@
+/* Navbar.css
+    Responsive, accessible navbar with light/dark variables, hover/focus styles and a mobile hamburger.
+*/
+
+:root {
+  --nav-height: 64px;
+  --bg: #cfcfcfbb;
+  --fg: #111827;
+  --muted: #6b7280;
+  --accent: #2563eb;
+  --accent-contrast: #ffffff;
+  --shadow: 0 2px 8px rgba(16, 24, 40, 0.06);
+  --transition: 200ms ease;
+}
+
+[data-theme="dark"] {
+  --bg: #0b1220;
+  --fg: #ffffff;
+  --muted: #9aa6bb;
+  --accent: #60a5fa;
+  --accent-contrast: #0b1220;
+  --shadow: 0 2px 10px rgba(2, 6, 23, 0.7);
+}
+
+/* Root navbar */
+.navbar {
+  width: 100%;
+  height: var(--nav-height);
+  background: var(--bg);
+  color: var(--fg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow);
+  position: relative;
+  z-index: 1000;
+}
+
+/* horizontal container to constrain content */
+.navbar .container {
+  width: 100%;
+  max-width: 1100px;
+  padding: 0 1rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  justify-content: space-between;
+}
+
+/* Brand / logo */
+.navbar .brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-decoration: none;
+  color: inherit;
+  font-weight: 700;
+  font-size: 1.125rem;
+  letter-spacing: -0.01em;
+}
+.navbar .brand img {
+  height: 36px;
+  width: auto;
+  display: block;
+}
+
+/* Nav links (desktop) */
+.navbar .nav-links {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.navbar .nav-item {
+  margin: 0;
+}
+.navbar .nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  color: var(--fg);
+  text-decoration: none;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  transition: background var(--transition), color var(--transition), transform var(--transition);
+}
+.navbar .nav-link:hover,
+.navbar .nav-link:focus {
+  background: rgba(37, 99, 235, 0.06); /* subtle accent tint */
+  outline: none;
+  transform: translateY(-1px);
+}
+.navbar .nav-link--muted {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* Active / primary CTA */
+.navbar .btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.45rem 0.9rem;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.12);
+  transition: transform var(--transition), box-shadow var(--transition), opacity var(--transition);
+}
+.navbar .btn:hover,
+.navbar .btn:focus {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(37, 99, 235, 0.16);
+  opacity: 0.98;
+}
+
+/* Hamburger (mobile) */
+.navbar .hamburger {
+  display: none;
+  background: transparent;
+  border: none;
+  padding: 0.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--fg);
+}
+.navbar .hamburger:focus {
+  outline: 2px solid rgba(37, 99, 235, 0.18);
+}
+
+/* Mobile menu (hidden by default) */
+.mobile-menu {
+  display: none;
+}
+
+/* Dropdown caret indicator for items with children */
+.navbar .caret {
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 6px solid var(--muted);
+  margin-left: 6px;
+  transition: transform var(--transition);
+}
+
+/* Small screens */
+@media (max-width: 880px) {
+  .navbar .nav-links,
+  .navbar .btn {
+     display: none;
+  }
+
+  .navbar .hamburger {
+     display: inline-flex;
+     align-items: center;
+     justify-content: center;
+  }
+
+  .mobile-menu {
+     position: absolute;
+     top: calc(var(--nav-height) + 8px);
+     right: 1rem;
+     left: 1rem;
+     background: var(--bg);
+     border-radius: 12px;
+     box-shadow: var(--shadow);
+     padding: 0.5rem;
+     display: none;
+     flex-direction: column;
+     gap: 0.25rem;
+     transform-origin: top right;
+     transition: transform var(--transition), opacity var(--transition);
+  }
+
+  .mobile-menu.open {
+     display: flex;
+     transform: scaleY(1);
+     opacity: 1;
+  }
+
+  .mobile-menu .nav-link {
+     padding: 0.75rem;
+     width: 100%;
+  }
+
+  /* full width CTA at bottom of menu */
+  .mobile-menu .btn {
+     width: 100%;
+     justify-content: center;
+  }
+}
+
+/* Utility: small, subtle separators in menus */
+.nav-separator {
+  height: 1px;
+  background: rgba(0,0,0,0.05);
+  margin: 0.375rem 0;
+}
+
+/* Focus visibility for keyboard users */
+:focus {
+  outline: none;
+}
+:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.18);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Optional sticky modifier */
+.navbar.navbar--sticky {
+  position: sticky;
+  top: 0;
+  backdrop-filter: blur(6px);
+}
+
+/* Compact variant */
+.navbar.navbar--compact {
+  height: 52px;
+  font-size: 0.95rem;
+}
+
+/* Small utility classes */
+.nav-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}

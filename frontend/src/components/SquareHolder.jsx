@@ -1,6 +1,6 @@
 import React from "react";
 import Square from "./Square";
-
+import './SquareHolder.css';
 /**
  * SquareHolder
  *
@@ -32,7 +32,7 @@ const SquareHolder = ({ tasks = [], minItemWidth = 220, gap = 12, onTaskClick = 
     };
 
     return (
-        <div style={containerStyle}>
+        <div className="squareholder" style={containerStyle}>
             
             {tasks.map((task) => {
                 // Use logical OR to derive a stable key (avoids nullish operator compatibility issues).
