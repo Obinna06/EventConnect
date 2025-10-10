@@ -1,4 +1,4 @@
-
+import TagPill from './TagPill';
 import parseDay from '../utils/dayParser';
 import parseTime from '../utils/timeParser';
 import reactLogo from '../assets/react.svg';
@@ -47,22 +47,31 @@ const Square = ({ obj = {}, onClick = () => {} }) => {
                     <h3 className="text-lg font-semibold">{eventName}</h3>
                     <h4 className="text-sm text-gray-500">{clubName}</h4>
 
-                    <p className="text-sm"><span className="font-medium">{parseDay(obj.date)}</span></p>
+                    <p className="text-sm"><span className="font-medium">{parseDay(date)}</span></p>
                     
                     <p className="text-sm">Date: <span className="font-medium">{date}</span></p>
                     <p className="text-sm">
                         Time: <span className="font-medium">{parseTime(startTime)}{parseTime(startTime) && parseTime(endTime) ? ` - ${parseTime(endTime)}` : ''}</span>
                     </p>
                     <p className="text-sm">Location: <span className="font-medium">{location}</span></p>
+
                 </div>
-            </div>
+            
+
+            {Array.isArray(obj.tags) && obj.tags.length > 0 && (
+                    <div className="tags-container mt-2 flex flex-wrap gap-2">
+                        {obj.tags.map((tag, i) => (
+                            <TagPill tag={tag} />
+                        ))}
+                    </div>
+                )} </div>
+        
+            
+
         </div>
     );
 };
 
-
-                // <p>Date: {}</p>
-                // <p>Time: {parseTime(obj.startTime)} - {parseTime(obj.endTime)}</p>
 export default Square;
 
 // {
