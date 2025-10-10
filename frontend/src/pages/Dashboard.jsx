@@ -21,6 +21,7 @@ function Dashboard() {
 
     return (
         <div>
+            <h1 className = 'text-red-500'>   Dashboard</h1>
             {data ? (
 
                 // This is where we will map through the data and create squares for each event
