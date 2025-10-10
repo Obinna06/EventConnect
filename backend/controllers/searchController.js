@@ -180,3 +180,86 @@ exports.getAllClubs = async (req, res) => {
         });
     }   
 };
+
+/**
+ * Advanced Filter with Multiple Criteria
+ * More structured approach to filtering 
+ * Accepts a JSON body with filter criteria
+ */
+exports.advancedFilter = async (req, res) => {
+    try {
+        const filters = req.body;
+
+        let pipeline = [];
+
+        //Join with clubs
+        pipeline.push({
+            $lookup: {
+                from: "clubs",
+                localField: "clubId",
+                foreignField: "_id",
+                as: "club"
+            }
+        });
+
+        //Unwind the club array
+        pipeline.push({
+            $unwind: {
+                path: "$club",
+                preserveNullAndEmptyArrays: true,
+            }
+        });
+        //Build match conditions from request body
+        let matchConditions = {};
+
+        //Handle multiple tags (must match ALL tags)
+        if (filters.tags && Array.isArray(filters.tags) && filters.tags.length > 0) {
+            matchConditions.tags = { $all: filters.tags };
+        }
+
+        //Handle club IDs
+        if (filters.clubIds && Array.isArray(filters.clubIds) && filters.clubIds.length > 0) {
+            matchConditions.clubId = { $in: filters.clubIds };
+        }
+
+        //Date range filter
+        if (filters.dateFrom || filters.dateTo) {
+            matchConditions.date = {};
+            if (filters.dateFrom) {
+                matchConditions.date.$gte = filters.dateFrom;
+            }
+            if (filters.dateTo) {
+                matchConditions.date.$lte = filters.dateTo;
+            }
+        }
+
+        //RSVP filter
+        if (filters.RSVPNeeded !== undefined) {
+            matchConditions.RSVPNeeded = filters.RSVPNeeded;
+        }
+
+        if (Object.keys(matchConditions).length > 0) {
+            pipeline.push({ $match: matchConditions });
+        }
+
+        //Sort by date and start time (most recent first)
+        pipeline.push({
+            $sort: { date: 1, startTime: 1 }
+        });
+
+        const events = await Data.aggregate(pipeline);
+
+        res.status(200).json({
+            success: true,
+            count: events.length,
+            data: events
+        });
+    } catch (error) {
+        console.error('Advanced filter error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Error applying events',
+            error: error.message
+        });
+    }
+};
