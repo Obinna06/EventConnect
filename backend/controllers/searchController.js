@@ -156,3 +156,27 @@ exports.getAllTags = async (req, res) => {
         });
     }
 };
+
+/**
+ * Get All Clubs
+ * Returns a list of all clubs
+ * Useful for populating club filter dropdowns
+ */
+exports.getAllClubs = async (req, res) => {
+    try {
+        const clubs = await Club.find({}).select('name description logo').sort({ name: 1 });
+
+        res.status(200).json({
+            success: true,
+            count: clubs.length,
+            data: clubs
+        });
+    } catch (error) {
+        console.error('Get clubs error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Error fetching clubs',
+            error: error.message
+        });
+    }   
+};
