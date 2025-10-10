@@ -15,3 +15,112 @@ const Club = require('../models/club');
  * 
  * Example: GET /api/search?keyword=meeting&tags=stem,sport&date=12/12/2025
  */
+exports.searchEvents = async (req, res) => {
+    try {
+        const {
+            keyword, //General Search Term
+            tags, //Comma-separated list of tags
+            clubName, //Specific club name
+            date, //Event Date filter
+            startTime, //Start Time filter
+            endTime, //End Time filter
+            location, //Location search
+            RSVPNeeded, //RSVP filter
+        } = req.query;
+
+        //Build the aggregation pipeline
+        let pipeline = [];
+
+        //Step 1: Join with clubs collection to get club details
+        pipeline.push({
+            $lookup: {
+                from: "clubs",
+                localField: "clubId",
+                foreignField: "_id",
+                as: "club",
+            },
+        });
+
+        //Step 2: Unwind the club array (convert array to object)
+        pipeline.push({
+            $unwind: {
+                path: "$club",
+                preserveNullAndEmptyArrays: true,
+            },
+        });
+
+        //Step 3: Build match conditions
+        let matchConditions = {};
+
+        //Keyword search - searches across event name, description and club name
+        if (keyword) {
+            matchConditions.$or = [
+                { eventName: { $regex: keyword, $options: "i" } }, //case-insensitive regex
+                { description: { $regex: keyword, $options: "i" } },
+                { "club.name": { $regex: keyword, $options: "i" } },
+            ];
+        }
+
+        //Tags filter - matches events that have ANY of the specified tags
+        if (tags) {
+            const tagArray = tags.split(',').map(tag => tag.trim());
+            matchConditions.tags = { $in: tagArray };
+        }
+
+        //Club name filter - exact match (case-insensitive)
+        if (clubName) {
+            matchConditions["club.name"] = { $regex: clubName, $options: "i" };
+        }
+
+        //Date filter - exact date match
+        if (date) {
+            matchConditions.date = date;
+        }
+
+        //Start time filter - events ending at or before specified time
+        if (startTime) {
+            matchConditions.startTime = { $gte: startTime };
+        }
+
+        //End time filter - events ending at or before specified time
+        if (endTime) {
+            matchConditions.endTime = { $lte: endTime };
+        }
+
+        //Location filter - partial match (case-insensitive)
+        if (location) {
+            matchConditions.location = { $regex: location, $options: "i" };
+        }
+
+        //RSVP filter - boolean match
+        if (RSVPNeeded !== undefined) {
+            matchConditions.RSVPNeeded = RSVPNeeded === 'true';
+        }
+
+        //Add match stage if there are any conditions
+        if (Object.keys(matchConditions).length > 0) {
+            pipeline.push({ $match: matchConditions });
+        }
+
+        //Step 4: Sort by date and start time (most recent first)
+        pipeline.push({
+            $sort: { date: 1, startTime: 1 }
+        });
+
+        //Execute the aggregation pipeline
+        const events = await Data.aggregate(pipeline);
+
+        res.status(200).json({
+            success: true,
+            count: events.length,
+            data: events,
+        });
+    } catch (error) {
+        console.error('Search error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Error searching events',
+            error: error.message
+        });
+    }
+};
