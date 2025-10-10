@@ -1,4 +1,4 @@
-import './Square.css';
+
 import parseDay from '../utils/dayParser';
 import parseTime from '../utils/timeParser';
 import reactLogo from '../assets/react.svg';
@@ -41,8 +41,8 @@ const Square = ({ obj = {}, onClick = () => {} }) => {
             }}
             className="cursor-pointer w-full"
         >
-            <div className="bg-card card-hover p-4 rounded-lg shadow-md w-full h-full animate-fade-in flex flex-col items-center gap-4">
-                <img src={reactLogo} alt="event" className="w-16 h-16 object-contain" />
+            <div className="bg-card card-hover p-4 rounded-lg shadow-lg w-full h-full animate-fade-in flex flex-col items-center gap-4">
+                <img src={reactLogo} alt="event" className="w-70 h-30 object-contain" />
                 <div className="square-content text-center">
                     <h3 className="text-lg font-semibold">{eventName}</h3>
                     <h4 className="text-sm text-gray-500">{clubName}</h4>

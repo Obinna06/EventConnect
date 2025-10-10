@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { ThemeToggle } from "./ThemeToggle";
 
 // Note: If you have custom classes or color tokens in index.css (e.g. bg-primary, text-primary-foreground),
 // this component references them. Tailwind fallbacks are included where sensible.
@@ -23,22 +24,8 @@ export default function Navbar() {
                                             bg-primary text-primary-foreground
                                                      bg-blue-600 text-white"
                             >
+                            <ThemeToggle/>
 
-                                <svg
-                                    className="w-5 h-5"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    aria-hidden="true"
-                                >
-                                    <path
-                                        d="M3 12h18M12 3v18"
-                                        stroke="currentColor"
-                                        strokeWidth="1.5"
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                    />
-                                </svg>
                             </div>
                             <span className="ml-3 text-lg font-semibold tracking-wide text-gray-900">
                                 <span className="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 bg-clip-text text-transparent">
@@ -49,25 +36,20 @@ export default function Navbar() {
                     </div>
 
                     {/* Desktop links */}
+                    {/* <p className="text-sm"><span className="font-medium">{parseDay(obj.date)}</span></p> */}
                     <div className="hidden sm:flex sm:items-center sm:space-x-6">
                         <a
-                            href="/dashboard"
-                            className="text-sm font-medium text-gray-700 hover:text-gray-900
-                                                 px-2 py-1 rounded-md"
+                            href="/dashboard" className="text-sm font-medium  px-2 py-1 rounded-md"
                         >
                             Home
                         </a>
                         <a
-                            href="/Favorites"
-                            className="text-sm font-medium text-gray-700 hover:text-gray-900
-                                                 px-2 py-1 rounded-md"
+                            href="/Favorites" className="text-sm font-medium  px-2 py-1 rounded-md"
                         >
                             Favorites
                         </a>
                         <a
-                            href="/attendees"
-                            className="text-sm font-medium text-gray-700 hover:text-gray-900
-                                                 px-2 py-1 rounded-md"
+                            href="/attendees" className="text-sm font-medium  px-2 py-1 rounded-md"
                         >
                             My Profile
                         </a>
