@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+//const mongoose = require("../config/db.js")
 
 const dataSchema = new mongoose.Schema({
   eventName: {
@@ -41,15 +42,14 @@ const dataSchema = new mongoose.Schema({
   muLifeLink: {
     type: String,
   },
+  clubId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'club',
+    required: true,
+  }
 }, {
   timestamps: true, // Adds createdAt and updatedAt
 });
 // this is just a demo schema, change it to whatever you want
 
 module.exports = mongoose.model('Data', dataSchema); 
-
-
-const mongoose = require('mongoose');
-
-
-module.exports = mongoose.model('Event', eventSchema);
