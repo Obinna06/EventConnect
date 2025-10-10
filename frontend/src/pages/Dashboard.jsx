@@ -21,7 +21,7 @@ function Dashboard() {
 
     return (
         <div>
-            <Navbar />
+            <Navbar/>
             {data ? (
 
                 // This is where we will map through the data and create squares for each event
