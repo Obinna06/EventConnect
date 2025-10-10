@@ -1,5 +1,5 @@
 import {useState , useEffect} from "react";
-import Square from "../components/Square";
+import Navbar from "../components/Navbar";
 import SquareHolder from "../components/SquareHolder";
 function Dashboard() {
 
@@ -21,7 +21,7 @@ function Dashboard() {
 
     return (
         <div>
-            <h1 className = 'text-red-500'>   Dashboard</h1>
+            <Navbar/>
             {data ? (
 
                 // This is where we will map through the data and create squares for each event
