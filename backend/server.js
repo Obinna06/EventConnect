@@ -1,11 +1,12 @@
 const express = require('express');
 const cors = require('cors');
 require('dotenv').config();
-const app = express();
-const PORT = 5000; // dotenv later
 const connectDB = require('./config/db');
 
-connectDB()
+const app = express();
+
+// connect to MongoDB using .env variable
+connectDB();
 
 app.use(cors());
 app.use(express.json());
@@ -31,6 +32,8 @@ const dataRoutes = require('./routes/dataRoutes');
 app.use('/api/auth', authRoutes);
 app.use('/api/data', dataRoutes);
 
+// use PORT from .env (fallback to 5000)
+const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
-  console.log(`PORT:${PORT}`);
+  console.log(`Server running on port ${PORT}`);
 });
