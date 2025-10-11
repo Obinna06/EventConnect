@@ -35,8 +35,15 @@ const SquareHolder = ({ tasks = [], minItemWidth = 220, gap = 12, onTaskClick = 
         boxSizing: "border-box",
     };
 
+    // extraOffset (px) — increase this to push the holder further down if needed
+    const extraOffset = 8;
+
+    // Prefer a CSS variable set by your Navbar component: --navbar-height (e.g. "64px").
+    // Fallback is 64px if the variable is not present.
+    const paddingTop = `calc(var(--navbar-height, 64px) + ${extraOffset}px)`;
+
     return (
-        <div className={containerClass} style={{ gap: `${gap}px` }}>
+        <div className={containerClass} style={{ ...containerStyle, paddingTop }}>
             {tasks.map((task, idx) => {
                 const key = task._id || task.id || idx;
                 return (

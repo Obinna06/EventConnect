@@ -41,7 +41,7 @@ const Square = ({ obj = {}, onClick = () => {} }) => {
             }}
             className="cursor-pointer w-full"
         >
-            <div className="bg-card card-hover p-4 rounded-lg shadow-lg w-full h-full animate-fade-in flex flex-col items-center gap-4">
+            <div className="bg-card card-hover p-4 rounded-lg border border-gray-200/40 dark:border-gray-700/30 w-full h-full animate-fade-in flex flex-col items-center gap-4"> 
                 <img src={reactLogo} alt="event" className="w-70 h-30 object-contain" />
                 <div className="square-content text-center">
                     <h3 className="text-lg font-semibold">{eventName}</h3>
@@ -61,7 +61,7 @@ const Square = ({ obj = {}, onClick = () => {} }) => {
             {Array.isArray(obj.tags) && obj.tags.length > 0 && (
                     <div className="tags-container mt-2 flex flex-wrap gap-2">
                         {obj.tags.map((tag, i) => (
-                            <TagPill tag={tag} />
+                            <TagPill key={i} tag={tag} />
                         ))}
                     </div>
                 )} </div>

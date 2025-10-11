@@ -166,7 +166,9 @@
 }
 
 @utility card-hover {
-  @apply transition-transform duration-300 hover:scale-[1.02] hover:shadow-lg;
+  /* ensure a starting transform so the scale transition is smooth */
+  @apply transform scale-100 transition-transform duration-300 ease-out hover:scale-[1.02] hover:shadow-lg ;
+  transform-origin: center;
 }
 
 @utility gradient-border {
