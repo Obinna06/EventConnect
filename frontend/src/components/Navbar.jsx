@@ -42,12 +42,12 @@ export default function Navbar() {
                             Home
                         </a>
                         <a
-                            href="/Favorites" className="text-sm font-medium  px-2 py-1 rounded-md"
+                            href="/favorites" className="text-sm font-medium  px-2 py-1 rounded-md"
                         >
                             Favorites
                         </a>
                         <a
-                            href="/attendees" className="text-sm font-medium  px-2 py-1 rounded-md"
+                            href="/profile" className="text-sm font-medium  px-2 py-1 rounded-md"
                         >
                             My Profile
                         </a>
