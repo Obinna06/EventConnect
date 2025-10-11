@@ -1,13 +1,15 @@
 import {useState , useEffect} from "react";
 import Square from "../components/Square";
 import SquareHolder from "../components/SquareHolder";
+const  API_URL = import.meta.env.VITE_API_URL;
+
 function Dashboard() {
 
     const [data, setData] = useState(null);
 
     const fetchData = async () => {
         try {
-            const response = await fetch('http://localhost:5000/api/data');
+            const response = await fetch(`http://localhost:5000/api/data`);
             const result = await response.json();
             setData(result);
         } catch (error) {
