@@ -6,10 +6,11 @@ const  API_URL = import.meta.env.VITE_API_URL;
 function Dashboard() {
 
     const [data, setData] = useState(null);
-
+    const fetchString = `${API_URL}/api/data`;
+    console.log('Fetch String: ', fetchString);
     const fetchData = async () => {
         try {
-            const response = await fetch(`${API_URL}/api/data`);
+            const response = await fetch(fetchString);
             const result = await response.json();
             setData(result);
         } catch (error) {
