@@ -118,4 +118,114 @@ const SearchFilter = ({ onSearch, onReset }) => {
         }
     };
 
-}
+    return (
+        <div className="search-filter-container">
+            {/* Search Bar Section */}
+            <div className="search-bar-section">
+                <input
+                    type="text"
+                    className="search-input"
+                    placeholder="Search by event name, description or club..."
+                    value={keyword}
+                    onChange={(e) => setKeyword(e.target.value)}
+                    onKeyPress={handleKeyPress}
+                />
+                <button className="search-button" onClick={handleSearch}>Search</button>
+                <button
+                    className="filter-toggle-button"
+                    onClick={() => setShowFilters(!showFilters)}
+                >
+                    {showFilters ? 'Hide Filters' : 'Show Filters'}
+                </button>
+            </div>
+
+            {/* Advanced Filters Section */}
+            {showFilters && (
+                <div className="filters-section">
+                    <h3>Advanced Filters</h3>
+
+                    {/* Tags Filter */}
+                    <div className="filter-group">
+                        <label>Tags:</label>
+                        <div className="tags-container">
+                            {availableTags.map(tag => (
+                                <button
+                                    key={tag}
+                                    className={`tag-button ${selectedTags.includes(tag) ? 'selected' : ''}`}
+                                    onClick={() => handleTagToggle(tag)}
+                                >
+                                    {tag}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Club Filter */}
+                    <div className= "filter-group">
+                        <label htmlFor="club-select">Club:</label>
+                        <select
+                            id="club-select"
+                            className="filter-select"
+                            value={selectedClub}
+                            onChange={(e) => setSelectedClub(e.target.value)}
+                        >
+                            <option value="">All Clubs</option>
+                            {availableClubs.map(club => (
+                                <option key={club._id} value={club.name}>{club.name}</option>
+                            ))}
+                        </select>
+                    </div>
+
+                    {/* Date Filter */}
+                    <div className="filter-group">
+                        <label htmlFor="date-input">Date:</label>
+                        <input
+                            id="date-input"
+                            type="text"
+                            className="filter-input"
+                            placeholder="DD/MM/YYYY"
+                            value={selectedDate}
+                            onChange={(e) => setSelectedDate(e.target.value)}
+                        />
+                    </div>
+
+                    {/* Location Filter */}
+                    <div className="filter-group">
+                        <label htmlFor="location-input">Location:</label>
+                        <input
+                            id="location-input"
+                            type="text"
+                            className="filter-input"
+                            placeholder="Enter location..."
+                            value={selectedLocation}
+                            onChange={(e) => setSelectedLocation(e.target.value)}
+                        />
+                    </div>
+
+                    {/* RSVP Filter */}
+                    <div className="filter-group">
+                        <label htmlFor="rsvp-select">RSVP Required:</label>
+                        <select
+                            id="rsvp-select"
+                            className="filter-select"
+                            value={rsvpFilter}
+                            onChange={(e) => setRsvpFilter(e.target.value)}
+                        >
+                            <option value="">All</option>
+                            <option value="true">Yes</option>
+                            <option value="false">No</option>
+                        </select>
+                    </div>
+
+                    {/* Action Buttons */}
+                    <div className="filter-actions">
+                        <button className="apply-button" onClick={handleSearch}>Apply Filters</button>
+                        <button className="reset-button" onClick={handleReset}>Reset All</button>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+};
+
+export default SearchFilter;
