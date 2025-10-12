@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const searrchController = require('../controllers/searchController');
+const searchController = require('../controllers/searchController');
 
 /**
  * Search Router
@@ -8,7 +8,7 @@ const searrchController = require('../controllers/searchController');
  */
 
 //GET /api/search - Search events with query parameeters
-router.get('/', searrchController.searchEvents);
+router.get('/', searchController.searchEvents);
 
 //GET /api/search/tags - Get all available tags
 router.get('/tags', searchController.getAllTags);
