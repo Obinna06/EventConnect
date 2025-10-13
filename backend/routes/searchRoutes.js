@@ -17,6 +17,6 @@ router.get('/tags', searchController.getAllTags);
 router.get('/clubs', searchController.getAllClubs);
 
 //POST /api/search/advanced - Advanced filtering with request body
-router.post('/advanced', searchController.advancedSearch);
+router.post('/advanced', searchController.advancedFilter);
 
 module.exports = router;

@@ -2,7 +2,7 @@ const express = require('express');
 const cors = require('cors');
 require('dotenv').config();
 const app = express();
-const PORT = 5000; // dotenv later
+const PORT = 3000;
 const connectDB = require('./config/db');
 
 connectDB()

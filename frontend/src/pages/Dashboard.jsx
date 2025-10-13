@@ -16,11 +16,11 @@ function Dashboard() {
         setLoading(true);
         setError(null);
         try {
-            const response = await fetch('http://localhost:5000/api/data');
+            const response = await fetch('http://localhost:3000/api/data');
             const result = await response.json();
             setData(result);
         } catch (error) {
-            console.error('FETCH ERRORR ', error);
+            console.error('FETCH ERROR ', error);
             setError('Failed to fetch data');
         } finally {
             setLoading(false);
@@ -46,7 +46,7 @@ function Dashboard() {
             });
 
             const queryString = queryParams.toString();
-            const url = queryString ? `http://localhost:5000/api/search?${queryString}` : 'http://localhost:5000/api/data';
+            const url = queryString ? `http://localhost:3000/api/search?${queryString}` : 'http://localhost:3000/api/data';
 
             const response = await fetch(url);
             const result = await response.json();
@@ -92,18 +92,11 @@ function Dashboard() {
             {/* Error State */}
             {error && <p style={{color: 'red'}}>Error: {error}</p>}
 
+
             {/* Event Display */}
             {!loading && !error && data && data.length > 0 ? (
                 <div>
                     <p style={{ marginBottom: '15px', color: '#666' }}>Showing {data.length} events{data.length !== 1 ? 's' : ''}</p>
-
-                // This is where we will map through the data and create squares for each event
-                // For now, i am simply printing the data to the console
-                // it is another task to make it so the proper display shows up when clicked
-                // To do this, i would advise getting the id of the event, and then using that to fetch the data for that event
-                // I am currently printing that id to the console when clicked, so you can see how to do it
-                // Ferdia
-
                     <SquareHolder tasks={data} onTaskClick={(data) => {
                     console.log('Task clicked:', data);
                     console.log('Task ID:', data._id);
