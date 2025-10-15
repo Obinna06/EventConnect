@@ -1,46 +1,43 @@
 import {useState , useEffect} from "react";
 import Square from "../components/Square";
 import SquareHolder from "../components/SquareHolder";
+import { useNavigate } from "react-router-dom";
+
 function Dashboard() {
 
     const [data, setData] = useState(null);
 
-    const fetchData = async () => {
-        try {
-            const response = await fetch('http://localhost:5000/api/data');
-            const result = await response.json();
-            setData(result);
-        } catch (error) {
-            console.error('FETCH ERRORR ', error);
-        }
-    };
+    const navigate = useNavigate();
 
-    useEffect(() => {
-        fetchData();
-    }   , []);
+  const fetchData = async () => {
+    try {
+      const response = await fetch("http://localhost:5000/api/data");
+      const result = await response.json();
+      setData(result);
+    } catch (error) {
+      console.error("FETCH ERROR ", error);
+    }
+  };
 
-    return (
-        <div>
-            {data ? (
+  useEffect(() => {
+    fetchData();
+  }, []);
 
-                // This is where we will map through the data and create squares for each event
-                // For now, i am simply printing the data to the console
-                // it is another task to make it so the proper display shows up when clicked
-                // To do this, i would advise getting the id of the event, and then using that to fetch the data for that event
-                // I am currently printing that id to the console when clicked, so you can see how to do it
-                // Ferdia
+  // NEW: open the editor for the clicked event
+  const handleTaskClick = (eventData) => {
+    navigate(`/edit/${eventData._id}`);
+  };
 
-                <SquareHolder tasks={data} onTaskClick={(data) => {
-                console.log('Task clicked:', data);
-                console.log('Task ID:', data._id);
-                console.log('Task name:', data.eventName);
-                }}/>
-
-            ) : (
-                <p>Loading data...</p>
-            )}
-        </div>
-    );
+  return (
+    <div style={{ padding: "20px" }}>
+      <h2>Event Dashboard</h2>
+      {data ? (
+        <SquareHolder tasks={data} onTaskClick={handleTaskClick} />
+      ) : (
+        <p>Loading data...</p>
+      )}
+    </div>
+  );
 }
 
 export default Dashboard;
