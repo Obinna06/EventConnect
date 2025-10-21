@@ -24,6 +24,12 @@ export default function ClubInfo() {
         })();
     }, [id]);
 
+{/* {
+  "_id": "6712345678901234567890cd",
+  "name": "Computer Science Society",
+  "description": "...",
+  "logo": "ADD LATER"
+} */}       
 
     return (
         <>
@@ -31,7 +37,18 @@ export default function ClubInfo() {
             <main className="max-w-4xl mx-auto px-4 py-8">
                 <p className="text-sm text-gray-700">id: {id}</p>
                 <pre className="mt-4 bg-gray-100 p-4 rounded text-sm overflow-auto">
-                    {club ? JSON.stringify(club, null, 2) : "null"}
+
+            
+                    <div className="bg-card  p-4 rounded-lg border border-gray-200/40 dark:border-gray-700/30 w-full h-full  flex flex-col items-center gap-4"> 
+                        {club ? 
+                        <>
+                        <h3 className="text-lg ">{club.name}</h3>
+                        <h3 className="text-lg "> Description: {club.description}</h3>
+                        </>
+                        : 'Loading...'
+                        }
+                    </div>
+
                 </pre>
             </main>
         </>
