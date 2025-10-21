@@ -1,0 +1,231 @@
+import { useState, useEffect } from 'react';
+import './SearchFilter.css';
+
+/**
+ * SearchFilter Component
+ * Provides search bar and filter options for events
+ *
+ * Properties:
+ * ---onSearch: callback function that receives search/filter parameters
+ * ---onReset: callback function to reset filters
+ */
+
+const SearchFilter = ({ onSearch, onReset }) => {
+    //Search state
+    const [keyword, setKeyword] = useState('');
+
+    //Filter states
+    const [selectedTags, setSelectedTags] = useState([]);
+    const [selectedClub, setSelectedClub] = useState('');
+    const [selectedDate, setSelectedDate] = useState('');
+    const [selectedLocation, setSelectedLocation] = useState('');
+    const [rsvpFilter, setRsvpFilter] = useState('');
+
+    //Available options fetched from backend API
+    const [availableTags, setAvailableTags] = useState([]);
+    const [availableClubs, setAvailableClubs] = useState([]);
+
+    //UI state
+    const [showFilters, setShowFilters] = useState(false);
+
+    /**
+     * Fetch available tags and clubs on component mount
+     * These are used to populate filter dropdowns
+     */
+    useEffect(() => {
+        fetchTags();
+        fetchClubs();
+    }, []);
+
+    /**
+     * Fetch all uniqure tags from API
+     */
+    const fetchTags = async () => {
+        try {
+            const response = await fetch('http://localhost:3000/api/search/tags');
+            const result = await response.json();
+            if (result.success) {
+                setAvailableTags(result.data);
+            }
+        } catch (error) {
+            console.error('Error fetching tags:', error);
+        }
+    };
+
+    /**
+     * Fetch all clubs from API
+     */
+    const fetchClubs = async () => {
+        try {
+            const response = await fetch('http://localhost:3000/api/search/clubs');
+            const result = await response.json();
+            if (result.success) {
+                setAvailableClubs(result.data);
+            }
+        } catch (error) {
+            console.error('Error fetching clubs:', error);
+        }
+    };
+
+    /**
+     * Handle tag selection/deselection
+     */
+    const handleTagToggle = (tag) => {
+        setSelectedTags(prev =>
+            prev.includes(tag)
+                ? prev.filter(t => t !== tag) //Remove if already selected
+                : [...prev, tag] //Add if not selected
+        );
+    };
+
+    /**
+     * Handle search button click
+     * Builds search parameters and calls parent callback
+     */
+    const handleSearch = () => {
+        const searchParams = {
+            keyword: keyword.trim(),
+            tags: selectedTags.join(','),
+            clubName: selectedClub,
+            date: selectedDate,
+            location: selectedLocation,
+            RSVPNeeded: rsvpFilter
+        };
+
+        //Call parent callback with search parameters
+        onSearch(searchParams);
+    };
+
+    /**
+     * Reset all filters to default state
+     */
+    const handleReset = () => {
+        setKeyword('');
+        setSelectedTags([]);
+        setSelectedClub('');
+        setSelectedDate('');
+        setSelectedLocation('');
+        setRsvpFilter('');
+        onReset(); //Call parent reset callback
+    };
+
+    /**
+     * Hnadle Enter key press in search input
+     */
+    const handleKeyPress = (e) => {
+        if (e.key === 'Enter') {
+            handleSearch();
+        }
+    };
+
+    return (
+        <div className="search-filter-container">
+            {/* Search Bar Section */}
+            <div className="search-bar-section">
+                <input
+                    type="text"
+                    className="search-input"
+                    placeholder="Search by event name, description or club..."
+                    value={keyword}
+                    onChange={(e) => setKeyword(e.target.value)}
+                    onKeyPress={handleKeyPress}
+                />
+                <button className="search-button" onClick={handleSearch}>Search</button>
+                <button
+                    className="filter-toggle-button"
+                    onClick={() => setShowFilters(!showFilters)}
+                >
+                    {showFilters ? 'Hide Filters' : 'Show Filters'}
+                </button>
+            </div>
+
+            {/* Advanced Filters Section */}
+            {showFilters && (
+                <div className="filters-section">
+                    <h3>Advanced Filters</h3>
+
+                    {/* Tags Filter */}
+                    <div className="filter-group">
+                        <label>Tags:</label>
+                        <div className="tags-container">
+                            {availableTags.map(tag => (
+                                <button
+                                    key={tag}
+                                    className={`tag-button ${selectedTags.includes(tag) ? 'selected' : ''}`}
+                                    onClick={() => handleTagToggle(tag)}
+                                >
+                                    {tag}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Club Filter */}
+                    <div className= "filter-group">
+                        <label htmlFor="club-select">Club:</label>
+                        <select
+                            id="club-select"
+                            className="filter-select"
+                            value={selectedClub}
+                            onChange={(e) => setSelectedClub(e.target.value)}
+                        >
+                            <option value="">All Clubs</option>
+                            {availableClubs.map(club => (
+                                <option key={club._id} value={club.name}>{club.name}</option>
+                            ))}
+                        </select>
+                    </div>
+
+                    {/* Date Filter */}
+                    <div className="filter-group">
+                        <label htmlFor="date-input">Date:</label>
+                        <input
+                            id="date-input"
+                            type="text"
+                            className="filter-input"
+                            placeholder="DD/MM/YYYY"
+                            value={selectedDate}
+                            onChange={(e) => setSelectedDate(e.target.value)}
+                        />
+                    </div>
+
+                    {/* Location Filter */}
+                    <div className="filter-group">
+                        <label htmlFor="location-input">Location:</label>
+                        <input
+                            id="location-input"
+                            type="text"
+                            className="filter-input"
+                            placeholder="Enter location..."
+                            value={selectedLocation}
+                            onChange={(e) => setSelectedLocation(e.target.value)}
+                        />
+                    </div>
+
+                    {/* RSVP Filter */}
+                    <div className="filter-group">
+                        <label htmlFor="rsvp-select">RSVP Required:</label>
+                        <select
+                            id="rsvp-select"
+                            className="filter-select"
+                            value={rsvpFilter}
+                            onChange={(e) => setRsvpFilter(e.target.value)}
+                        >
+                            <option value="">All</option>
+                            <option value="true">Yes</option>
+                            <option value="false">No</option>
+                        </select>
+                    </div>
+
+                    {/* Action Buttons */}
+                    <div className="filter-actions">
+                        <button className="apply-button" onClick={handleSearch}>Apply Filters</button>
+                        <button className="reset-button" onClick={handleReset}>Reset All</button>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+};
+
+export default SearchFilter;
