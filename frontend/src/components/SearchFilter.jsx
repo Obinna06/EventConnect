@@ -10,6 +10,8 @@ import './SearchFilter.css';
  * ---onReset: callback function to reset filters
  */
 
+
+
 const SearchFilter = ({ onSearch, onReset }) => {
     //Search state
     const [keyword, setKeyword] = useState('');
@@ -119,7 +121,7 @@ const SearchFilter = ({ onSearch, onReset }) => {
     };
 
     return (
-        <div className="search-filter-container">
+        <div className="search-filter-container " >
             {/* Search Bar Section */}
             <div className="search-bar-section">
                 <input
