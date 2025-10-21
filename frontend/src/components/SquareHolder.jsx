@@ -1,21 +1,25 @@
 import React from "react";
 import Square from "./Square";
-
+import './SquareHolder.css';
 /**
- * SquareHolder
+ * Tailwind classes for SquareHolder layout
  *
- * Displays a list of tasks using the Square component.
- * Uses flexbox with wrapping so items flow into rows based on available width.
+ * Use `containerClass` on the outer wrapper and `itemClass` on each item.
+ * - container: full width, flexbox wrap, centers items in each row (justify-center),
+ *   aligns items to the top of the row (items-start).
+ * - item: box sizing and horizontal padding so items space nicely; keep
+ *   min width handled by the component's inline `minItemWidth` prop (or by
+ *   a width class you add to the Square later).
  *
- * Props:
- * - tasks: array of task objects (each should have a unique `id` or `key`)
- * - minItemWidth: minimum width (px) for each square; determines how many fit per row
- * - gap: gap (px) between squares
- * - onTaskClick: callback(task) when a square is clicked
- *
- * Usage:
- * <SquareHolder tasks={tasks} minItemWidth={220} gap={12} onTaskClick={handle} />
+ * Example usage (inside the component below you can swap style prop for className):
+ * <div className={containerClass} style={{ gap: `${gap}px` }}>
+ *   <div key={key} className={itemClass} style={{ flex: `0 1 ${minItemWidth}px` }}>
+ *     ...
+ *   </div>
+ * </div>
  */
+export const containerClass = "w-full flex flex-wrap justify-center items-start";
+export const itemClass = "box-border px-2 mb-3";
 const SquareHolder = ({ tasks = [], minItemWidth = 220, gap = 12, onTaskClick = () => {} }) => {
     const containerStyle = {
         display: "flex",
@@ -31,14 +35,22 @@ const SquareHolder = ({ tasks = [], minItemWidth = 220, gap = 12, onTaskClick = 
         boxSizing: "border-box",
     };
 
+    // extraOffset (px) — increase this to push the holder further down if needed
+    const extraOffset = 8;
+
+    // Prefer a CSS variable set by your Navbar component: --navbar-height (e.g. "64px").
+    // Fallback is 64px if the variable is not present.
+    const paddingTop = `calc(var(--navbar-height, 64px) + ${extraOffset}px)`;
+
     return (
-        <div style={containerStyle}>
-            
-            {tasks.map((task) => {
-                // Use logical OR to derive a stable key (avoids nullish operator compatibility issues).
-                const key = task._id
+        <div className={containerClass} style={{ ...containerStyle, paddingTop }}>
+            {tasks.map((task, idx) => {
+                const key = task._id || task.id || idx;
                 return (
-                    <div key={key} style={itemStyle}>
+                    <div
+                        key={key}
+                        className="box-border flexbox px-2 mb-3"
+                    >
                         <Square obj={task} onClick={() => onTaskClick(task)} />
                     </div>
                 );

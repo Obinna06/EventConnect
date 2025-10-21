@@ -1,5 +1,5 @@
 import {useState , useEffect} from "react";
-import Square from "../components/Square";
+import Navbar from "../components/Navbar";
 import SquareHolder from "../components/SquareHolder";
 import SearchFilter from "../components/SearchFilter";
 import { useNavigate } from "react-router-dom";
@@ -89,8 +89,8 @@ function Dashboard() {
     };
 
     return (
-        <div style={{padding: '20px'}}>
-            <h1>Event Dashboard</h1>
+        <div>
+            <Navbar/>
 
             {/* Search and Filter Component */}
             <SearchFilter onSearch={handleSearch} onReset={handleReset} />
