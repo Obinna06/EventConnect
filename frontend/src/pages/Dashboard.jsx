@@ -2,12 +2,14 @@ import {useState , useEffect} from "react";
 import Square from "../components/Square";
 import SquareHolder from "../components/SquareHolder";
 import SearchFilter from "../components/SearchFilter";
+import { useNavigate } from "react-router-dom";
 
 function Dashboard() {
 
     const [data, setData] = useState(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
+    const navigate = useNavigate();
 
     /**
      * Fetch all events (default view)
@@ -72,12 +74,19 @@ function Dashboard() {
         fetchAllData();
     };
 
+    
+
     /**
      * Load all events on component mount
      */
     useEffect(() => {
         fetchAllData();
     }, []);
+
+      // NEW: open the editor for the clicked event
+    const handleTaskClick = (eventData) => {
+      navigate(`/edit/${eventData._id}`);
+    };
 
     return (
         <div style={{padding: '20px'}}>
@@ -97,12 +106,7 @@ function Dashboard() {
             {!loading && !error && data && data.length > 0 ? (
                 <div>
                     <p style={{ marginBottom: '15px', color: '#666' }}>Showing {data.length} events{data.length !== 1 ? 's' : ''}</p>
-                    <SquareHolder tasks={data} onTaskClick={(data) => {
-                    console.log('Task clicked:', data);
-                    console.log('Task ID:', data._id);
-                    console.log('Task name:', data.eventName);
-                    }}
-                    />
+                    <SquareHolder tasks={data} onTaskClick={handleTaskClick} />
                 </div>
             ) : (
                 <p>No events found matching your criteria</p>
