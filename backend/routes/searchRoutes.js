@@ -15,6 +15,7 @@ router.get('/tags', searchController.getAllTags);
 
 //GET /api/search/clubs - Get all clubs
 router.get('/clubs', searchController.getAllClubs);
+router.get('/clubs/:id', searchController.getClubById);
 
 //POST /api/search/advanced - Advanced filtering with request body
 router.post('/advanced', searchController.advancedFilter);

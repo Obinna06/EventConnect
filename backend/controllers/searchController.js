@@ -181,6 +181,33 @@ exports.getAllClubs = async (req, res) => {
     }   
 };
 
+exports.getClubById = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const club = await Club.findById(id).select('name description logo');
+
+        if (!club) {
+            return res.status(404).json({
+                success: false,
+                message: 'Club not found',
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            data: club,
+        });
+    } catch (error) {
+        console.error('Get club by ID error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Error fetching club',
+            error: error.message,
+        });
+    }
+};
+
+
 /**
  * Advanced Filter with Multiple Criteria
  * More structured approach to filtering 
