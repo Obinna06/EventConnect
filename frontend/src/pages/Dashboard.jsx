@@ -1,10 +1,12 @@
 import {useState , useEffect} from "react";
 import Square from "../components/Square";
 import SquareHolder from "../components/SquareHolder";
+import { useNavigate } from "react-router-dom";
 function Dashboard() {
 
     const [data, setData] = useState(null);
 
+    const navigate = useNavigate();
     const fetchData = async () => {
         try {
             const response = await fetch('http://localhost:5000/api/data');
@@ -32,6 +34,7 @@ function Dashboard() {
 
                 <SquareHolder tasks={data} onTaskClick={(data) => {
                 console.log('Task clicked:', data);
+                navigate(`/event/${task._id}`);
                 console.log('Task ID:', data._id);
                 console.log('Task name:', data.eventName);
                 }}/>
