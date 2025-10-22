@@ -1,4 +1,6 @@
 require('dotenv').config();
+console.log("Loaded environment variables:", Object.keys(process.env));
+
 const express = require('express');
 const cors = require('cors');
 const connectDB = require('./config/db');
