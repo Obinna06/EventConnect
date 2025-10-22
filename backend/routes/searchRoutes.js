@@ -9,6 +9,7 @@ const searchController = require('../controllers/searchController');
 
 //GET /api/search - Search events with query parameeters
 router.get('/', searchController.searchEvents);
+router.get('/events/:id', searchController.getEventByClubId);
 
 //GET /api/search/tags - Get all available tags
 router.get('/tags', searchController.getAllTags);

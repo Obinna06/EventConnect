@@ -207,6 +207,26 @@ exports.getClubById = async (req, res) => {
     }
 };
 
+exports.getEventByClubId = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const events = await Data.find({ clubId: id }).sort({ date: 1, startTime: 1 });
+
+        res.status(200).json({
+            success: true,
+            count: events.length,
+            data: events,
+        });
+    } catch (error) {
+        console.error('Get events by club ID error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Error fetching events for club',
+            error: error.message,
+        });
+    }
+};
+
 
 /**
  * Advanced Filter with Multiple Criteria

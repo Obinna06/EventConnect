@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
+import SquareHolder from "../components/SquareHolder";
 
 //6712345678901234567890cd rhis should return cs soc
 
@@ -8,6 +9,7 @@ import Navbar from "../components/Navbar";
 export default function ClubInfo() {
     const { id } = useParams();
     const [club, setClub] = useState(null);
+    const [clubEvents, setClubEvents] = useState([]);
 
     useEffect(() => {
         if (!id) return;
@@ -21,6 +23,16 @@ export default function ClubInfo() {
             } catch (err) {
                 console.error('Error fetching club info:', err);
             } 
+
+            try{
+                const clubEventsRes = await fetch(`http://localhost:5000/api/search/events/${id}`);
+                if (!clubEventsRes.ok) throw new Error(`Failed to fetch (${clubEventsRes.status})`);
+                const clubEventsData = await clubEventsRes.json();
+                setClubEvents(clubEventsData.data);
+                
+            }catch(err){
+                console.error('Error fetching club events:', err);
+            }
         })();
     }, [id]);
 
@@ -48,6 +60,8 @@ export default function ClubInfo() {
                         : 'Loading...'
                         }
                     </div>
+
+                    <SquareHolder tasks = {clubEvents} />
 
                 </pre>
             </main>
