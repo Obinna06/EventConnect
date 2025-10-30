@@ -6,4 +6,10 @@ const authController = require('../controllers/authController');
 router.post('/login', authController.login);
 router.post('/register', authController.register);
 
+router.post('/register-debug', (req, res) => {
+  console.log('HIT /api/auth/register-debug', req.body);
+  return res.status(201).json({ ok: true, received: req.body });
+});
+
 module.exports = router;
+

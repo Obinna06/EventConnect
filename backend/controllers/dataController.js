@@ -25,6 +25,14 @@ exports.getAllData = async (req, res) => {
     }
 }
 
+exports.getAllData = async (_req, res) => {
+  return res.status(200).json([
+    { id: '1', title: 'Welcome!', description: 'You are logged in.' },
+   
+  ]);
+};
 
 exports.getDataById = async (req, res) => {
+     const { id } = req.params;
+  return res.status(200).json({ id, title: `Item ${id}`, description: 'Details for this item.' });
 };
