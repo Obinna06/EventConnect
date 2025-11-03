@@ -11,7 +11,16 @@ export default function Navbar() {
     return (
         <nav className="w-full shadow-sm bg-background/80 backdrop-blur-md border-b border-gray-200/40 dark:border-gray-700/30  fixed top-0 left-0 right-0 z-50">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 ">
+
                 <div className="flex items-center justify-between h-16 relative ">
+                                        <div
+                        className="w-9 h-9 rounded-md flex items-center justify-center bg-primary text-primary-foreground bg-blue-600 text-white"
+                    >
+                        <ThemeToggle/>
+                    </div>
+
+                    
+
                     {/* Brand / Logo */}
                     <div className="flex items-center ">
                         <a
@@ -19,12 +28,7 @@ export default function Navbar() {
                             className="flex items-center space-x-3"
                             aria-label="Event Connect Dashboard"
                         >
-                            <div
-                                className="w-9 h-9 rounded-md flex items-center justify-center bg-primary text-primary-foreground bg-blue-600 text-white"
-                            >
-                            <ThemeToggle/>
 
-                            </div>
                             <span className="ml-3 text-lg font-semibold tracking-wide text-gray-900">
                                 <span className="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 bg-clip-text text-transparent">
                                     Event Connect

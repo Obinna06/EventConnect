@@ -209,36 +209,48 @@ exports.getClubById = async (req, res) => {
 
 
 exports.getEventByClubId = async (req, res) => {
-
-    const id = req.params.id;
-  try {
-    // This finds all events and joins the "clubs" collection for extra info
-    const events = await Data.aggregate([
-      {
-        $lookup: {
-          from: "clubs",             // collection name in MongoDB
-          localField: "clubId",      // field in Data model
-          foreignField: "_id",       // matching field in Clubs
-          as: "club"                 // new field to store matched club
-        }
-      },
+    const { id } = req.params;
+    console.log(id);
+    try {
+        // Convert string id to ObjectId
+        const mongoose = require('mongoose');
+        const clubObjectId = new mongoose.Types.ObjectId(id);
+        
+        // This finds all events and joins the "clubs" collection for extra info
+        const events = await Data.aggregate([
             {
-        $match: {
-          clubId: require('mongoose').Types.ObjectId(id)   // match the clubId with the provided id
-        }
-      },
-      {
-        $unwind: {
-          path: "$club",             // deconstructs the club array
-          preserveNullAndEmptyArrays: true // allows events with no club
-        }
-      },
-
-    ]);
-    res.status(200).json(events);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
+                $match: {
+                    clubId: clubObjectId   // match the clubId with the provided id
+                }
+            },
+            {
+                $lookup: {
+                    from: "clubs",             // collection name in MongoDB
+                    localField: "clubId",      // field in Data model
+                    foreignField: "_id",       // matching field in Clubs
+                    as: "club"                 // new field to store matched club
+                }
+            },
+            {
+                $unwind: {
+                    path: "$club",             // deconstructs the club array
+                    preserveNullAndEmptyArrays: true // allows events with no club
+                }
+            },
+        ]);
+        
+        res.status(200).json({
+            success: true,
+            data: events
+        });
+    } catch (error) {
+        console.error('Get events by club ID error:', error);
+        res.status(500).json({ 
+            success: false,
+            message: 'Error fetching events',
+            error: error.message 
+        });
+    }
 };
 
 /**
