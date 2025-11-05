@@ -1,51 +1,47 @@
-import React from "react";
+// SquareHolder.jsx
+// This component arranges all event cards (Squares) in a responsive grid layout.
+// Each Square now has its own "View" and "Edit" button instead of relying on card clicks.
+
 import Square from "./Square";
 
-/**
- * SquareHolder
- *
- * Displays a list of tasks using the Square component.
- * Uses flexbox with wrapping so items flow into rows based on available width.
- *
- * Props:
- * - tasks: array of task objects (each should have a unique `id` or `key`)
- * - minItemWidth: minimum width (px) for each square; determines how many fit per row
- * - gap: gap (px) between squares
- * - onTaskClick: callback(task) when a square is clicked
- *
- * Usage:
- * <SquareHolder tasks={tasks} minItemWidth={220} gap={12} onTaskClick={handle} />
- */
-const SquareHolder = ({ tasks = [], minItemWidth = 220, gap = 12, onTaskClick = () => {} }) => {
-    const containerStyle = {
-        display: "flex",
-        flexWrap: "wrap",
-        gap: `${gap}px`,
-        alignItems: "flex-start",
-    };
+const SquareHolder = ({
+  tasks = [],           // List of events passed from Dashboard
+  minItemWidth = 220,   // Minimum card width
+  gap = 12,             // Space between cards
+  onView = () => {},    // Callback when "View" is clicked
+  onEdit = () => {},    // Callback when "Edit" is clicked
+}) => {
 
-    // Each item will try to be at least minItemWidth, but will shrink if needed.
-    // Using 0 1 minWidth so items wrap to the next line when they cannot fit.
-    const itemStyle = {
-        flex: `0 1 ${minItemWidth}px`,
-        boxSizing: "border-box",
-    };
+  // CSS grid styling for cards
+  const containerStyle = {
+    display: "grid",
+    gridTemplateColumns: `repeat(auto-fill, minmax(${minItemWidth}px, 1fr))`,
+    gap: `${gap}px`,
+    justifyItems: "center",
+  };
 
-    return (
-        <div style={containerStyle}>
-            
-            {tasks.map((task) => {
-                // Use logical OR to derive a stable key (avoids nullish operator compatibility issues).
-                const key = task._id
-                return (
-                    <div key={key} style={itemStyle}>
-                        <Square obj={task} onClick={() => onTaskClick(task)} />
-                    </div>
-                );
-            })}
-        </div>
-    );
+  const itemStyle = {
+    width: "100%",
+    cursor: "default",
+  };
+
+  // Render each Square (event card) with individual handlers
+  return (
+    <div style={containerStyle}>
+      {tasks.map((task) => {
+        const key = task._id;
+        return (
+          <div key={key} style={itemStyle}>
+            <Square
+              obj={task}
+              onView={() => onView(task)} // called when View button pressed
+              onEdit={() => onEdit(task)} // called when Edit button pressed
+            />
+          </div>
+        );
+      })}
+    </div>
+  );
 };
-
 
 export default SquareHolder;

@@ -1,38 +1,47 @@
-import {useState , useEffect} from "react";
-import Square from "../components/Square";
-import SquareHolder from "../components/SquareHolder";
+// Dashboard.jsx
+// This page loads all events from the backend and displays them in a grid using SquareHolder.
+// Each card now includes separate "View" and "Edit" buttons.
+
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import SquareHolder from "../components/SquareHolder";
 
 function Dashboard() {
+  const [data, setData] = useState(null);  // Stores fetched events
+  const navigate = useNavigate();          // Used to navigate between pages
 
-    const [data, setData] = useState(null);
-
-    const navigate = useNavigate();
-
-  const fetchData = async () => {
-    try {
-      const response = await fetch("http://localhost:5000/api/data");
-      const result = await response.json();
-      setData(result);
-    } catch (error) {
-      console.error("FETCH ERROR ", error);
-    }
-  };
-
+  // Fetch all events from the backend API when component loads
   useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const res = await fetch("http://localhost:5000/api/data");
+        if (!res.ok) throw new Error("Failed to fetch events");
+        const json = await res.json();
+        setData(json);  // Save events in state
+      } catch (error) {
+        console.error("Error loading events:", error);
+      }
+    };
     fetchData();
   }, []);
 
-  // NEW: open the editor for the clicked event
-  const handleTaskClick = (eventData) => {
+  // Handler for "View" button (placeholder for future use)
+  const handleView = (eventData) => {
+    alert(`Viewing: ${eventData.eventName}`);
+  };
+
+  // Handler for "Edit" button — redirects to edit form page
+  const handleEdit = (eventData) => {
     navigate(`/edit/${eventData._id}`);
   };
 
   return (
-    <div style={{ padding: "20px" }}>
-      <h2>Event Dashboard</h2>
+    <div style={{ padding: 20 }}>
+      <h1>Event Dashboard</h1>
+
+      {/* If data exists, display events using SquareHolder */}
       {data ? (
-        <SquareHolder tasks={data} onTaskClick={handleTaskClick} />
+        <SquareHolder tasks={data} onView={handleView} onEdit={handleEdit} />
       ) : (
         <p>Loading data...</p>
       )}
@@ -41,6 +50,7 @@ function Dashboard() {
 }
 
 export default Dashboard;
+
 
 // I HAVE PUT THE CURRENT TASK SCHEMA BELOW, IT IS IN JSON FORMAT
 // USE THE NAMES ON THE LEFT HAND SIDE TO GRAB THE DATA FROM AN OBJECT
