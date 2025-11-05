@@ -1,5 +1,4 @@
 const mongoose = require('mongoose');
-//const mongoose = require("../config/db.js")
 
 const dataSchema = new mongoose.Schema({
   eventName: {
