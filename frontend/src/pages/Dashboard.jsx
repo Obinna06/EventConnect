@@ -1,13 +1,15 @@
 import {useState , useEffect} from "react";
-import Square from "../components/Square";
+import Navbar from "../components/Navbar";
 import SquareHolder from "../components/SquareHolder";
 import SearchFilter from "../components/SearchFilter";
+import { useNavigate } from "react-router-dom";
 
 function Dashboard() {
 
     const [data, setData] = useState(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
+    const navigate = useNavigate();
 
     /**
      * Fetch all events (default view)
@@ -16,7 +18,7 @@ function Dashboard() {
         setLoading(true);
         setError(null);
         try {
-            const response = await fetch('http://localhost:3000/api/data');
+            const response = await fetch('http://localhost:5000/api/data');
             const result = await response.json();
             setData(result);
         } catch (error) {
@@ -46,7 +48,7 @@ function Dashboard() {
             });
 
             const queryString = queryParams.toString();
-            const url = queryString ? `http://localhost:3000/api/search?${queryString}` : 'http://localhost:3000/api/data';
+            const url = queryString ? `http://localhost:5000/api/search?${queryString}` : 'http://localhost:5000/api/data';
 
             const response = await fetch(url);
             const result = await response.json();
@@ -72,6 +74,8 @@ function Dashboard() {
         fetchAllData();
     };
 
+    
+
     /**
      * Load all events on component mount
      */
@@ -79,9 +83,14 @@ function Dashboard() {
         fetchAllData();
     }, []);
 
+      // NEW: open the editor for the clicked event
+    const handleTaskClick = (eventData) => {
+      navigate(`/edit/${eventData._id}`);
+    };
+
     return (
-        <div style={{padding: '20px'}}>
-            <h1>Event Dashboard</h1>
+        <div>
+            <Navbar/>
 
             {/* Search and Filter Component */}
             <SearchFilter onSearch={handleSearch} onReset={handleReset} />
@@ -96,13 +105,7 @@ function Dashboard() {
             {/* Event Display */}
             {!loading && !error && data && data.length > 0 ? (
                 <div>
-                    <p style={{ marginBottom: '15px', color: '#666' }}>Showing {data.length} events{data.length !== 1 ? 's' : ''}</p>
-                    <SquareHolder tasks={data} onTaskClick={(data) => {
-                    console.log('Task clicked:', data);
-                    console.log('Task ID:', data._id);
-                    console.log('Task name:', data.eventName);
-                    }}
-                    />
+                    <SquareHolder tasks={data} onTaskClick={handleTaskClick} />
                 </div>
             ) : (
                 <p>No events found matching your criteria</p>
