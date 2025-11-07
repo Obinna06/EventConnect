@@ -20,7 +20,7 @@ export default function ClubInfo() {
         if (!id) return;
         (async () => {
             try {
-                const res = await fetch(`http://localhost:5000/api/search/clubs/${id}`);
+                const res = await fetch(`http://localhost:3000/api/search/clubs/${id}`);
                 if (!res.ok) throw new Error(`Failed to fetch (${res.status})`);
                 const data = await res.json();
                 setClub(data.data);
@@ -28,7 +28,7 @@ export default function ClubInfo() {
                 console.error('Error fetching club info:', err);
             } 
             try {
-                const clubEventsRes = await fetch(`http://localhost:5000/api/search/events/${id}`);
+                const clubEventsRes = await fetch(`http://localhost:3000/api/search/events/${id}`);
                 if (!clubEventsRes.ok) throw new Error(`Failed to fetch (${clubEventsRes.status})`);
                 const clubEventsData = await clubEventsRes.json();
                 setClubEvents(clubEventsData.data);
