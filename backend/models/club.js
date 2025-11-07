@@ -24,6 +24,10 @@ const clubSchema = new mongoose.Schema({
         type: String,
         default: 'ADD LATER',
     },
+    gallery: {
+        type: [String],
+        default: [],
+    },
 }, {
    timestamps: true, // Adds createdAt and updatedAt 
 });

@@ -45,7 +45,7 @@ const Square = ({ obj = {}, onClick = () => {} }) => {
                 
                 {/* <ImageHolder src = {} alt="event" size={150} style={{ objectFit: 'contain' }} /> */}
                 {/* When integrating with real data, replace the src prop above with something like: src={obj.imageUrl} */}
-                <ImageHolder  alt="event" size={150} style={{ objectFit: 'contain' }} />
+                <ImageHolder  src = {obj.image} alt="event" size={150} style={{ objectFit: 'contain' }} />
 
                 <div className="square-content text-center">
                 <style>{`
