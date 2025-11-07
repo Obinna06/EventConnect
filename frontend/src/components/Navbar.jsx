@@ -46,6 +46,11 @@ export default function Navbar() {
                             Home
                         </a>
                         <a
+                            href="/map" className="text-sm font-medium  px-2 py-1 rounded-md"
+                        >
+                            Map
+                        </a>
+                        <a
                             href="/favorites" className="text-sm font-medium  px-2 py-1 rounded-md"
                         >
                             Favorites
@@ -102,6 +107,12 @@ export default function Navbar() {
                             className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-50"
                         >
                             Home
+                        </a>
+                        <a
+                            href="/map"
+                            className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-50"
+                        >
+                            Map
                         </a>
                         <a
                             href="/favorites"
