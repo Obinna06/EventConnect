@@ -11,4 +11,7 @@ router.get('/:id', dataController.getDataById);
 // PUT (update) an event by ID
 router.put('/:id', dataController.updateData);
 
+// POST to generate a presigned URL for S3 uploads
+router.post('/presign', dataController.generatePresignUrl);
+
 module.exports = router;

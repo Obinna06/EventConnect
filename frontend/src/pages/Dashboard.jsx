@@ -2,6 +2,7 @@ import {useState , useEffect} from "react";
 import Navbar from "../components/Navbar";
 import SquareHolder from "../components/SquareHolder";
 import SearchFilter from "../components/SearchFilter";
+import ImageDragAndDrop from "../components/ImageDragAndDrop";
 import { useNavigate } from "react-router-dom";
 
 function Dashboard() {
@@ -90,6 +91,7 @@ function Dashboard() {
 
     return (
         <div>
+        <div>
             <Navbar/>
 
             {/* Search and Filter Component */}
@@ -110,6 +112,8 @@ function Dashboard() {
             ) : (
                 <p>No events found matching your criteria</p>
         )}  
+        </div>
+        <ImageDragAndDrop /> {/*TEMPORARY LOCATION UNTIL ADD IS MERGED INTO DEV BRANCH */}
         </div>
     );
 }

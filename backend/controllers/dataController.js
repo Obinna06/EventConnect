@@ -1,4 +1,7 @@
 const Data = require('../models/data');
+const { s3Client, BUCKET, REGION } = require('../config/spaces');
+const { PutObjectCommand } = require("@aws-sdk/client-s3");
+const { getSignedUrl } = require("@aws-sdk/s3-request-presigner");
 
 // GET all events
 exports.getAllData = async (req, res) => {
@@ -53,5 +56,32 @@ exports.updateData = async (req, res) => {
     res.status(200).json(updatedEvent); // Return updated event to client
   } catch (error) {
     res.status(500).json({ message: error.message });
+  }
+};
+
+
+// Presign function
+exports.generatePresignUrl = async (req, res) => {
+  const { filename, contentType } = req.body;
+
+  if (!filename || !contentType) {
+    return res.status(400).json({ message: "Missing filename or contentType" });
+  }
+
+  try {
+    const command = new PutObjectCommand({
+      Bucket: BUCKET,
+      Key: filename,
+      ContentType: contentType,
+      ACL: "public-read",
+    });
+
+    const uploadUrl = await getSignedUrl(s3Client, command, { expiresIn: 300 }); // 5 min
+    const publicUrl = `https://${BUCKET}.${REGION}.digitaloceanspaces.com/${filename}`;
+
+    res.status(200).json({ uploadUrl, publicUrl, key: filename });
+  } catch (err) {
+    console.error("Presign error:", err);
+    res.status(500).json({ message: "Failed to generate presigned URL" });
   }
 };
