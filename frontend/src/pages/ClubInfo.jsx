@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, Share2, Users, UserMinus } from "lucide-reac
 import Navbar from "../components/Navbar";
 import SquareHolder from "../components/SquareHolder";
 import '../index.css';
+const  API_URL = import.meta.env.VITE_API_URL;
 
 export default function ClubInfo() {
     const { id } = useParams();
@@ -20,7 +21,7 @@ export default function ClubInfo() {
         if (!id) return;
         (async () => {
             try {
-                const res = await fetch(`http://localhost:3000/api/search/clubs/${id}`);
+                const res = await fetch(`${API_URL}/api/search/clubs/${id}`);
                 if (!res.ok) throw new Error(`Failed to fetch (${res.status})`);
                 const data = await res.json();
                 setClub(data.data);
@@ -28,7 +29,7 @@ export default function ClubInfo() {
                 console.error('Error fetching club info:', err);
             } 
             try {
-                const clubEventsRes = await fetch(`http://localhost:3000/api/search/events/${id}`);
+                const clubEventsRes = await fetch(`${API_URL}/api/search/events/${id}`);
                 if (!clubEventsRes.ok) throw new Error(`Failed to fetch (${clubEventsRes.status})`);
                 const clubEventsData = await clubEventsRes.json();
                 setClubEvents(clubEventsData.data);

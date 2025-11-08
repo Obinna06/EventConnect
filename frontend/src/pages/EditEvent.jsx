@@ -1,6 +1,7 @@
 // Import React functions and router hooks
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+const  API_URL = import.meta.env.VITE_API_URL;
 
 function EditEvent() {
   // Get event ID from URL parameter (e.g., /edit/6712abc123)
@@ -27,7 +28,7 @@ function EditEvent() {
   useEffect(() => {
     const fetchEvent = async () => {
       try {
-        const res = await fetch(`http://localhost:3000/api/data/${id}`);
+        const res = await fetch(`${API_URL}/api/data/${id}`);
         const data = await res.json();
         // Populate form with event data
         setEvent(data);
@@ -57,7 +58,7 @@ function EditEvent() {
 
     try {
       // PUT request sends updated event data to backend
-      const res = await fetch(`http://localhost:3000/api/data/${id}`, {
+      const res = await fetch(`${API_URL}/api/data/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(event),

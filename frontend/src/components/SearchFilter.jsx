@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import './SearchFilter.css';
+const  API_URL = import.meta.env.VITE_API_URL;
 
 /**
  * SearchFilter Component
@@ -64,7 +65,7 @@ const SearchFilter = ({ onSearch, onReset }) => {
      */
     const fetchTags = async () => {
         try {
-            const response = await fetch('http://localhost:3000/api/search/tags');
+            const response = await fetch(`${API_URL}/api/search/tags`);
             const result = await response.json();
             if (result.success) {
                 setAvailableTags(result.data);
@@ -79,7 +80,7 @@ const SearchFilter = ({ onSearch, onReset }) => {
      */
     const fetchClubs = async () => {
         try {
-            const response = await fetch('http://localhost:3000/api/search/clubs');
+            const response = await fetch(`${API_URL}/api/search/clubs`);
             const result = await response.json();
             if (result.success) {
                 setAvailableClubs(result.data);

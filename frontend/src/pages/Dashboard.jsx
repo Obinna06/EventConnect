@@ -11,12 +11,13 @@ function Dashboard() {
     const [error, setError] = useState(null);
     const navigate = useNavigate();
     const [data, setData] = useState(null);
-    const fetchString = `${API_URL}/api/data`;
+    const api = `${API_URL}/api`;
+    
     const fetchAllData = async () => {
         setLoading(true);
         setError(null);
         try {
-            const response = await fetch(fetchString);
+            const response = await fetch(`${api}/data`);
             const result = await response.json();
             setData(result);
         } catch (error) {
@@ -46,7 +47,7 @@ function Dashboard() {
             });
 
             const queryString = queryParams.toString();
-            const url = queryString ? `http://localhost:3000/api/search?${queryString}` : 'http://localhost:3000/api/data';
+            const url = queryString ? `${api}/search?${queryString}` : `${api}/api/data`;
 
             const response = await fetch(url);
             const result = await response.json();
