@@ -9,7 +9,14 @@ const app = express();
 // connect to MongoDB using .env variable
 connectDB();
 
-app.use(cors());
+app.use(
+  cors({
+    origin: ["http://localhost:3000", "http://localhost:5173"], // this is where our frontend will be running
+    methods: ["GET", "POST", "PUT", "DELETE"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  })
+);
+
 app.use(express.json());
 
 const authRoutes = require('./routes/authRoutes');

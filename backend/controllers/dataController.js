@@ -62,26 +62,25 @@ exports.updateData = async (req, res) => {
 
 // Presign function
 exports.generatePresignUrl = async (req, res) => {
-  const { filename, contentType } = req.body;
-
-  if (!filename || !contentType) {
-    return res.status(400).json({ message: "Missing filename or contentType" });
-  }
-
+  console.log("hit");
   try {
+    const file = req.file;
+    const filename = `${Date.now()}-${file.originalname}`;
+    
     const command = new PutObjectCommand({
       Bucket: BUCKET,
       Key: filename,
-      ContentType: contentType,
-      ACL: "public-read",
+      Body: file.buffer,
+      ContentType: file.mimetype,
+      ACL: "public-read"
     });
 
-    const uploadUrl = await getSignedUrl(s3Client, command, { expiresIn: 300 }); // 5 min
+    await s3Client.send(command);
+    
     const publicUrl = `https://${BUCKET}.${REGION}.digitaloceanspaces.com/${filename}`;
-
-    res.status(200).json({ uploadUrl, publicUrl, key: filename });
+    res.json({ publicUrl });
   } catch (err) {
-    console.error("Presign error:", err);
-    res.status(500).json({ message: "Failed to generate presigned URL" });
+    console.error('Upload error:', err);
+    res.status(500).json({ message: 'Upload failed' });
   }
 };

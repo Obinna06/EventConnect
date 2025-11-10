@@ -45,54 +45,39 @@ export default function ImageDragAndDrop() {
         e.target.value = "";
     };
 
-    async function uploadToSpaces(file) {
-        setUploading(true);
-        setError(null);
-        try {
-            const presignRes = await fetch("localhost:5000/api/data/presign", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    filename: file.name,
-                    contentType: file.type,
-                }),
-            });
-
-            if (!presignRes.ok) {
-                throw new Error(
-                    `Presign request failed: ${presignRes.status} ${presignRes.statusText}`
-                );
-            }
-            const { uploadUrl, publicUrl, key } = await presignRes.json();
-
-            if (!uploadUrl) {
-                throw new Error("No uploadUrl returned by presign endpoint.");
-            }
-
-            // PUT the file to the presigned URL.
-            const putRes = await fetch(uploadUrl, {
-                method: "PUT",
-                headers: { "Content-Type": file.type },
-                body: file,
-            });
-
-            if (!putRes.ok) {
-                throw new Error(`Upload failed: ${putRes.status} ${putRes.statusText}`);
-            }
-
-            if (publicUrl) {
-                console.log("Uploaded image URL:", publicUrl);
-            } else if (key) {
-                console.log("Uploaded image key:", key);
-                console.log("Constructed URL (adjust if needed):", key);
-            } else {
-                const urlNoQuery = uploadUrl.split("?")[0];
-                console.log("Uploaded image URL (derived):", urlNoQuery);
-            }
-        } finally {
-            setUploading(false);
+async function uploadToSpaces(file) {
+    setUploading(true);
+    setError(null);
+    try {
+        const formData = new FormData();
+        formData.append('file', file);
+        
+        const response = await fetch('http://localhost:5000/api/data/presign', {
+            method: 'POST',
+            body: formData,
+        });
+        
+        // Check if response is OK
+        if (!response.ok) {
+            const text = await response.text();
+            console.error('Server response:', text);
+            throw new Error(`Upload failed: ${response.status} ${response.statusText}`);
         }
+        
+        // Log the raw response to see what you're getting
+        const text = await response.text();
+        console.log('Raw response:', text);
+        
+        const data = JSON.parse(text);
+        console.log('Uploaded:', data.publicUrl);
+        
+    } catch (err) {
+        console.error('Upload error:', err);
+        setError(err.message);
+    } finally {
+        setUploading(false);
     }
+}
 
     return (
         <div style={{ maxWidth: 420 }}>

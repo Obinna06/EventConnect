@@ -6,6 +6,15 @@ const ENDPOINT = `https://${REGION}.digitaloceanspaces.com`;
 const ACCESS_KEY = process.env.SPACES_KEY;
 const SECRET_KEY = process.env.SPACES_SECRET;
 
+console.log('SPACES CONFIG:', {
+  REGION,
+  BUCKET,
+  ENDPOINT,
+  ACCESS_KEY: ACCESS_KEY ? 'SET' : 'MISSING',
+  SECRET_KEY: SECRET_KEY ? 'SET' : 'MISSING'
+});
+
+
 const s3Client = new S3Client({
   region: REGION,
   endpoint: ENDPOINT,
