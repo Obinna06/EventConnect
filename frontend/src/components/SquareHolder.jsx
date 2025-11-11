@@ -3,14 +3,34 @@
 // Each Square now has its own "View" and "Edit" button instead of relying on card clicks.
 
 import Square from "./Square";
+import './SquareHolder.css';
+/**
+ * Tailwind classes for SquareHolder layout
+ *
+ * Use `containerClass` on the outer wrapper and `itemClass` on each item.
+ * - container: full width, flexbox wrap, centers items in each row (justify-center),
+ *   aligns items to the top of the row (items-start).
+ * - item: box sizing and horizontal padding so items space nicely; keep
+ *   min width handled by the component's inline `minItemWidth` prop (or by
+ *   a width class you add to the Square later).
+ *
+ * Example usage (inside the component below you can swap style prop for className):
+ * <div className={containerClass} style={{ gap: `${gap}px` }}>
+ *   <div key={key} className={itemClass} style={{ flex: `0 1 ${minItemWidth}px` }}>
+ *     ...
+ *   </div>
+ * </div>
+ */
+export const containerClass = "w-full flex flex-wrap justify-center items-start";
+export const itemClass = "box-border px-2 mb-3";
 
-const SquareHolder = ({
-  tasks = [],           // List of events passed from Dashboard
-  minItemWidth = 220,   // Minimum card width
-  gap = 12,             // Space between cards
-  onView = () => {},    // Callback when "View" is clicked
-  onEdit = () => {},    // Callback when "Edit" is clicked
-}) => {
+const SquareHolder = ({ tasks = [], minItemWidth = 220, gap = 12, onTaskClick = () => {} }) => {
+    const containerStyle = {
+        display: "flex",
+        flexWrap: "wrap",
+        gap: `${gap}px`,
+        alignItems: "flex-start",
+    };
 
   // CSS grid styling for cards
   const containerStyle = {
@@ -20,28 +40,28 @@ const SquareHolder = ({
     justifyItems: "center",
   };
 
-  const itemStyle = {
-    width: "100%",
-    cursor: "default",
-  };
+    // extraOffset (px) — increase this to push the holder further down if needed
+    const extraOffset = 8;
 
-  // Render each Square (event card) with individual handlers
-  return (
-    <div style={containerStyle}>
-      {tasks.map((task) => {
-        const key = task._id;
-        return (
-          <div key={key} style={itemStyle}>
-            <Square
-              obj={task}
-              onView={() => onView(task)} // called when View button pressed
-              onEdit={() => onEdit(task)} // called when Edit button pressed
-            />
-          </div>
-        );
-      })}
-    </div>
-  );
+    // Prefer a CSS variable set by your Navbar component: --navbar-height (e.g. "64px").
+    // Fallback is 64px if the variable is not present.
+    const paddingTop = `calc(var(--navbar-height, 64px) + ${extraOffset}px)`;
+
+    return (
+        <div className={containerClass} style={{ ...containerStyle, paddingTop }}>
+            {tasks.map((task, idx) => {
+                const key = task._id || task.id || idx;
+                return (
+                    <div
+                        key={key}
+                        className="box-border flexbox px-2 mb-3"
+                    >
+                        <Square obj={task} onClick={() => onTaskClick(task)} />
+                    </div>
+                );
+            })}
+        </div>
+    );
 };
 
 export default SquareHolder;
