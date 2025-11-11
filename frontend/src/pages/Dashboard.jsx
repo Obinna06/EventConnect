@@ -1,139 +1,135 @@
-import {useState , useEffect} from "react";
+// Dashboard.jsx
+// This page loads all events from the backend, supports searching/filtering,
+// and displays them in a grid using SquareHolder.
+// Each card can use separate "View" and "Edit" handlers.
+
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import SquareHolder from "../components/SquareHolder";
 import SearchFilter from "../components/SearchFilter";
-import { useNavigate } from "react-router-dom";
 
 function Dashboard() {
+  const [data, setData] = useState([]);      // Stores fetched events
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const navigate = useNavigate();            // Used to navigate between pages
 
-    const [data, setData] = useState(null);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState(null);
-    const navigate = useNavigate();
+  /**
+   * Fetch all events (default view)
+   */
+  const fetchAllData = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await fetch("http://localhost:5000/api/data");
+      if (!response.ok) {
+        throw new Error("Failed to fetch data");
+      }
+      const result = await response.json();
+      setData(result);
+    } catch (err) {
+      console.error("FETCH ERROR", err);
+      setError("Failed to fetch data");
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    /**
-     * Fetch all events (default view)
-     */
-    const fetchAllData = async () => {
-        setLoading(true);
-        setError(null);
-        try {
-            const response = await fetch('http://localhost:5000/api/data');
-            const result = await response.json();
-            setData(result);
-        } catch (error) {
-            console.error('FETCH ERROR ', error);
-            setError('Failed to fetch data');
-        } finally {
-            setLoading(false);
+  /**
+   * Handle search with filters
+   * Builds query string from search parameters
+   */
+  const handleSearch = async (searchParams) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const queryParams = new URLSearchParams();
+
+      // Only add non-empty parameters
+      Object.keys(searchParams).forEach((key) => {
+        if (searchParams[key]) {
+          queryParams.append(key, searchParams[key]);
         }
-    };
+      });
 
-    /**
-     * Handle search with filters
-     * Builds query string from search parameters
-     */
-    const handleSearch = async (searchParams) => {
-        setLoading(true);
-        setError(null);
-        try {
-            // Build query string from searchParams object
-            const queryParams = new URLSearchParams();
+      const queryString = queryParams.toString();
+      const url = queryString
+        ? `http://localhost:5000/api/search?${queryString}`
+        : "http://localhost:5000/api/data";
 
-            //Only add non-empty parameters
-            Object.keys(searchParams).forEach(key => {
-                if (searchParams[key]) {
-                    queryParams.append(key, searchParams[key]);
-                }
-            });
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error("Failed to search events");
+      }
+      const result = await response.json();
 
-            const queryString = queryParams.toString();
-            const url = queryString ? `http://localhost:5000/api/search?${queryString}` : 'http://localhost:5000/api/data';
+      // Handle different response formats ({ success, data } or raw array)
+      if (result && result.success) {
+        setData(result.data || []);
+      } else {
+        setData(result || []);
+      }
+    } catch (err) {
+      console.error("SEARCH ERROR", err);
+      setError("Failed to search events");
+    } finally {
+      setLoading(false);
+    }
+  };
 
-            const response = await fetch(url);
-            const result = await response.json();
-            
-            //Handle different response formats
-            if (result.success) {
-                setData(result.data);
-            } else {
-                setData(result);
-            }
-        } catch (error) {
-            console.error('SEARCH ERROR ', error);
-            setError('Failed to search events');
-        } finally {
-            setLoading(false);
-        }
-    };
+  /**
+   * Reset filters and show all events
+   */
+  const handleReset = () => {
+    fetchAllData();
+  };
 
-    /**
-     * Reset filters and show all events
-     */
-    const handleReset = () => {
-        fetchAllData();
-    };
+  /**
+   * Load all events on component mount
+   */
+  useEffect(() => {
+    fetchAllData();
+  }, []);
 
-    
+  /**
+   * Handler for "View" button
+   * (You can later change this to navigate to a /view/:id route)
+   */
+  const handleView = (eventData) => {
+    alert(`Viewing: ${eventData.eventName}`);
+  };
 
-    /**
-     * Load all events on component mount
-     */
-    useEffect(() => {
-        fetchAllData();
-    }, []);
+  /**
+   * Handler for "Edit" button — redirects to edit form page
+   */
+  const handleEdit = (eventData) => {
+    navigate(`/edit/${eventData._id}`);
+  };
 
-      // NEW: open the editor for the clicked event
-    const handleTaskClick = (eventData) => {
-      navigate(`/edit/${eventData._id}`);
-    };
+  return (
+    <div style={{ padding: 20 }}>
+      <Navbar />
+      <h1>Event Dashboard</h1>
 
-    return (
-        <div>
-            <Navbar/>
+      {/* Search and Filter Component */}
+      <SearchFilter onSearch={handleSearch} onReset={handleReset} />
 
-            {/* Search and Filter Component */}
-            <SearchFilter onSearch={handleSearch} onReset={handleReset} />
+      {/* Loading State */}
+      {loading && <p>Loading events...</p>}
 
-            {/* Loading State */}
-            {loading && <p>Loading events...</p>}
+      {/* Error State */}
+      {error && <p style={{ color: "red" }}>Error: {error}</p>}
 
-            {/* Error State */}
-            {error && <p style={{color: 'red'}}>Error: {error}</p>}
-
-
-            {/* Event Display */}
-            {!loading && !error && data && data.length > 0 ? (
-                <div>
-                    <SquareHolder tasks={data} onTaskClick={handleTaskClick} />
-                </div>
-            ) : (
-                <p>No events found matching your criteria</p>
-        )}  
-        </div>
-    );
+      {/* Event Display */}
+      {!loading && !error && data && data.length > 0 ? (
+        <SquareHolder tasks={data} onView={handleView} onEdit={handleEdit} />
+      ) : (
+        !loading &&
+        !error && <p>No events found matching your criteria</p>
+      )}
+    </div>
+  );
 }
 
 export default Dashboard;
-
-// I HAVE PUT THE CURRENT TASK SCHEMA BELOW, IT IS IN JSON FORMAT
-// USE THE NAMES ON THE LEFT HAND SIDE TO GRAB THE DATA FROM AN OBJECT
-
-// {
-//     "_id":{"$oid":"68e7deb66c1c8cb3254a235c"},
-//     "eventName":"DUMMY MEETING",
-//     "date":"12/12/2025",
-//     "startTime":"14:30:00",
-//     "endTime":"16:00:00",
-//     "RSVPNeeded":true,
-//     "location":"TSI 1",
-//     "description":"DUMMY TEXT",
-//     "tags":["commuter","stem","sport"],
-//     "createdBy":{"$oid":"6712345678901234567890ab"},
-//     "muLifeLink":"https://mulife.ie"
-//     "clubId": {"$oid":"68e8ee4fcb948e0ad9fd4120"} //THIS LINKS TO SEPERATE MONGODB DATABASE FOR CLUBS
-// }
-
-// each lookup will take the clubId from the event and match it to the _id in the clubs collection
-// then it will add a "club" field to the event containing the matched club document
-// so you can access the club data like event.club.name, event.club.description, etc.

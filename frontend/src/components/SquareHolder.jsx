@@ -1,4 +1,7 @@
-import React from "react";
+// SquareHolder.jsx
+// This component arranges all event cards (Squares) in a responsive grid layout.
+// Each Square now has its own "View" and "Edit" button instead of relying on card clicks.
+
 import Square from "./Square";
 import './SquareHolder.css';
 /**
@@ -29,12 +32,13 @@ const SquareHolder = ({ tasks = [], minItemWidth = 220, gap = 12, onTaskClick = 
         alignItems: "flex-start",
     };
 
-    // Each item will try to be at least minItemWidth, but will shrink if needed.
-    // Using 0 1 minWidth so items wrap to the next line when they cannot fit.
-    const itemStyle = {
-        flex: `0 1 ${minItemWidth}px`,
-        boxSizing: "border-box",
-    };
+  // CSS grid styling for cards
+  const containerStyle = {
+    display: "grid",
+    gridTemplateColumns: `repeat(auto-fill, minmax(${minItemWidth}px, 1fr))`,
+    gap: `${gap}px`,
+    justifyItems: "center",
+  };
 
     // extraOffset (px) — increase this to push the holder further down if needed
     const extraOffset = 8;
@@ -59,6 +63,5 @@ const SquareHolder = ({ tasks = [], minItemWidth = 220, gap = 12, onTaskClick = 
         </div>
     );
 };
-
 
 export default SquareHolder;

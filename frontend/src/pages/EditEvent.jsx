@@ -1,15 +1,15 @@
-// Import React functions and router hooks
+// EditEvent.jsx
+// This page allows users to modify an event’s details.
+// It fetches a specific event by ID and sends a PUT request to update it.
+
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 
 function EditEvent() {
-  // Get event ID from URL parameter (e.g., /edit/6712abc123)
-  const { id } = useParams();
+  const { id } = useParams();       // Extract event ID from URL
+  const navigate = useNavigate();   // Used to return to Dashboard after saving
 
-  // useNavigate allows us to go back to the dashboard after saving
-  const navigate = useNavigate();
-
-  // Store event details in local state
+  // Local state for event info
   const [event, setEvent] = useState({
     eventName: "",
     date: "",
@@ -19,18 +19,16 @@ function EditEvent() {
     description: "",
   });
 
-  // Track loading state while fetching data
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true); // Show loading while fetching data
 
-  // useEffect runs once when the component loads
-  // It fetches the current event details from the backend by ID
+  // Fetch existing event details from backend
   useEffect(() => {
     const fetchEvent = async () => {
       try {
         const res = await fetch(`http://localhost:5000/api/data/${id}`);
+        if (!res.ok) throw new Error("Failed to load event");
         const data = await res.json();
-        // Populate form with event data
-        setEvent(data);
+        setEvent(data);  // Populate the form with fetched event
       } catch (err) {
         console.error("Error fetching event:", err);
         alert("Failed to load event details.");
@@ -38,11 +36,10 @@ function EditEvent() {
         setLoading(false);
       }
     };
-
     fetchEvent();
   }, [id]);
 
-  // Handle input field changes (form controlled components)
+  // Update state as user types into the form
   const handleChange = (e) => {
     const { name, value } = e.target;
     setEvent((prev) => ({
@@ -51,51 +48,43 @@ function EditEvent() {
     }));
   };
 
-  // When the form is submitted, send the updated data to backend
+  // Send updated event data to backend
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     try {
-      // PUT request sends updated event data to backend
       const res = await fetch(`http://localhost:5000/api/data/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(event),
+        body: JSON.stringify(event), // Send form data as JSON
       });
-
-      if (!res.ok) {
-        throw new Error("Failed to update event");
-      }
+      if (!res.ok) throw new Error("Failed to update event");
 
       alert("Event updated successfully!");
-
-      // Navigate back to dashboard after saving
-      navigate("/dashboard");
+      navigate("/dashboard"); // Redirect back to dashboard
     } catch (err) {
       console.error("Error updating event:", err);
       alert("There was a problem updating the event.");
     }
   };
 
-  // If still loading data, show simple loading message
+  // Show loading text until data fetched
   if (loading) return <p style={{ padding: 20 }}>Loading event...</p>;
 
   return (
     <div style={{ padding: "20px" }}>
       <h2>Edit Event</h2>
 
-      {/* Main form for editing the event */}
+      {/* Form fields for editing event details */}
       <form
         onSubmit={handleSubmit}
         style={{
           display: "flex",
           flexDirection: "column",
           gap: "10px",
-          maxWidth: "400px",
+          maxWidth: "420px",
           margin: "auto",
         }}
       >
-        {/* Input fields tied to event state */}
         <label>
           Event Name:
           <input
@@ -112,7 +101,7 @@ function EditEvent() {
             name="date"
             value={event.date || ""}
             onChange={handleChange}
-            placeholder="e.g., 2025-12-12"
+            placeholder="YYYY-MM-DD"
           />
         </label>
 
@@ -122,7 +111,7 @@ function EditEvent() {
             name="startTime"
             value={event.startTime || ""}
             onChange={handleChange}
-            placeholder="e.g., 14:30"
+            placeholder="e.g. 14:00"
           />
         </label>
 
@@ -132,7 +121,7 @@ function EditEvent() {
             name="endTime"
             value={event.endTime || ""}
             onChange={handleChange}
-            placeholder="e.g., 16:00"
+            placeholder="e.g. 16:00"
           />
         </label>
 
@@ -142,7 +131,6 @@ function EditEvent() {
             name="location"
             value={event.location || ""}
             onChange={handleChange}
-            placeholder="Event venue or room"
           />
         </label>
 
@@ -152,12 +140,11 @@ function EditEvent() {
             name="description"
             value={event.description || ""}
             onChange={handleChange}
-            rows="4"
-            placeholder="Describe the event here..."
+            rows={4}
           />
         </label>
 
-        {/* Submit and Cancel buttons */}
+        {/* Action buttons */}
         <div style={{ display: "flex", gap: 10 }}>
           <button type="submit">Save Changes</button>
           <button type="button" onClick={() => navigate("/dashboard")}>
@@ -170,4 +157,5 @@ function EditEvent() {
 }
 
 export default EditEvent;
+
 
