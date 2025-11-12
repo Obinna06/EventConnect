@@ -10,8 +10,16 @@ const app = express();
 // connect to MongoDB using .env variable
 connectDB();
 
-app.use(cors());
+/*
+app.use(cors());*/
+app.use(require('cors')({ origin: 'http://localhost:5173', credentials: true }));
 app.use(express.json());
+
+app.use((req,_res, next) => {
+  console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
+  next();
+});
+
 // USER ROUGH SCHEMA (i made this with mongo in mind, but if we really want to use sql we can change it later)
 // { userID: , email: 'example', password: 'example123', isAdmin: false, adminOf: [] , memberOf: [], favoritedEvents: []}
 
@@ -30,12 +38,18 @@ app.use(express.json());
 
 const authRoutes = require('./routes/authRoutes');
 const dataRoutes = require('./routes/dataRoutes');
+const searchRoutes = require('./routes/searchRoutes'); //Added search routes
 
 app.use('/api/auth', authRoutes);
 app.use('/api/data', dataRoutes);
+app.use('/api/search', searchRoutes); //Using search routes
 
 // use PORT from .env (fallback to 5000)
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
+
+
+
+

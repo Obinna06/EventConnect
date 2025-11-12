@@ -1,36 +1,99 @@
 import {useState , useEffect} from "react";
-import Square from "../components/Square";
+import Navbar from "../components/Navbar";
 import SquareHolder from "../components/SquareHolder";
+import SearchFilter from "../components/SearchFilter";
 import { useNavigate } from "react-router-dom";
+
 function Dashboard() {
 
     const [data, setData] = useState(null);
-
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState(null);
     const navigate = useNavigate();
-    const fetchData = async () => {
+
+    /**
+     * Fetch all events (default view)
+     */
+    const fetchAllData = async () => {
+        setLoading(true);
+        setError(null);
         try {
-            const response = await fetch('http://localhost:5000/api/data');
+            const response = await fetch('http://localhost:3000/api/data');
             const result = await response.json();
             setData(result);
         } catch (error) {
-            console.error('FETCH ERRORR ', error);
+            console.error('FETCH ERROR ', error);
+            setError('Failed to fetch data');
+        } finally {
+            setLoading(false);
         }
     };
 
+    /**
+     * Handle search with filters
+     * Builds query string from search parameters
+     */
+    const handleSearch = async (searchParams) => {
+        setLoading(true);
+        setError(null);
+        try {
+            // Build query string from searchParams object
+            const queryParams = new URLSearchParams();
+
+            //Only add non-empty parameters
+            Object.keys(searchParams).forEach(key => {
+                if (searchParams[key]) {
+                    queryParams.append(key, searchParams[key]);
+                }
+            });
+
+            const queryString = queryParams.toString();
+            const url = queryString ? `http://localhost:3000/api/search?${queryString}` : 'http://localhost:3000/api/data';
+
+            const response = await fetch(url);
+            const result = await response.json();
+            
+            //Handle different response formats
+            if (result.success) {
+                setData(result.data);
+            } else {
+                setData(result);
+            }
+        } catch (error) {
+            console.error('SEARCH ERROR ', error);
+            setError('Failed to search events');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    /**
+     * Reset filters and show all events
+     */
+    const handleReset = () => {
+        fetchAllData();
+    };
+
+    
+
+    /**
+     * Load all events on component mount
+     */
     useEffect(() => {
-        fetchData();
-    }   , []);
+        fetchAllData();
+    }, []);
+
+      // NEW: open the editor for the clicked event
+    const handleTaskClick = (eventData) => {
+      navigate(`/edit/${eventData._id}`);
+    };
 
     return (
         <div>
-            {data ? (
+            <Navbar/>
 
-                // This is where we will map through the data and create squares for each event
-                // For now, i am simply printing the data to the console
-                // it is another task to make it so the proper display shows up when clicked
-                // To do this, i would advise getting the id of the event, and then using that to fetch the data for that event
-                // I am currently printing that id to the console when clicked, so you can see how to do it
-                // Ferdia
+            {/* Search and Filter Component */}
+            <SearchFilter onSearch={handleSearch} onReset={handleReset} />
 
                 <SquareHolder tasks={data} onTaskClick={(data) => {
                 console.log('Task clicked:', data);
@@ -38,10 +101,21 @@ function Dashboard() {
                 console.log('Task ID:', data._id);
                 console.log('Task name:', data.eventName);
                 }}/>
+            {/* Loading State */}
+            {loading && <p>Loading events...</p>}
 
+            {/* Error State */}
+            {error && <p style={{color: 'red'}}>Error: {error}</p>}
+
+
+            {/* Event Display */}
+            {!loading && !error && data && data.length > 0 ? (
+                <div>b
+                    <SquareHolder tasks={data} onTaskClick={handleTaskClick} />
+                </div>
             ) : (
-                <p>Loading data...</p>
-            )}
+                <p>No events found matching your criteria</p>
+        )}  
         </div>
     );
 }
