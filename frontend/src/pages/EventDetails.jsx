@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import "./EventDetails.css";
 
 function EventDetails() {
-  const { id } = useParams(); // 👈 Get event ID from the URL
+  const { id } = useParams(); 
   const navigate = useNavigate();
   const [event, setEvent] = useState(null);
 
   useEffect(() => {
-    // Fetch all events and find the one with the matching ID
     const fetchEvent = async () => {
       try {
         const response = await fetch("http://localhost:5000/api/data");
@@ -25,18 +25,8 @@ function EventDetails() {
   if (!event) return <p>Loading event details...</p>;
 
   return (
-    <div style={{ padding: "20px", fontFamily: "sans-serif" }}>
-      <button
-        onClick={() => navigate(-1)}
-        style={{
-          marginBottom: "20px",
-          backgroundColor: "#eee",
-          border: "none",
-          padding: "8px 12px",
-          borderRadius: "5px",
-          cursor: "pointer",
-        }}
-      >
+    <div className="event-details-container">
+      <button onClick={() => navigate(-1)} className="back-button">
         ← Back
       </button>
 
@@ -68,3 +58,4 @@ function EventDetails() {
 }
 
 export default EventDetails;
+
