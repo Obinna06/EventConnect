@@ -32,6 +32,7 @@ export default function Login() {
 
       /* The jwt token stuff */
       localStorage.setItem("token", data.token); 
+      localStorage.setItem("user", JSON.stringify(data.user));
       // if we sucefully sign in, we get this token
       // the token is put in local storage, 
       // so we can use it to authenticate other requests to the backend

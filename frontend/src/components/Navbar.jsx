@@ -61,15 +61,23 @@ export default function Navbar() {
                             My Profile
                         </a>
                         {/* profile / actions */}
-                        <button
+
+                        <div>
+                            {JSON.parse(localStorage.getItem("user"))?.isAdmin && (
+
+                            <button
                             type="button"
                             className="ml-2 inline-flex items-center px-3 py-1.5 border border-transparent
                                                  text-sm leading-4 font-medium rounded-md shadow-sm
                                                  text-white bg-primary hover:opacity-95
                                                  bg-blue-600"
-                        >
+                            >
                             New Event
-                        </button>
+                            </button>
+                            )}
+
+                            
+                        </div>
                     </div>
 
                     {/* Mobile menu button */}
