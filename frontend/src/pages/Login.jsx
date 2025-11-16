@@ -105,6 +105,13 @@ export default function Login() {
         <p className="fineprint">
           Don’t have an account? <Link className="link" to="/signup">Sign up</Link>
         </p>
+
+        <button
+          onClick={() => { window.location.href = 'http://localhost:5000/api/auth/google'; }}
+          className="btn-google"
+        >
+          Sign in with Google
+        </button>
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 const express = require('express');
-const cors = require('cors');
-require('dotenv').config();
+const session = require('express-session');
+const passport = require('./config/passport'); // the file above
 const connectDB = require('./config/db');
 
 const app = express();

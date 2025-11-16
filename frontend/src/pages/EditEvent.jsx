@@ -27,7 +27,7 @@ function EditEvent() {
   useEffect(() => {
     const fetchEvent = async () => {
       try {
-        const res = await fetch(`http://localhost:3000/api/data/${id}`);
+        const res = await fetch(`http://localhost:5000/api/data/${id}`);
         const data = await res.json();
         // Populate form with event data
         setEvent(data);
@@ -57,7 +57,7 @@ function EditEvent() {
 
     try {
       // PUT request sends updated event data to backend
-      const res = await fetch(`http://localhost:3000/api/data/${id}`, {
+      const res = await fetch(`http://localhost:5000/api/data/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(event),
