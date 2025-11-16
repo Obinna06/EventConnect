@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom"; // this is my link for the sign up page 
+import { Link, useNavigate } from "react-router-dom"; // this is my link for the sign up page 
 import "./Login.css";
 
 export default function Login() {
@@ -8,6 +8,8 @@ export default function Login() {
   const [error, setError]       = useState("");
   const [loading, setLoading]   = useState(false);
   const [welcome, setWelcome]   = useState(false);
+
+  const navigate = useNavigate(); // how we move around in react router dom
 
   async function handleLogin(e) {
     e.preventDefault();
@@ -28,6 +30,14 @@ export default function Login() {
         return;
       }
 
+      /* The jwt token stuff */
+      localStorage.setItem("token", data.token); 
+      // if we sucefully sign in, we get this token
+      // the token is put in local storage, 
+      // so we can use it to authenticate other requests to the backend
+
+
+      navigate('/dashboard'); // puts us back onto dashboard after login
       
       setWelcome(true); // show welcome screen and stay on this page
     } catch {
