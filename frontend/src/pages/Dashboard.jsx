@@ -104,7 +104,7 @@ function Dashboard() {
 
             {/* Event Display */}
             {!loading && !error && data && data.length > 0 ? (
-                <div>b
+                <div>
                     <SquareHolder tasks={data} onTaskClick={handleTaskClick} />
                 </div>
             ) : (

@@ -2,6 +2,8 @@
 const User = require('../models/user');
 const bcrypt = require('bcryptjs');
 
+const jwt = require('jsonwebtoken'); // this is how we handle token stuff
+
 /**
  * POST /api/auth/register
  */
@@ -63,7 +65,25 @@ exports.login = async (req, res, next) => {
     }
 
     console.log('LOGIN success for', email);
-    return res.json({ user: { id: user._id, email: user.email, isAdmin: user.isAdmin } });
+
+    // Create a JWT token for the user
+    const token = jwt.sign
+    (
+      {
+        userId: user._id,
+        email: user.email,
+        isAdmin: user.isAdmin
+      },
+      process.env.JWT_SECRET,
+      { expiresIn: '7d' }
+    );
+
+    return res.json // return the token and user info
+    ({
+      token,
+      user: { id: user._id, email: user.email, isAdmin: user.isAdmin } 
+    });
+
   } catch (err) {
     console.error('LOGIN ERROR:', err);
     return next(err);
