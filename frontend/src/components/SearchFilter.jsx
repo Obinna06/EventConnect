@@ -151,9 +151,9 @@ const SearchFilter = ({ onSearch, onReset }) => {
     };
 
     return (
-        <div className="search-filter-container " >
+        <div className="search-filter-container" >
             {/* Search Bar Section */}
-            <div className="search-bar-section">
+            <div className="search-bar-section  ">
                 <input
                     type="text"
                     className="search-input"

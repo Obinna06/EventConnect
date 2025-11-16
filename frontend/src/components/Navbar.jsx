@@ -41,22 +41,22 @@ export default function Navbar() {
                     {/* <p className="text-sm"><span className="font-medium">{parseDay(obj.date)}</span></p> */}
                     <div className="hidden sm:flex sm:items-center sm:space-x-6">
                         <a
-                            href="/dashboard" className="text-sm font-medium  px-2 py-1 rounded-md"
+                            href="/dashboard" className="text-sm font-medium  px-2 py-1 rounded-md text-foreground"
                         >
                             Home
                         </a>
                         <a
-                            href="/map" className="text-sm font-medium  px-2 py-1 rounded-md"
+                            href="/map" className="text-sm font-medium  px-2 py-1 rounded-md text-foreground"
                         >
                             Map
                         </a>
                         <a
-                            href="/favorites" className="text-sm font-medium  px-2 py-1 rounded-md"
+                            href="/favorites" className="text-sm font-medium  px-2 py-1 rounded-md text-foreground"
                         >
                             Favorites
                         </a>
                         <a
-                            href="/profile" className="text-sm font-medium  px-2 py-1 rounded-md"
+                            href="/profile" className="text-sm font-medium  px-2 py-1 rounded-md text-foreground" 
                         >
                             My Profile
                         </a>
