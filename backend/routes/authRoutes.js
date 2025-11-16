@@ -11,5 +11,7 @@ router.post('/register-debug', (req, res) => {
   return res.status(201).json({ ok: true, received: req.body });
 });
 
+router.get('/me', authController.me);
+
 module.exports = router;
 
