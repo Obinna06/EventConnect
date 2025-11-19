@@ -90,18 +90,32 @@
   /* Filter Groups */
   .filter-group {
     margin-bottom: 20px;
+    padding: 16px;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background-color: var(--color-card);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+  }
+
+  .filter-group + .filter-group {
+    margin-top: 16px;
   }
   
   .filter-group label {
-    display: block;
-    margin-bottom: 8px;
-    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.11em;
     color: var(--color-foreground);
-    opacity: 0.85;
+    opacity: 0.9;
   }
   
-  .filter-input,
-  .filter-select {
+.filter-input,
+.filter-select {
     width: 100%;
     padding: 10px;
     font-size: 14px;
@@ -118,9 +132,138 @@
     opacity: 0.6;
   }
   
-  .filter-input:focus,
-  .filter-select:focus {
+.filter-input:focus,
+.filter-select:focus {
     border-color: var(--color-primary);
+  }
+
+  /* Popover selectors */
+  .selector-popover {
+    position: relative;
+  }
+
+  .selector-trigger {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    font-size: 15px;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    cursor: pointer;
+    transition: border-color 0.3s, background-color 0.3s, color 0.3s, filter 0.2s;
+  }
+
+  .selector-trigger:hover {
+    filter: brightness(1.03);
+  }
+
+  .selector-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    z-index: 30;
+    width: 100%;
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px solid var(--color-border);
+    background-color: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    box-shadow: 0 22px 40px rgba(15, 23, 42, 0.25);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    color: #0f172a;
+  }
+
+  :root[class*='dark'] .selector-menu,
+  [data-theme='dark'] .selector-menu {
+    background-color: rgba(15, 23, 42, 0.85);
+    color: var(--color-foreground);
+  }
+
+  .selector-search {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 14px;
+    border-radius: 6px;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    outline: none;
+  }
+
+  .selector-search:focus {
+    border-color: var(--color-primary);
+  }
+
+  .selector-list {
+    max-height: 200px;
+    overflow-y: auto;
+    padding-right: 4px;
+    list-style: none;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .selector-option {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: var(--color-background);
+    color: var(--color-foreground);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+  }
+
+  .selector-option:hover {
+    border-color: var(--color-primary);
+  }
+
+  .selector-option.active {
+    border-color: var(--color-primary);
+    background-color: rgba(99, 102, 241, 0.1);
+    color: var(--color-primary);
+  }
+
+  .selector-empty {
+    padding: 8px 0;
+    font-size: 14px;
+    color: var(--color-foreground);
+    opacity: 0.6;
+  }
+
+  .date-menu {
+    width: 260px;
+  }
+
+  .selector-date-input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+
+  .selector-date-input:focus {
+    border-color: var(--color-primary);
+    outline: none;
+  }
+
+  .selector-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
   }
   
   /* Quick Tag Filter */
@@ -280,6 +423,30 @@
     filter: brightness(1.05);
   }
   
+  /* RSVP Toggle */
+  .rsvp-toggle {
+    display: flex;
+    gap: 8px;
+  }
+
+  .rsvp-chip {
+    flex: 1;
+    padding: 10px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-size: 14px;
+    cursor: pointer;
+    transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+  }
+
+  .rsvp-chip.active {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+    color: var(--color-primary-foreground);
+  }
+
   /* Filter Actions */
   .filter-actions {
     display: flex;
