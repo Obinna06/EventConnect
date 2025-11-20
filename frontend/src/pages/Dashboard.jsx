@@ -3,6 +3,7 @@ import Navbar from "../components/Navbar";
 import SquareHolder from "../components/SquareHolder";
 import SearchFilter from "../components/SearchFilter";
 import { useNavigate } from "react-router-dom";
+import Footer from "../components/Footer";
 
 function Dashboard() {
 
@@ -91,7 +92,6 @@ function Dashboard() {
     return (
         <div>
             <Navbar/>
-
             {/* Search and Filter Component */}
             <SearchFilter onSearch={handleSearch} onReset={handleReset} />
 
@@ -101,6 +101,7 @@ function Dashboard() {
             {/* Error State */}
             {error && <p style={{color: 'red'}}>Error: {error}</p>}
 
+            
 
             {/* Event Display */}
             {!loading && !error && data && data.length > 0 ? (
@@ -109,7 +110,11 @@ function Dashboard() {
                 </div>
             ) : (
                 <p>No events found matching your criteria</p>
-        )}  
+            )
+        }  
+         {/* Footer Component */}
+            <Footer />
+        
         </div>
     );
 }
