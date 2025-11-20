@@ -10,7 +10,7 @@ function Footer() {
                             Event Connect
                         </span>
                     </div>
-                    <p className="text-sm opacity-80">Connecting campus events</p>
+                    <p className="text-sm opacity-80">Be there or be square!</p>
                 </div>
 
                 <nav aria-label="Footer navigation" className="flex items-center space-x-4 text-sm">
@@ -24,7 +24,7 @@ function Footer() {
                         © {new Date().getFullYear()} Event Connect — Team: Ferdia, Jamie, Alex, Mia,
                         Sean, Obinna, Serin
                     </p>
-                    <p className="mt-2 text-xs opacity-70">This project uses the free copyright.</p>
+                    <p className="mt-2 text-xs opacity-70">National University of Ireland Maynooth</p>
                 </div>
             </div>
         </footer>
