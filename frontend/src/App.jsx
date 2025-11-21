@@ -8,6 +8,7 @@ import EditEvent from './pages/EditEvent';
 import ClubInfo from './pages/ClubInfo';
 import MapPage from './pages/Map';
 import CreateAccount from './pages/CreateAccount';
+import Profile from './pages/Profile';
 
 
 
@@ -23,6 +24,7 @@ function App() {
           <Route path="/map" element={<MapPage />} />
           <Route path="/edit/:id" element={<EditEvent />} />
           <Route path="/clubs/:id" element={<ClubInfo />} />
+          <Route path= "/profile" element= {<Profile />} />
         </Routes>
     </Router>
   );
