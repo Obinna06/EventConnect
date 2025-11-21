@@ -5,6 +5,8 @@ import SearchFilter from "../components/SearchFilter";
 import { useNavigate } from "react-router-dom";
 import Footer from "../components/Footer";
 
+import { BACKEND_URL } from "../config.js";
+
 function Dashboard() {
 
     const [data, setData] = useState(null);
@@ -16,10 +18,13 @@ function Dashboard() {
      * Fetch all events (default view)
      */
     const fetchAllData = async () => {
+
+        console.log(`${BACKEND_URL}/api/data`);
+
         setLoading(true);
         setError(null);
         try {
-            const response = await fetch('http://localhost:5000/api/data');
+            const response = await fetch(`${BACKEND_URL}/api/data`);
             const result = await response.json();
             setData(result);
         } catch (error) {
@@ -49,7 +54,7 @@ function Dashboard() {
             });
 
             const queryString = queryParams.toString();
-            const url = queryString ? `http://localhost:5000/api/search?${queryString}` : 'http://localhost:5000/api/data';
+            const url = queryString ? `${BACKEND_URL}/api/search?${queryString}` : `${BACKEND_URL}/api/data`;
 
             const response = await fetch(url);
             const result = await response.json();

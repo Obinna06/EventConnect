@@ -1,5 +1,7 @@
 import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { BACKEND_URL } from '../config.js';
+
 
 export default function OauthCallback() {
   const navigate = useNavigate();
@@ -12,7 +14,7 @@ export default function OauthCallback() {
       const token = decodeURIComponent(match[1]);
       localStorage.setItem('token', token);
       // optionally fetch /api/auth/me to get user profile and persist
-      fetch('http://localhost:5000/api/auth/me', {
+      fetch(`${BACKEND_URL}/api/auth/me`, {
         headers: { Authorization: `Bearer ${token}` }
       }).then(r => r.ok ? r.json() : null)
         .then(data => {

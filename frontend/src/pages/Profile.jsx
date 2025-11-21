@@ -2,6 +2,8 @@ import Navbar from "../components/Navbar";
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+import {BACKEND_URL, FRONTEND_URL} from "../config.js";
+
 // this is some absolute copilot garbage that was spitted out. it looks horendous
 // im literally just going to use this so we can see profile details and sign out etc
 
@@ -35,7 +37,7 @@ export default function Profile() {
 
         (async () => {
             try {
-                const res = await fetch("http://localhost:5000/api/auth/me", {
+                const res = await fetch(`${BACKEND_URL}/api/auth/me`, {
                     method: "GET",
                     headers: {
                         "Authorization": `Bearer ${token}`,
@@ -78,7 +80,7 @@ export default function Profile() {
         setUser(null);
 
         // Optional: notify backend (fire-and-forget)
-        fetch("http://localhost:5000/api/auth/logout", { method: "POST", credentials: "include" }).catch(() => {});
+        fetch(`${BACKEND_URL}/api/auth/logout`, { method: "POST", credentials: "include" }).catch(() => {});
 
         // Return to the public dashboard and replace history so the back button won't return to a protected page
         navigate("/dashboard", { replace: true });
