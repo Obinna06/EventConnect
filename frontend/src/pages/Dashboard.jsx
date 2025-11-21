@@ -90,31 +90,34 @@ function Dashboard() {
     };
 
     return (
-        <div>
-            <Navbar/>
-            {/* Search and Filter Component */}
-            <SearchFilter onSearch={handleSearch} onReset={handleReset} />
+        <div className="min-h-screen flex flex-col">
+            <Navbar />
 
-            {/* Loading State */}
-            {loading && <p>Loading events...</p>}
+            <main className="flex-1">
+                {/* keeps page content centered and constrained */}
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    {/* Search and Filter Component */}
+                    <SearchFilter onSearch={handleSearch} onReset={handleReset} />
 
-            {/* Error State */}
-            {error && <p style={{color: 'red'}}>Error: {error}</p>}
+                    {/* Loading State */}
+                    {loading && <p>Loading events...</p>}
 
-            
+                    {/* Error State */}
+                    {error && <p style={{color: 'red'}}>Error: {error}</p>}
 
-            {/* Event Display */}
-            {!loading && !error && data && data.length > 0 ? (
-                <div>
-                    <SquareHolder tasks={data} onTaskClick={handleTaskClick} />
+                    {/* Event Display */}
+                    {!loading && !error && data && data.length > 0 ? (
+                        <div>
+                            <SquareHolder tasks={data} onTaskClick={handleTaskClick} />
+                        </div>
+                    ) : (
+                        <p>No events found matching your criteria</p>
+                    )}
                 </div>
-            ) : (
-                <p>No events found matching your criteria</p>
-            )
-        }  
-         {/* Footer Component */}
+            </main>
+
+            {/* Footer sits at bottom because main uses flex-1 */}
             <Footer />
-        
         </div>
     );
 }
