@@ -8,6 +8,15 @@ import { ThemeToggle } from "./ThemeToggle";
 export default function Navbar() {
     const [open, setOpen] = useState(false);
 
+    // safe checks for auth state
+    const isToken = Boolean(localStorage.getItem('token'));
+    let user = null;
+    try {
+      user = JSON.parse(localStorage.getItem('user') || 'null');
+    } catch {
+      user = null;
+    }
+
     return (
         <nav className="w-full shadow-sm bg-background/80 backdrop-blur-md border-b border-gray-200/40 dark:border-gray-700/30  fixed top-0 left-0 right-0 z-50">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 ">
@@ -58,8 +67,7 @@ export default function Navbar() {
                         {/* profile / actions */}
                         <div>
                             {(() => {
-                                const user = JSON.parse(localStorage.getItem("user") || "null");
-                                if (!user) {
+                                if (!isToken) {
                                     return (
                                         <a
                                             href="/login"
@@ -78,7 +86,8 @@ export default function Navbar() {
                                             My Profile
                                         </a>
 
-                                        {user?.isAdmin && (
+                                        
+                                        {/* {user?.isAdmin && (
                                             <a
                                                 href="/new"
                                                 className="ml-2 inline-flex items-center px-3 py-1.5 border border-transparent
@@ -87,8 +96,11 @@ export default function Navbar() {
                                             >
                                                 New Event
                                             </a>
-                                        )}
+                                        )} */}
+
                                     </div>
+
+                                    
                                 );
                             })()}
                         </div>

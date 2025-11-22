@@ -1,4 +1,3 @@
-
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 
 import './App.css'
@@ -9,6 +8,7 @@ import ClubInfo from './pages/ClubInfo';
 import MapPage from './pages/Map';
 import CreateAccount from './pages/CreateAccount';
 import Profile from './pages/Profile';
+import OauthCallback from './pages/OauthCallback.jsx';
 
 
 
@@ -25,6 +25,7 @@ function App() {
           <Route path="/edit/:id" element={<EditEvent />} />
           <Route path="/clubs/:id" element={<ClubInfo />} />
           <Route path= "/profile" element= {<Profile />} />
+          <Route path="/oauth-callback" element={<OauthCallback />} />
         </Routes>
     </Router>
   );
