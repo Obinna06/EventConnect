@@ -18,7 +18,7 @@ function Dashboard() {
         setLoading(true);
         setError(null);
         try {
-            const response = await fetch('http://localhost:3000/api/data');
+            const response = await fetch('http://localhost:5000/api/data');
             const result = await response.json();
             setData(result);
         } catch (error) {
@@ -48,7 +48,7 @@ function Dashboard() {
             });
 
             const queryString = queryParams.toString();
-            const url = queryString ? `http://localhost:3000/api/search?${queryString}` : 'http://localhost:3000/api/data';
+            const url = queryString ? `http://localhost:5000/api/search?${queryString}` : 'http://localhost:5000/api/data';
 
             const response = await fetch(url);
             const result = await response.json();
@@ -95,12 +95,6 @@ function Dashboard() {
             {/* Search and Filter Component */}
             <SearchFilter onSearch={handleSearch} onReset={handleReset} />
 
-                <SquareHolder tasks={data} onTaskClick={(data) => {
-                console.log('Task clicked:', data);
-                navigate(`/event/${task._id}`);
-                console.log('Task ID:', data._id);
-                console.log('Task name:', data.eventName);
-                }}/>
             {/* Loading State */}
             {loading && <p>Loading events...</p>}
 

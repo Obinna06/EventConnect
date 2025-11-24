@@ -1,3 +1,4 @@
+import Navbar from '../components/Navbar';
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import "./EventDetails.css";
@@ -25,37 +26,41 @@ function EventDetails() {
   if (!event) return <p>Loading event details...</p>;
 
   return (
-    <div className="event-details-container">
-      <button onClick={() => navigate(-1)} className="back-button">
-        ← Back
-      </button>
+    // ⬇⬇ NEW WRAPPER: centers the card perfectly
+    <div className="event-details-wrapper">
+      <Navbar />
 
-      <h1>{event.eventName}</h1>
-      <p>
-        <strong>Date:</strong> {event.date}
-      </p>
-      <p>
-        <strong>Time:</strong> {event.startTime} - {event.endTime}
-      </p>
-      <p>
-        <strong>Location:</strong> {event.location}
-      </p>
-      <p>
-        <strong>Description:</strong> {event.description}
-      </p>
-      <p>
-        <strong>RSVP Needed:</strong> {event.RSVPNeeded ? "Yes" : "No"}
-      </p>
-      {event.muLifeLink && (
+      <div className="event-details-container">
+        <button onClick={() => navigate(-1)} className="back-button">
+          ← Back
+        </button>
+
+        <h1>{event.eventName}</h1>
         <p>
-          <a href={event.muLifeLink} target="_blank" rel="noopener noreferrer">
-            Visit MU Life Page
-          </a>
+          <strong>Date:</strong> {event.date}
         </p>
-      )}
+        <p>
+          <strong>Time:</strong> {event.startTime} - {event.endTime}
+        </p>
+        <p>
+          <strong>Location:</strong> {event.location}
+        </p>
+        <p>
+          <strong>Description:</strong> {event.description}
+        </p>
+        <p>
+          <strong>RSVP Needed:</strong> {event.RSVPNeeded ? "Yes" : "No"}
+        </p>
+        {event.muLifeLink && (
+          <p>
+            <a href={event.muLifeLink} target="_blank" rel="noopener noreferrer">
+              Visit MU Life Page
+            </a>
+          </p>
+        )}
+      </div>
     </div>
   );
 }
 
 export default EventDetails;
-
