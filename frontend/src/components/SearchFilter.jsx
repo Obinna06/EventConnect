@@ -64,7 +64,7 @@ const SearchFilter = ({ onSearch, onReset }) => {
      */
     const fetchTags = async () => {
         try {
-            const response = await fetch('http://localhost:5000/api/search/tags');
+            const response = await fetch('http://localhost:3000/api/search/tags');
             const result = await response.json();
             if (result.success) {
                 setAvailableTags(result.data);
@@ -79,7 +79,7 @@ const SearchFilter = ({ onSearch, onReset }) => {
      */
     const fetchClubs = async () => {
         try {
-            const response = await fetch('http://localhost:5000/api/search/clubs');
+            const response = await fetch('http://localhost:3000/api/search/clubs');
             const result = await response.json();
             if (result.success) {
                 setAvailableClubs(result.data);
@@ -151,9 +151,9 @@ const SearchFilter = ({ onSearch, onReset }) => {
     };
 
     return (
-        <div className="search-filter-container " >
+        <div className="search-filter-container" >
             {/* Search Bar Section */}
-            <div className="search-bar-section">
+            <div className="search-bar-section  ">
                 <input
                     type="text"
                     className="search-input"

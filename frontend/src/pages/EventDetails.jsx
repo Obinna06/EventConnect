@@ -11,7 +11,7 @@ function EventDetails() {
   useEffect(() => {
     const fetchEvent = async () => {
       try {
-        const response = await fetch("http://localhost:5000/api/data");
+        const response = await fetch("http://localhost:3000/api/data");
         const allEvents = await response.json();
         const selectedEvent = allEvents.find((e) => e._id === id);
         setEvent(selectedEvent);
