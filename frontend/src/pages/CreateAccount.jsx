@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import "./Login.css";
 
+import { BACKEND_URL } from "../config.js";
+
 export default function CreateAccount() {
   const [first, setFirst] = useState("");
   const [last, setLast] = useState("");
@@ -49,7 +51,7 @@ export default function CreateAccount() {
 
   setLoading(true);
   try {
-    const res = await fetch("http://localhost:5000/api/auth/register", {
+    const res = await fetch(`${BACKEND_URL}/api/auth/register`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ first, last, email, password })
@@ -63,7 +65,6 @@ export default function CreateAccount() {
     }
 
     setOk("Account created! You can now log in.");
-    // optional: localStorage.setItem("token", data.token);
     setFirst(""); setLast(""); setEmail(""); setPassword(""); setConfirm(""); setAgree(false);
   } catch (err) {
     setError("Network error. Please try again.");

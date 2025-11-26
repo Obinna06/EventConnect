@@ -1,6 +1,8 @@
 import { useState } from "react";
-import { Link } from "react-router-dom"; // this is my link for the sign up page 
+import { Link, useNavigate } from "react-router-dom"; // this is my link for the sign up page 
 import "./Login.css";
+
+import { BACKEND_URL } from "../config.js";
 
 export default function Login() {
   const [email, setEmail]       = useState("");
@@ -9,13 +11,15 @@ export default function Login() {
   const [loading, setLoading]   = useState(false);
   const [welcome, setWelcome]   = useState(false);
 
+  const navigate = useNavigate(); // how we move around in react router dom
+
   async function handleLogin(e) {
     e.preventDefault();
     setError("");
     setLoading(true);
 
     try {
-      const res = await fetch("http://localhost:5000/api/auth/login", {
+      const res = await fetch(`${BACKEND_URL}/api/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password })
@@ -28,6 +32,15 @@ export default function Login() {
         return;
       }
 
+      /* The jwt token stuff */
+      localStorage.setItem("token", data.token); 
+      localStorage.setItem("user", JSON.stringify(data.user));
+      // if we sucefully sign in, we get this token
+      // the token is put in local storage, 
+      // so we can use it to authenticate other requests to the backend
+
+
+      navigate('/dashboard'); // puts us back onto dashboard after login
       
       setWelcome(true); // show welcome screen and stay on this page
     } catch {
@@ -94,6 +107,13 @@ export default function Login() {
         <p className="fineprint">
           Don’t have an account? <Link className="link" to="/signup">Sign up</Link>
         </p>
+
+        <button
+          onClick={() => { window.location.href = `${BACKEND_URL}/api/auth/google`; }}
+          className="btn-google"
+        >
+          Sign in with Google
+        </button>
       </div>
     </div>
   );

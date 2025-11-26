@@ -75,16 +75,16 @@ const Square = ({ obj = {}, onClick = () => {} }) => {
                         .square-content { width: 100%; }
                     }
                 `}</style>
-                    <h3 className="text-lg font-semibold">{eventName}</h3>
+                    <h3 className="text-lg font-semibold text-foreground">{eventName}</h3>
                     <h4 className="text-sm text-gray-500">{clubName}</h4>
 
-                    <p className="text-sm"><span className="font-medium">{parseDay(date)}</span></p>
+                    <p className="text-sm text-foreground"><span className="font-medium text-foreground">{parseDay(date)}</span></p>
                     
-                    <p className="text-sm">Date: <span className="font-medium">{date}</span></p>
-                    <p className="text-sm">
-                        Time: <span className="font-medium">{parseTime(startTime)}{parseTime(startTime) && parseTime(endTime) ? ` - ${parseTime(endTime)}` : ''}</span>
+                    <p className="text-sm text-foreground">Date: <span className="font-medium text-foreground">{date}</span></p>
+                    <p className="text-sm text-foreground">
+                        Time: <span className="font-medium text-foreground">{parseTime(startTime)}{parseTime(startTime) && parseTime(endTime) ? ` - ${parseTime(endTime)}` : ''}</span>
                     </p>
-                    <p className="text-sm">Location: <span className="font-medium">{location}</span></p>
+                    <p className="text-sm text-foreground">Location: <span className="font-medium text-foreground">{location}</span></p>
 
                 </div>
             

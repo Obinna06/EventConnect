@@ -1,24 +1,37 @@
 require('dotenv').config();
-console.log("Loaded environment variables:", Object.keys(process.env));
 
 const express = require('express');
-const cors = require('cors');
+const cookieParser = require('cookie-parser');
+const session = require('express-session');
+const passport = require('./config/passport'); // the file above
 const connectDB = require('./config/db');
+
+
 
 const app = express();
 
-// connect to MongoDB using .env variable
 connectDB();
 
-/*
-app.use(cors());*/
-app.use(require('cors')({ origin: 'http://localhost:5173', credentials: true }));
+// basic runtime logs
+console.log('BACKEND_URL=', (process.env.BACKEND_URL || '').trim(), ' FRONTEND_URL=', (process.env.FRONTEND_URL || '').trim());
+
+app.use(cookieParser());
+app.use(session({
+   secret: (process.env.SESSION_SECRET || 'dev-session-secret'),
+   resave: false,
+   saveUninitialized: false,
+   cookie: { secure: process.env.NODE_ENV === 'production' }
+}));
+app.use(passport.initialize());
+app.use(passport.session());
+
+app.use(require('cors')({ origin: process.env.FRONTEND_URL, credentials: true }));
 app.use(express.json());
 
-app.use((req,_res, next) => {
-  console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
-  next();
-});
+// app.use((req,_res, next) => {
+//   console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
+//   next();
+// });
 
 // USER ROUGH SCHEMA (i made this with mongo in mind, but if we really want to use sql we can change it later)
 // { userID: , email: 'example', password: 'example123', isAdmin: false, adminOf: [] , memberOf: [], favoritedEvents: []}
@@ -37,18 +50,16 @@ app.use((req,_res, next) => {
 
 
 const authRoutes = require('./routes/authRoutes');
+app.use('/api/auth', authRoutes);
+
 const dataRoutes = require('./routes/dataRoutes');
 const searchRoutes = require('./routes/searchRoutes'); //Added search routes
 
-app.use('/api/auth', authRoutes);
 app.use('/api/data', dataRoutes);
 app.use('/api/search', searchRoutes); //Using search routes
 
-// use PORT from .env (fallback to 5000)
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => console.log(`Server running on ${PORT}`));
 
 
 

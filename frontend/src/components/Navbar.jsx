@@ -8,6 +8,15 @@ import { ThemeToggle } from "./ThemeToggle";
 export default function Navbar() {
     const [open, setOpen] = useState(false);
 
+    // safe checks for auth state
+    const isToken = Boolean(localStorage.getItem('token'));
+    let user = null;
+    try {
+      user = JSON.parse(localStorage.getItem('user') || 'null');
+    } catch {
+      user = null;
+    }
+
     return (
         <nav className="w-full shadow-sm bg-background/80 backdrop-blur-md border-b border-gray-200/40 dark:border-gray-700/30  fixed top-0 left-0 right-0 z-50">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 ">
@@ -41,38 +50,62 @@ export default function Navbar() {
                     {/* <p className="text-sm"><span className="font-medium">{parseDay(obj.date)}</span></p> */}
                     <div className="hidden sm:flex sm:items-center sm:space-x-6">
                         <a
-                            href="/dashboard" className="text-sm font-medium  px-2 py-1 rounded-md"
+                            href="/dashboard" className="text-sm font-medium  px-2 py-1 rounded-md text-foreground"
                         >
                             Home
                         </a>
                         <a
-                            href="/map" className="text-sm font-medium  px-2 py-1 rounded-md"
+                            href="/map" className="text-sm font-medium  px-2 py-1 rounded-md text-foreground"
                         >
                             Map
                         </a>
                         <a
-                            href="/favorites" className="text-sm font-medium  px-2 py-1 rounded-md"
+                            href="/favorites" className="text-sm font-medium  px-2 py-1 rounded-md text-foreground"
                         >
                             Favorites
                         </a>
-                        <a
-                            href="/profile" className="text-sm font-medium  px-2 py-1 rounded-md"
-                        >
-                            My Profile
-                        </a>
                         {/* profile / actions */}
-                        <button
-                            type="button"
-                            className="ml-2 inline-flex items-center px-3 py-1.5 border border-transparent
-                                                 text-sm leading-4 font-medium rounded-md shadow-sm
-                                                 text-white bg-primary hover:opacity-95
-                                                 bg-blue-600"
-                        >
-                            New Event
-                        </button>
-                    </div>
+                        <div>
+                            {(() => {
+                                if (!isToken) {
+                                    return (
+                                        <a
+                                            href="/login"
+                                            className="text-sm font-medium px-2 py-1 rounded-md text-foreground"
+                                        >
+                                            Log In
+                                        </a>
+                                    );
+                                }
+                                return (
+                                    <div className="flex items-center space-x-2">
+                                        <a
+                                            href="/profile"
+                                            className="text-sm font-medium px-2 py-1 rounded-md text-foreground"
+                                        >
+                                            My Profile
+                                        </a>
 
-                    {/* Mobile menu button */}
+                                        
+                                        {/* {user?.isAdmin && (
+                                            <a
+                                                href="/new"
+                                                className="ml-2 inline-flex items-center px-3 py-1.5 border border-transparent
+                                                                     text-sm leading-4 font-medium rounded-md shadow-sm
+                                                                     text-white bg-primary hover:opacity-95 bg-blue-600"
+                                            >
+                                                New Event
+                                            </a>
+                                        )} */}
+
+                                    </div>
+
+                                    
+                                );
+                            })()}
+                        </div>
+                        </div>
+                    
                     <div className="flex sm:hidden">
                         <button
                             onClick={() => setOpen((s) => !s)}

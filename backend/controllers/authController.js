@@ -2,6 +2,8 @@
 const User = require('../models/user');
 const bcrypt = require('bcryptjs');
 
+const jwt = require('jsonwebtoken'); // this is how we handle token stuff
+
 /**
  * POST /api/auth/register
  */
@@ -63,13 +65,47 @@ exports.login = async (req, res, next) => {
     }
 
     console.log('LOGIN success for', email);
-    return res.json({ user: { id: user._id, email: user.email, isAdmin: user.isAdmin } });
+
+    // Create a JWT token for the user
+    const token = jwt.sign
+    (
+      {
+        userId: user._id,
+        email: user.email,
+        isAdmin: user.isAdmin
+      },
+      process.env.JWT_SECRET,
+      { expiresIn: '7d' }
+    );
+
+    return res.json // return the token and user info
+    ({
+      token,
+      user: { id: user._id, email: user.email, isAdmin: user.isAdmin } 
+    });
+
   } catch (err) {
     console.error('LOGIN ERROR:', err);
     return next(err);
   }
 };
 
+//for jwt autenticaimg 
+
+exports.me = async (req, res) => {
+  try {
+    const auth = req.headers.authorization;
+    if (!auth) return res.status(401).json({ error: 'No token' });
+    const token = auth.split(' ')[1];
+    const payload = require('jsonwebtoken').verify(token, process.env.JWT_SECRET);
+    const User = require('../models/user');
+    const user = await User.findById(payload.userId).select('-password');
+    if (!user) return res.status(404).json({ error: 'User not found' });
+    res.json({ user });
+  } catch (err) {
+    res.status(401).json({ error: 'Invalid token' });
+  }
+};
 
 
    

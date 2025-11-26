@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import './SearchFilter.css';
-
+import { BACKEND_URL } from '../config.js';
 /**
  * SearchFilter Component
  * Provides search bar and filter options for events
@@ -31,8 +31,13 @@ const SearchFilter = ({ onSearch, onReset }) => {
     const [showFilters, setShowFilters] = useState(false);
     const [showTagMenu, setShowTagMenu] = useState(false);
     const [tagQuery, setTagQuery] = useState('');
+    const [showClubMenu, setShowClubMenu] = useState(false);
+    const [clubQuery, setClubQuery] = useState('');
+    const [showDatePicker, setShowDatePicker] = useState(false);
 
     const tagMenuRef = useRef(null);
+    const clubMenuRef = useRef(null);
+    const datePickerRef = useRef(null);
 
     /**
      * Fetch available tags and clubs on component mount
@@ -44,27 +49,31 @@ const SearchFilter = ({ onSearch, onReset }) => {
     }, []);
 
     /**
-     * Close the tag dropdown when clicking outside of it
+     * Close dropdowns when clicking outside
      */
     useEffect(() => {
-        if (!showTagMenu) return;
-
         const handleClickOutside = (event) => {
-            if (tagMenuRef.current && !tagMenuRef.current.contains(event.target)) {
+            if (showTagMenu && tagMenuRef.current && !tagMenuRef.current.contains(event.target)) {
                 setShowTagMenu(false);
+            }
+            if (showClubMenu && clubMenuRef.current && !clubMenuRef.current.contains(event.target)) {
+                setShowClubMenu(false);
+            }
+            if (showDatePicker && datePickerRef.current && !datePickerRef.current.contains(event.target)) {
+                setShowDatePicker(false);
             }
         };
 
         document.addEventListener('mousedown', handleClickOutside);
         return () => document.removeEventListener('mousedown', handleClickOutside);
-    }, [showTagMenu]);
+    }, [showTagMenu, showClubMenu, showDatePicker]);
 
     /**
      * Fetch all uniqure tags from API
      */
     const fetchTags = async () => {
         try {
-            const response = await fetch('http://localhost:3000/api/search/tags');
+            const response = await fetch(`${BACKEND_URL}/api/search/tags`);
             const result = await response.json();
             if (result.success) {
                 setAvailableTags(result.data);
@@ -79,7 +88,7 @@ const SearchFilter = ({ onSearch, onReset }) => {
      */
     const fetchClubs = async () => {
         try {
-            const response = await fetch('http://localhost:3000/api/search/clubs');
+            const response = await fetch(`${BACKEND_URL}/api/search/clubs`);
             const result = await response.json();
             if (result.success) {
                 setAvailableClubs(result.data);
@@ -90,10 +99,14 @@ const SearchFilter = ({ onSearch, onReset }) => {
     };
 
     /**
-     * Filter tags according to search query
+     * Filter tags and clubs according to search query
      */
     const filteredTags = availableTags.filter(tag =>
         tag.toLowerCase().includes(tagQuery.toLowerCase())
+    );
+
+    const filteredClubs = availableClubs.filter(club =>
+        club.name.toLowerCase().includes(clubQuery.toLowerCase())
     );
 
     /**
@@ -127,6 +140,14 @@ const SearchFilter = ({ onSearch, onReset }) => {
     };
 
     /**
+     * Apply filters and hide advanced panel
+     */
+    const handleApplyFilters = () => {
+        handleSearch();
+        setShowFilters(false);
+    };
+
+    /**
      * Reset all filters to default state
      */
     const handleReset = () => {
@@ -137,7 +158,10 @@ const SearchFilter = ({ onSearch, onReset }) => {
         setSelectedLocation('');
         setRsvpFilter('');
         setTagQuery('');
+        setClubQuery('');
         setShowTagMenu(false);
+        setShowClubMenu(false);
+        setShowDatePicker(false);
         onReset(); //Call parent reset callback
     };
 
@@ -151,9 +175,9 @@ const SearchFilter = ({ onSearch, onReset }) => {
     };
 
     return (
-        <div className="search-filter-container " >
+        <div className="search-filter-container" >
             {/* Search Bar Section */}
-            <div className="search-bar-section">
+            <div className="search-bar-section  ">
                 <input
                     type="text"
                     className="search-input"
@@ -254,32 +278,102 @@ const SearchFilter = ({ onSearch, onReset }) => {
                     <h3>Advanced Filters</h3>
 
                     {/* Club Filter */}
-                    <div className= "filter-group">
-                        <label htmlFor="club-select">Club:</label>
-                        <select
-                            id="club-select"
-                            className="filter-select"
-                            value={selectedClub}
-                            onChange={(e) => setSelectedClub(e.target.value)}
-                        >
-                            <option value="">All Clubs</option>
-                            {availableClubs.map(club => (
-                                <option key={club._id} value={club.name}>{club.name}</option>
-                            ))}
-                        </select>
+                    <div className="filter-group">
+                        <label>Club</label>
+                        <div className="selector-popover" ref={clubMenuRef}>
+                            <button
+                                type="button"
+                                className="selector-trigger"
+                                onClick={() => setShowClubMenu(prev => !prev)}
+                            >
+                                <span>{selectedClub || 'All Clubs'}</span>
+                                <span className="chevron">{showClubMenu ? '▲' : '▼'}</span>
+                            </button>
+
+                            {showClubMenu && (
+                                <div className="selector-menu">
+                                    <input
+                                        type="text"
+                                        className="selector-search"
+                                        placeholder="Search clubs..."
+                                        value={clubQuery}
+                                        onChange={(e) => setClubQuery(e.target.value)}
+                                    />
+                                    <ul className="selector-list">
+                                        <li>
+                                            <button
+                                                type="button"
+                                                className={`selector-option ${selectedClub === '' ? 'active' : ''}`}
+                                                onClick={() => {
+                                                    setSelectedClub('');
+                                                    setShowClubMenu(false);
+                                                }}
+                                            >
+                                                All Clubs
+                                            </button>
+                                        </li>
+                                        {filteredClubs.length === 0 && (
+                                            <li className="selector-empty">No clubs found.</li>
+                                        )}
+                                        {filteredClubs.map(club => (
+                                            <li key={club._id}>
+                                                <button
+                                                    type="button"
+                                                    className={`selector-option ${selectedClub === club.name ? 'active' : ''}`}
+                                                    onClick={() => {
+                                                        setSelectedClub(club.name);
+                                                        setShowClubMenu(false);
+                                                    }}
+                                                >
+                                                    {club.name}
+                                                </button>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            )}
+                        </div>
                     </div>
 
                     {/* Date Filter */}
                     <div className="filter-group">
-                        <label htmlFor="date-input">Date:</label>
-                        <input
-                            id="date-input"
-                            type="text"
-                            className="filter-input"
-                            placeholder="DD/MM/YYYY"
-                            value={selectedDate}
-                            onChange={(e) => setSelectedDate(e.target.value)}
-                        />
+                        <label>Date</label>
+                        <div className="selector-popover" ref={datePickerRef}>
+                            <button
+                                type="button"
+                                className="selector-trigger"
+                                onClick={() => setShowDatePicker(prev => !prev)}
+                            >
+                                <span>{selectedDate ? new Date(selectedDate).toLocaleDateString() : 'Select date'}</span>
+                                <span className="chevron">{showDatePicker ? '▲' : '▼'}</span>
+                            </button>
+                            {showDatePicker && (
+                                <div className="selector-menu date-menu">
+                                    <input
+                                        type="date"
+                                        className="selector-date-input"
+                                        value={selectedDate}
+                                        onChange={(e) => setSelectedDate(e.target.value)}
+                                    />
+                                    <div className="selector-actions">
+                                        <button
+                                            type="button"
+                                            className="tag-clear-button"
+                                            onClick={() => setSelectedDate('')}
+                                        >
+                                            Clear
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="tag-apply-button"
+                                            onClick={() => setShowDatePicker(false)}
+                                        >
+                                            Done
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
                     </div>
 
                     {/* Location Filter */}
@@ -298,21 +392,27 @@ const SearchFilter = ({ onSearch, onReset }) => {
                     {/* RSVP Filter */}
                     <div className="filter-group">
                         <label htmlFor="rsvp-select">RSVP Required:</label>
-                        <select
-                            id="rsvp-select"
-                            className="filter-select"
-                            value={rsvpFilter}
-                            onChange={(e) => setRsvpFilter(e.target.value)}
-                        >
-                            <option value="">All</option>
-                            <option value="true">Yes</option>
-                            <option value="false">No</option>
-                        </select>
+                        <div className="rsvp-toggle">
+                            {[
+                                { label: 'All', value: '' },
+                                { label: 'Yes', value: 'true' },
+                                { label: 'No', value: 'false' }
+                            ].map(option => (
+                                <button
+                                    key={option.label}
+                                    type="button"
+                                    className={`rsvp-chip ${rsvpFilter === option.value ? 'active' : ''}`}
+                                    onClick={() => setRsvpFilter(option.value)}
+                                >
+                                    {option.label}
+                                </button>
+                            ))}
+                        </div>
                     </div>
 
                     {/* Action Buttons */}
                     <div className="filter-actions">
-                        <button className="apply-button" onClick={handleSearch}>Apply Filters</button>
+                        <button className="apply-button" onClick={handleApplyFilters}>Apply Filters</button>
                         <button className="reset-button" onClick={handleReset}>Reset All</button>
                     </div>
                 </div>
