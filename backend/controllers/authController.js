@@ -90,6 +90,22 @@ exports.login = async (req, res, next) => {
   }
 };
 
+//for jwt autenticaimg 
+
+exports.me = async (req, res) => {
+  try {
+    const auth = req.headers.authorization;
+    if (!auth) return res.status(401).json({ error: 'No token' });
+    const token = auth.split(' ')[1];
+    const payload = require('jsonwebtoken').verify(token, process.env.JWT_SECRET);
+    const User = require('../models/user');
+    const user = await User.findById(payload.userId).select('-password');
+    if (!user) return res.status(404).json({ error: 'User not found' });
+    res.json({ user });
+  } catch (err) {
+    res.status(401).json({ error: 'Invalid token' });
+  }
+};
 
 
    
