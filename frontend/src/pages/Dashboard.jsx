@@ -14,6 +14,10 @@ function Dashboard() {
     const [error, setError] = useState(null);
     const navigate = useNavigate();
 
+    const handleClick = () => {
+        navigate('/add');
+        };
+
     /**
      * Fetch all events (default view)
      */
@@ -115,6 +119,11 @@ function Dashboard() {
 
                     {/* Error State */}
                     {error && <p style={{color: 'red'}}>Error: {error}</p>}
+
+                    {/*Add Event Button*/}
+                    <button onClick={handleClick} className="add-event-btn">
+                        Add Event
+                    </button>
 
                     {/* Event Display */}
                     {!loading && !error && data && data.length > 0 ? (
