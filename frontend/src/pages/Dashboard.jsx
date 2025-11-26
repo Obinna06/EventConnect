@@ -104,8 +104,14 @@ function Dashboard() {
                     {/* Search and Filter Component */}
                     <SearchFilter onSearch={handleSearch} onReset={handleReset} />
 
-                    {/* Loading State */}
-                    {loading && <p>Loading events...</p>}
+                <SquareHolder tasks={data} onTaskClick={(data) => {
+                console.log('Task clicked:', data);
+                navigate(`/event/${task._id}`);
+                console.log('Task ID:', data._id);
+                console.log('Task name:', data.eventName);
+                }}/>
+            {/* Loading State */}
+            {loading && <p>Loading events...</p>}
 
                     {/* Error State */}
                     {error && <p style={{color: 'red'}}>Error: {error}</p>}
