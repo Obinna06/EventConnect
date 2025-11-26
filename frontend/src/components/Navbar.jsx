@@ -64,6 +64,30 @@ export default function Navbar() {
                         >
                             Favorites
                         </a>
+                        <a
+                            href="/profile" className="text-sm font-medium  px-2 py-1 rounded-md text-foreground" 
+                        >
+                            My Profile
+                        </a>
+                        {/* profile / actions */}
+
+                        <div>
+                            {JSON.parse(localStorage.getItem("user"))?.isAdmin && (
+
+                            <button
+                            type="button"
+                            className="ml-2 inline-flex items-center px-3 py-1.5 border border-transparent
+                                                 text-sm leading-4 font-medium rounded-md shadow-sm
+                                                 text-white bg-primary hover:opacity-95
+                                                 bg-blue-600"
+                            >
+                            New Event
+                            </button>
+                            )}
+
+                            
+                        </div>
+                    </div>
                         {/* profile / actions */}
                         <div>
                             {(() => {
@@ -129,7 +153,6 @@ export default function Navbar() {
                         </button>
                     </div>
                 </div>
-            </div>
 
             {/* Mobile menu */}
             {open && (

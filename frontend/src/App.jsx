@@ -9,6 +9,7 @@ import EditEvent from './pages/EditEvent';
 import ClubInfo from './pages/ClubInfo';
 import MapPage from './pages/Map';
 import CreateAccount from './pages/CreateAccount';
+import AddEvent from './pages/AddEvent';
 import Profile from './pages/Profile';
 import OauthCallback from './pages/OauthCallback.jsx';
 import CreateEvent from './pages/CreateEvent';

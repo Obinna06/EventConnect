@@ -14,9 +14,14 @@ function Dashboard() {
     const [error, setError] = useState(null);
     const navigate = useNavigate();
 
+    const handleClick = () => {
+        navigate('/add');
+        };
+
     /**
      * Fetch all events (default view)
      */
+
     const fetchAllData = async () => {
 
         console.log(`${BACKEND_URL}/api/data`);
@@ -105,26 +110,25 @@ function Dashboard() {
                     {/* Search and Filter Component */}
                     <SearchFilter onSearch={handleSearch} onReset={handleReset} />
 
-                <SquareHolder tasks={data} onTaskClick={(data) => {
-                console.log('Task clicked:', data);
-                navigate(`/event/${task._id}`);
-                console.log('Task ID:', data._id);
-                console.log('Task name:', data.eventName);
-                }}/>
             {/* Loading State */}
             {loading && <p>Loading events...</p>}
 
                     {/* Error State */}
                     {error && <p style={{color: 'red'}}>Error: {error}</p>}
 
-                    {/* Event Display */}
-                    {!loading && !error && data && data.length > 0 ? (
-                        <div>
-                            <SquareHolder tasks={data} onTaskClick={handleTaskClick} />
-                        </div>
-                    ) : (
-                        <p>No events found matching your criteria</p>
-                    )}
+            {/*Add Event Button*/}
+            <button onClick={handleClick} className="add-event-btn">
+                Add Event
+            </button>
+            
+            {/* Event Display */}
+            {!loading && !error && data && data.length > 0 ? (
+                <div>b
+                    <SquareHolder tasks={data} onTaskClick={handleTaskClick} />
+                </div>
+            ) : (
+                <p>No events found matching your criteria</p>
+            )}  
                 </div>
             </main>
 
