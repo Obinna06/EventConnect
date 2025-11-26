@@ -41,30 +41,43 @@ export default function Navbar() {
                     {/* <p className="text-sm"><span className="font-medium">{parseDay(obj.date)}</span></p> */}
                     <div className="hidden sm:flex sm:items-center sm:space-x-6">
                         <a
-                            href="/dashboard" className="text-sm font-medium  px-2 py-1 rounded-md"
+                            href="/dashboard" className="text-sm font-medium  px-2 py-1 rounded-md text-foreground"
                         >
                             Home
                         </a>
                         <a
-                            href="/favorites" className="text-sm font-medium  px-2 py-1 rounded-md"
+                            href="/map" className="text-sm font-medium  px-2 py-1 rounded-md text-foreground"
+                        >
+                            Map
+                        </a>
+                        <a
+                            href="/favorites" className="text-sm font-medium  px-2 py-1 rounded-md text-foreground"
                         >
                             Favorites
                         </a>
                         <a
-                            href="/profile" className="text-sm font-medium  px-2 py-1 rounded-md"
+                            href="/profile" className="text-sm font-medium  px-2 py-1 rounded-md text-foreground" 
                         >
                             My Profile
                         </a>
                         {/* profile / actions */}
-                        <button
+
+                        <div>
+                            {JSON.parse(localStorage.getItem("user"))?.isAdmin && (
+
+                            <button
                             type="button"
                             className="ml-2 inline-flex items-center px-3 py-1.5 border border-transparent
                                                  text-sm leading-4 font-medium rounded-md shadow-sm
                                                  text-white bg-primary hover:opacity-95
                                                  bg-blue-600"
-                        >
+                            >
                             New Event
-                        </button>
+                            </button>
+                            )}
+
+                            
+                        </div>
                     </div>
 
                     {/* Mobile menu button */}
@@ -102,6 +115,12 @@ export default function Navbar() {
                             className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-50"
                         >
                             Home
+                        </a>
+                        <a
+                            href="/map"
+                            className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-50"
+                        >
+                            Map
                         </a>
                         <a
                             href="/favorites"

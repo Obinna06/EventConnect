@@ -1,0 +1,58 @@
+.add-event-container {
+    max-width: 800px;
+    margin: 120px auto;
+    padding: 30px;
+  
+    background-color: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+  
+    color: var(--color-foreground);
+    transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+  }
+  
+  .add-event-container input,
+  .add-event-container textarea,
+  .add-event-container select {
+    width: 100%;
+    padding: 12px 15px;
+    margin-bottom: 15px;
+  
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+  
+    transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+  }
+  
+  .add-event-container button {
+    background-color: var(--color-primary);
+    color: var(--color-button-text);
+    padding: 12px 20px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  
+  .add-event-container button:hover {
+    opacity: 0.85;
+  }
+  
+  .add-event-btn {
+    display: block;
+    margin: 20px auto;
+  
+    background-color: var(--color-primary);
+    color: white;
+  
+    padding: 12px 20px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+  
+    transition: background-color 0.3s, color 0.3s;
+  }
+  
