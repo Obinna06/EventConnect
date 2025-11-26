@@ -56,7 +56,6 @@ const Square = ({ obj }) => {
     >
       <div className="bg-card card-hover p-4 rounded-lg border border-gray-200/40 dark:border-gray-700/30 w-full h-full animate-fade-in flex flex-col items-center gap-4"> 
 
-
         
         {/* <ImageHolder src={} alt="event" size={150} style={{ objectFit: 'contain' }} /> */}
         {/* When integrating with real data, replace the src prop above with something like: src={obj.imageUrl} */}

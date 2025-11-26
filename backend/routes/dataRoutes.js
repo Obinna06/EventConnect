@@ -11,7 +11,8 @@ router.get('/:id', dataController.getDataById);
 // PUT (update) an event by ID
 router.put('/:id', dataController.updateData);
 
-//POST add an item
+// POST add an item
 router.post('/', dataController.createData);
+
 
 module.exports = router;

@@ -3,6 +3,9 @@ import Navbar from "../components/Navbar";
 import SquareHolder from "../components/SquareHolder";
 import SearchFilter from "../components/SearchFilter";
 import { useNavigate } from "react-router-dom";
+import Footer from "../components/Footer";
+
+import { BACKEND_URL } from "../config.js";
 
 function Dashboard() {
 
@@ -11,19 +14,22 @@ function Dashboard() {
     const [error, setError] = useState(null);
     const navigate = useNavigate();
 
+    const handleClick = () => {
+        navigate('/add');
+        };
+
     /**
      * Fetch all events (default view)
      */
 
-    const handleClick = () => {
-        navigate('/add');
-        };
-    
     const fetchAllData = async () => {
+
+        console.log(`${BACKEND_URL}/api/data`);
+
         setLoading(true);
         setError(null);
         try {
-            const response = await fetch('http://localhost:3000/api/data');
+            const response = await fetch(`${BACKEND_URL}/api/data`);
             const result = await response.json();
             setData(result);
         } catch (error) {
@@ -53,7 +59,7 @@ function Dashboard() {
             });
 
             const queryString = queryParams.toString();
-            const url = queryString ? `http://localhost:3000/api/search?${queryString}` : 'http://localhost:3000/api/data';
+            const url = queryString ? `${BACKEND_URL}/api/search?${queryString}` : `${BACKEND_URL}/api/data`;
 
             const response = await fetch(url);
             const result = await response.json();
@@ -94,17 +100,20 @@ function Dashboard() {
     };
 
     return (
-        <div>
-            <Navbar/>
+        <div className="min-h-screen flex flex-col">
+            <Navbar />
 
-            {/* Search and Filter Component */}
-            <SearchFilter onSearch={handleSearch} onReset={handleReset} />
+            <main className="flex-1">
+                {/* keeps page content centered and constrained */}
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    {/* Search and Filter Component */}
+                    <SearchFilter onSearch={handleSearch} onReset={handleReset} />
 
             {/* Loading State */}
             {loading && <p>Loading events...</p>}
 
-            {/* Error State */}
-            {error && <p style={{color: 'red'}}>Error: {error}</p>}
+                    {/* Error State */}
+                    {error && <p style={{color: 'red'}}>Error: {error}</p>}
 
             {/*Add Event Button*/}
             <button onClick={handleClick} className="add-event-btn">
@@ -119,6 +128,11 @@ function Dashboard() {
             ) : (
                 <p>No events found matching your criteria</p>
             )}  
+                </div>
+            </main>
+
+            {/* Footer sits at bottom because main uses flex-1 */}
+            <Footer />
         </div>
     );
 }

@@ -2,6 +2,8 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 
+import { BACKEND_URL } from "../config.js";
+
 function EditEvent() {
   // Get event ID from URL parameter (e.g., /edit/6712abc123)
   const { id } = useParams();
@@ -27,7 +29,7 @@ function EditEvent() {
   useEffect(() => {
     const fetchEvent = async () => {
       try {
-        const res = await fetch(`http://localhost:3000/api/data/${id}`);
+        const res = await fetch(`${BACKEND_URL}/api/data/${id}`);
         const data = await res.json();
         // Populate form with event data
         setEvent(data);
@@ -57,7 +59,7 @@ function EditEvent() {
 
     try {
       // PUT request sends updated event data to backend
-      const res = await fetch(`http://localhost:3000/api/data/${id}`, {
+      const res = await fetch(`${BACKEND_URL}/api/data/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(event),
