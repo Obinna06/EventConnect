@@ -1,14 +1,19 @@
+// backend/routes/dataRoutes.js
 const express = require('express');
 const router = express.Router();
 const dataController = require('../controllers/dataController');
+const requireAuth = require('../middleware/auth');
 
-// use this for now, and later for debugging purpouses etc
+// public: list all events
 router.get('/', dataController.getAllData);
 
-// use this to get a specific item according to id, probably gonna want this for the "clicking in title" feature
+// public: get a specific event
 router.get('/:id', dataController.getDataById);
 
-// PUT (update) an event by ID
-router.put('/:id', dataController.updateData);
+// protected: create event (admin + in adminOf)
+router.post('/', requireAuth, dataController.createData);
+
+// protected: update an event by ID (admin + adminOf)
+router.put('/:id', requireAuth, dataController.updateData);
 
 module.exports = router;
