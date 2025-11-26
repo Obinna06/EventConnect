@@ -4,8 +4,6 @@ import parseTime from '../utils/timeParser';
 import '../index.css'; // use project-wide Tailwind/custom styles
 import ImageHolder from './imageHolder';
 
-
-
 //     "_id":{"$oid":"68e7deb66c1c8cb3254a235c"},
 //     "eventName":"DUMMY MEETING",
 //     "date":"12/12/2025",
@@ -75,7 +73,6 @@ const Square = ({ obj = {}, onClick = () => {} }) => {
                     <p className="text-sm text-foreground">Location: <span className="font-medium text-foreground">{location}</span></p>
 
                 </div>
-            
 
             {Array.isArray(obj.tags) && obj.tags.length > 0 && (
                     <div className="tags-container mt-2 flex flex-wrap gap-2">
