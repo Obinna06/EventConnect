@@ -6,31 +6,6 @@ import parseTime from '../utils/timeParser';
 import '../index.css'; // use project-wide Tailwind/custom styles
 import ImageHolder from './imageHolder';
 
-const Square = ({ obj }) => {
-  const navigate = useNavigate();
-
-  const handleClick = () => {
-    // Ensure obj exists and has an ID
-    if (!obj) return;
-    navigate(`/event/${obj._id || obj.id}`);
-  };
-
-  if (!obj) return null; // avoid rendering if no data
-
-
-//     "_id":{"$oid":"68e7deb66c1c8cb3254a235c"},
-//     "eventName":"DUMMY MEETING",
-//     "date":"12/12/2025",
-//     "startTime":"14:30:00",
-//     "endTime":"16:00:00",
-//     "RSVPNeeded":true,
-//     "location":"TSI 1",
-//     "description":"DUMMY TEXT",
-//     "tags":["commuter","stem","sport"],
-//     "createdBy":{"$oid":"6712345678901234567890ab"},
-//     "muLifeLink":"https://mulife.ie"
-//     "clubId": {"$oid":"68e8ee4fcb948e0ad9fd4120"} //THIS LINKS TO SEPERATE MONGODB DATABASE FOR CLUBS
-
 const Square = ({ obj = {}, onClick = () => {} }) => {
     const {
         eventName = 'Untitled Event',
@@ -95,7 +70,8 @@ const Square = ({ obj = {}, onClick = () => {} }) => {
                             <TagPill key={i} tag={tag} />
                         ))}
                     </div>
-                )} </div>
+                )} 
+                </div>
         
             
 
@@ -104,18 +80,3 @@ const Square = ({ obj = {}, onClick = () => {} }) => {
 };
 
 export default Square;
-
-// {
-//     "_id":{"$oid":"68e7deb66c1c8cb3254a235c"},
-//     "eventName":"DUMMY MEETING",
-//     "date":"12/12/2025",
-//     "startTime":"14:30:00",
-//     "endTime":"16:00:00",
-//     "RSVPNeeded":true,
-//     "location":"TSI 1",
-//     "description":"DUMMY TEXT",
-//     "tags":["commuter","stem","sport"],
-//     "createdBy":{"$oid":"6712345678901234567890ab"},
-//     "muLifeLink":"https://mulife.ie"
-//     "clubId": {"$oid":"68e8ee4fcb948e0ad9fd4120"} //THIS LINKS TO SEPERATE MONGODB DATABASE FOR CLUBS
-// }
