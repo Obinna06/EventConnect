@@ -5,9 +5,11 @@ import "./AddEvent.css";
 import ImageDragAndDrop from "../components/ImageDragAndDrop";
 
 import { BACKEND_URL } from "../config.js";
+import ClubSelector from "../components/ClubSelector";
 
 export default function AddEvent() {
   const navigate = useNavigate();
+  const [selectedClubId, setSelectedClubId] = useState("");
 
   const [form, setForm] = useState({
     eventName: "",
@@ -36,6 +38,7 @@ export default function AddEvent() {
     if (!form.endTime) return "End time is required";
     if (!form.location.trim()) return "Location is required";
     if (!form.description.trim()) return "Description is required";
+    if (!selectedClubId) return "Please select an organising club";
     // quick time ordering check on same day
     const start = new Date(`${form.date}T${form.startTime}`);
     const end = new Date(`${form.date}T${form.endTime}`);
@@ -55,6 +58,10 @@ export default function AddEvent() {
     setMsg("");
 
     try {
+      const user = (() => {
+        try { return JSON.parse(localStorage.getItem('user') || 'null'); } catch { return null; }
+      })();
+
       const payload = {
         eventName: form.eventName.trim(),
         date: form.date,
@@ -67,11 +74,19 @@ export default function AddEvent() {
           .split(",")
           .map((t) => t.trim())
           .filter(Boolean),
+        createdBy: user ? (user._id || user.id) : undefined,
+        clubId: selectedClubId
       };
 
-      const res = await fetch("http://localhost:3000/api/data", {
+      const token = localStorage.getItem('token'); // get JWT (set by login/oauth)
+      const res = await fetch(`${BACKEND_URL}/api/data`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
+        },
+        // if your backend sets an HttpOnly cookie on login, use credentials:
+        // credentials: 'include',
         body: JSON.stringify(payload),
       });
 
@@ -101,6 +116,7 @@ export default function AddEvent() {
       <Navbar />
       <h2>Add Event</h2>
       <form onSubmit={handleSubmit} style={{ ...shell, display: "grid", gap: 12 }}>
+        <ClubSelector value={selectedClubId} onChange={setSelectedClubId} />
         <div style={row}>
           <label style={label} htmlFor="eventName">Event Name</label>
           <input id="eventName" name="eventName" value={form.eventName} onChange={handleChange} style={input} required />
