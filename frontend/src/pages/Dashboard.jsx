@@ -95,10 +95,11 @@ function Dashboard() {
         fetchAllData();
     }, []);
 
-      // NEW: open the editor for the clicked event
-    const handleTaskClick = (eventData) => {
-      navigate(`/edit/${eventData._id}`);
-    };
+        // NEW: open details page for the clicked event
+  const handleTaskClick = (eventData) => {
+    navigate(`/events/${eventData._id}`);
+  };
+
 
     return (
         <div>
