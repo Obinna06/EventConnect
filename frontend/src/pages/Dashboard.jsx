@@ -2,6 +2,7 @@ import {useState , useEffect} from "react";
 import Navbar from "../components/Navbar";
 import SquareHolder from "../components/SquareHolder";
 import SearchFilter from "../components/SearchFilter";
+import ImageDragAndDrop from "../components/ImageDragAndDrop";
 import { useNavigate } from "react-router-dom";
 import Footer from "../components/Footer";
 
@@ -100,8 +101,9 @@ function Dashboard() {
     };
 
     return (
-        <div className="min-h-screen flex flex-col">
-            <Navbar />
+        <div>
+            <div>
+            <Navbar/>
 
             <main className="flex-1">
                 {/* keeps page content centered and constrained */}
@@ -128,6 +130,8 @@ function Dashboard() {
 
             {/* Footer sits at bottom because main uses flex-1 */}
             <Footer />
+        </div>
+        <ImageDragAndDrop /> {/*TEMPORARY LOCATION UNTIL ADD IS MERGED INTO DEV BRANCH */}
         </div>
     );
 }

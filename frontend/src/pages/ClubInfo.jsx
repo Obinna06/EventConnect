@@ -45,8 +45,8 @@ export default function ClubInfo() {
     };
 
     const getGalleryImages = () => {
-        if (!club?.gallery || club.gallery.length === 0) {
-            return [placeholderImage, placeholderImage];
+        if ( club.gallery.length <=1) {
+            return [placeholderImage, placeholderImage, placeholderImage];
         }
         return club.gallery.slice(0, 3).map(img => getImageSrc(img));
     };
