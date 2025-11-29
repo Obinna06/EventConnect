@@ -2,6 +2,7 @@ import Navbar from '../components/Navbar';
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import "./EventDetails.css";
+import { BACKEND_URL } from "../config.js";
 
 function EventDetails() {
   const { id } = useParams(); 
@@ -11,7 +12,7 @@ function EventDetails() {
   useEffect(() => {
     const fetchEvent = async () => {
       try {
-        const response = await fetch("http://localhost:3000/api/data");
+        const response = await fetch(`${BACKEND_URL}/api/data`);
         const allEvents = await response.json();
         const selectedEvent = allEvents.find((e) => e._id === id);
         setEvent(selectedEvent);

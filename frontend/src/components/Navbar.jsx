@@ -67,25 +67,7 @@ export default function Navbar() {
                         >
                             Favorites
                         </a>
-                        {/* profile / actions */}
 
-                        <div>
-                            {JSON.parse(localStorage.getItem("user"))?.isAdmin && (
-
-                            <button
-                            type="button"
-                            className="ml-2 inline-flex items-center px-3 py-1.5 border border-transparent
-                                                 text-sm leading-4 font-medium rounded-md shadow-sm
-                                                 text-white bg-primary hover:opacity-95
-                                                 bg-blue-600"
-                            onClick={() => navigate('/add')}
-                            >
-                            Add Event
-                            </button>
-                        )}
-                        </div>
-                    </div>
-                        {/* profile / actions */}
                         <div>
                             {(() => {
                                 if (!isToken) {
@@ -106,26 +88,32 @@ export default function Navbar() {
                                         >
                                             My Profile
                                         </a>
-
-                                        
-                                        {/* {user?.isAdmin && (
-                                            <a
-                                                href="/new"
-                                                className="ml-2 inline-flex items-center px-3 py-1.5 border border-transparent
-                                                                     text-sm leading-4 font-medium rounded-md shadow-sm
-                                                                     text-white bg-primary hover:opacity-95 bg-blue-600"
-                                            >
-                                                New Event
-                                            </a>
-                                        )} */}
-
-                                    </div>
-
-                                    
+                                    </div>                            
                                 );
                             })()}
                         </div>
+
+                        {/* profile / actions */}
+
+                        <div>
+                            {JSON.parse(localStorage.getItem("user"))?.isAdmin && (
+
+                            <button
+                            type="button"
+                            className="ml-2 inline-flex items-center px-3 py-1.5 border border-transparent
+                                                 text-sm leading-4 font-medium rounded-md shadow-sm
+                                                 text-white bg-primary hover:opacity-95
+                                                 bg-blue-600"
+                            onClick={() => navigate('/add')}
+                            >
+                            Add Event
+                            </button>
+                        )}
                         </div>
+                    </div>
+
+
+                    </div>
                     
                     <div className="flex sm:hidden">
                         <button
