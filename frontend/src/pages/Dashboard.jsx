@@ -2,6 +2,7 @@ import {useState , useEffect} from "react";
 import Navbar from "../components/Navbar";
 import SquareHolder from "../components/SquareHolder";
 import SearchFilter from "../components/SearchFilter";
+import ImageDragAndDrop from "../components/ImageDragAndDrop";
 import { useNavigate } from "react-router-dom";
 import Footer from "../components/Footer";
 
@@ -16,7 +17,7 @@ function Dashboard() {
 
     const handleClick = () => {
         navigate('/add');
-        };
+    };
 
     /**
      * Fetch all events (default view)
@@ -101,8 +102,9 @@ function Dashboard() {
 
 
     return (
-        <div className="min-h-screen flex flex-col">
-            <Navbar />
+        <div>
+            <div>
+            <Navbar/>
 
             <main className="flex-1">
                 {/* keeps page content centered and constrained */}
@@ -115,15 +117,10 @@ function Dashboard() {
 
                     {/* Error State */}
                     {error && <p style={{color: 'red'}}>Error: {error}</p>}
-
-            {/*Add Event Button*/}
-            <button onClick={handleClick} className="add-event-btn">
-                Add Event
-            </button>
             
             {/* Event Display */}
             {!loading && !error && data && data.length > 0 ? (
-                <div>b
+                <div>
                     <SquareHolder tasks={data} onTaskClick={handleTaskClick} />
                 </div>
             ) : (
@@ -134,6 +131,8 @@ function Dashboard() {
 
             {/* Footer sits at bottom because main uses flex-1 */}
             <Footer />
+        </div>
+        <ImageDragAndDrop /> {/*TEMPORARY LOCATION UNTIL ADD IS MERGED INTO DEV BRANCH */}
         </div>
     );
 }

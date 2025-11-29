@@ -45,6 +45,10 @@ const dataSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'club',
     required: true,
+  },
+  image: {
+    type: String,
+    default: 'ADD LATER',
   }
 }, {
   timestamps: true, // Adds createdAt and updatedAt

@@ -5,13 +5,34 @@ const cookieParser = require('cookie-parser');
 const session = require('express-session');
 const passport = require('./config/passport'); // the file above
 const connectDB = require('./config/db');
-
-
-
 const app = express();
 
 connectDB();
 
+app.use(
+  cors({
+    origin: ["http://localhost:3000", "http://localhost:5173"], // this is where our frontend will be running
+    methods: ["GET", "POST", "PUT", "DELETE"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  })
+);
+
+app.use(express.json());
+
+const authRoutes = require('./routes/authRoutes');
+const dataRoutes = require('./routes/dataRoutes');
+const searchRoutes = require('./routes/searchRoutes'); //Added search routes
+
+app.use('/api/auth', authRoutes);
+app.use('/api/data', dataRoutes);
+app.use('/api/search', searchRoutes); //Using search routes
+
+//P2
+// use PORT from .env (fallback to 5000)
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});
 // basic runtime logs
 console.log('BACKEND_URL=', (process.env.BACKEND_URL || '').trim(), ' FRONTEND_URL=', (process.env.FRONTEND_URL || '').trim());
 
@@ -27,6 +48,7 @@ app.use(passport.session());
 
 app.use(require('cors')({ origin: process.env.FRONTEND_URL, credentials: true }));
 app.use(express.json());
+
 
 // app.use((req,_res, next) => {
 //   console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
@@ -48,18 +70,6 @@ app.use(express.json());
 // For now, data should roughly look like this, feel free to message the groupchat if you think something should be altered
 
 
-
-const authRoutes = require('./routes/authRoutes');
-app.use('/api/auth', authRoutes);
-
-const dataRoutes = require('./routes/dataRoutes');
-const searchRoutes = require('./routes/searchRoutes'); //Added search routes
-
-app.use('/api/data', dataRoutes);
-app.use('/api/search', searchRoutes); //Using search routes
-
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server running on ${PORT}`));
 
 
 

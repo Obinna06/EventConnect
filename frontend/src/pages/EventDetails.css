@@ -1,21 +1,25 @@
 /* Centers the event card perfectly on the screen*/
 .event-details-wrapper {
-  min-height: calc(100vh - 80px); /* adjusts for navbar height */
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  /* keep full viewport but don't force a centered flex column —
+     let the inner .max-w-5xl container control width */
+  min-height: calc(100vh - var(--navbar-height, 64px) - 32px);
+  display: block; /* was flex; that caused the inner content to collapse */
+  padding-top: calc(var(--navbar-height, 64px) + 1.5rem);
+  padding-bottom: 3rem;
+  width: 100%;
+  background: transparent;
 } 
 
 .event-details-container {
-  background-color: rgba(53, 52, 52, 0.9); /* dark semi-transparent background */
+  background-color: rgba(53, 52, 52, 0.9); /* keep theme */
   color: white;
   padding: 2rem;
-  border-radius: 15px;
-  max-width: 600px;
-  margin: 2rem auto;
-  text-align: center;
-  box-shadow: 0 0 20px rgba(0, 255, 100, 0.4); /* green glow */
-  transition: box-shadow 0.4s ease;
+  border-radius: 12px;
+  max-width: 1100px; /* increased from 600px */
+  margin: 1.5rem auto;
+  text-align: left;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.12);
+  transition: box-shadow 0.3s ease;
 }
 
 .event-details-container:hover {
@@ -64,4 +68,35 @@
 
 .event-details-container a:hover {
   text-decoration: underline;
+}
+
+/* Optional: ensure the inner content stretches on larger screens */
+@media (min-width: 1024px) {
+  .event-details-wrapper .max-w-5xl {
+    max-width: 1100px; /* align with card width */
+  }
+}
+
+/* Clean, minimal overrides — most styling uses Tailwind + your index.css tokens */
+
+.event-details-card {
+  /* let Tailwind utilities handle most visuals; keep a small fallback */
+  color: var(--text, #0f172a);
+}
+
+/* image container fallback sizing for ImageHolder / Square */
+.event-details-card .event-image,
+.event-details-card .w-full.h-72 {
+  min-height: 18rem;
+}
+
+/* ensure code/JSON blocks wrap nicely */
+.event-details-card pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* small responsive tweak */
+@media (min-width: 1024px) {
+  .event-details-card { grid-template-columns: repeat(3, 1fr); }
 }
