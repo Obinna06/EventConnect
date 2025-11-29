@@ -1,18 +1,15 @@
 import Navbar from "../components/Navbar";
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 
 import {BACKEND_URL, FRONTEND_URL} from "../config.js";
-
-// this is some absolute copilot garbage that was spitted out. it looks horendous
-// im literally just going to use this so we can see profile details and sign out etc
-
-// TODO: rewrite this whole thing it looks awful.
 
 export default function Profile() {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [clubs, setClubs] = useState([]);
+    const [clubsLoading, setClubsLoading] = useState(false);
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -61,12 +58,11 @@ export default function Profile() {
                 const data = await res.json();
                 const u = data.user ?? data;
                 setUser(u);
-                localStorage.setItem("user", JSON.stringify(u));
+                try { localStorage.setItem("user", JSON.stringify(u)); } catch {}
                 setError(null);
             } catch (err) {
                 if (err.name !== "AbortError") setError(err.message || "Fetch error");
             } finally {
-                console.log("user", user);
                 setLoading(false);
             }
         })();
@@ -74,16 +70,53 @@ export default function Profile() {
         return () => ac.abort();
     }, []);
 
+    // Fetch full club objects for any club IDs in the user doc
+    useEffect(() => {
+        if (!user) return;
+        const ids = new Set([
+            ...(user.memberOf || []),
+            ...(user.clubIds || []),
+            ...(user.clubs || []),
+            ...(user.organisationIds || []),
+            ...(user.organisations || [])
+        ].map(String));
+
+        const idsArr = Array.from(ids).filter(Boolean);
+        if (idsArr.length === 0) {
+            setClubs([]);
+            return;
+        }
+
+        let cancelled = false;
+        setClubsLoading(true);
+        (async () => {
+            try {
+                const fetches = idsArr.map(id =>
+                    fetch(`${BACKEND_URL}/api/search/clubs/${id}`).then(r => {
+                        if (!r.ok) return null;
+                        return r.json().then(j => j.data ?? j).catch(() => null);
+                    }).catch(() => null)
+                );
+                const results = await Promise.all(fetches);
+                if (cancelled) return;
+                const found = results.filter(Boolean);
+                setClubs(found);
+            } catch (e) {
+                console.warn('Failed to load member clubs', e);
+                setClubs([]);
+            } finally {
+                if (!cancelled) setClubsLoading(false);
+            }
+        })();
+
+        return () => { cancelled = true; };
+    }, [user]);
+
     const handleSignOut = async () => {
-        // Clear client auth state first
         localStorage.removeItem("token");
         localStorage.removeItem("user");
         setUser(null);
-
-        // Optional: notify backend (fire-and-forget)
         fetch(`${BACKEND_URL}/api/auth/logout`, { method: "POST", credentials: "include" }).catch(() => {});
-
-        // Return to the public dashboard and replace history so the back button won't return to a protected page
         navigate("/dashboard", { replace: true });
     };
 
@@ -96,29 +129,6 @@ export default function Profile() {
         user?.role === "admin" ||
         (Array.isArray(user?.roles) && user.roles.includes("admin"))
     );
-
-    useEffect(() => {
-        if (!user || loading || error) return;
-
-        const el = document.querySelector(".text-sm.text-gray-500");
-        if (!el) return;
-
-        const cleanup = () => {
-            const existing = el.querySelector(".admin-badge");
-            if (existing) existing.remove();
-        };
-
-        cleanup();
-        if (isAdmin) {
-            const badge = document.createElement("span");
-            badge.className =
-                "admin-badge ml-2 inline-block px-2 py-0.5 rounded text-xs bg-yellow-100 text-yellow-800";
-            badge.textContent = "Admin";
-            el.appendChild(badge);
-        }
-
-        return cleanup;
-    }, [user, loading, error, isAdmin]);
 
     return (
         <>
@@ -168,7 +178,30 @@ export default function Profile() {
 
                         <section className="bg-white rounded-lg shadow-sm p-4 mb-4">
                             <h2 className="text-lg font-medium mb-2">Clubs</h2>
-                            <div className="text-gray-500">No clubs yet.</div>
+
+                            {clubsLoading ? (
+                                <div className="text-gray-500">Loading clubs…</div>
+                            ) : clubs.length > 0 ? (
+                                <div className="grid gap-3">
+                                    {clubs.map((c) => (
+                                        <Link key={c._id || c.id} to={`/clubs/${c._id || c.id}`} className="flex items-center gap-3 p-3 rounded-md hover:bg-gray-50 border">
+                                            <div className="w-12 h-12 rounded-md bg-gray-100 overflow-hidden flex items-center justify-center">
+                                                {c.logo ? (
+                                                    <img src={c.logo} alt={c.name} className="w-full h-full object-cover" />
+                                                ) : (
+                                                    <span className="text-sm text-gray-600">{(c.name || '').slice(0,1).toUpperCase()}</span>
+                                                )}
+                                            </div>
+                                            <div>
+                                                <div className="font-semibold">{c.name || c.title || 'Unnamed Club'}</div>
+                                                <div className="text-sm text-gray-500">{c.shortDescription || c.description?.slice?.(0,80)}</div>
+                                            </div>
+                                        </Link>
+                                    ))}
+                                </div>
+                            ) : (
+                                <div className="text-gray-500">No clubs yet.</div>
+                            )}
                         </section>
                     </>
                 )}
