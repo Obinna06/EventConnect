@@ -15,27 +15,43 @@ export default function ClubInfo() {
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
     const [showCopiedPopup, setShowCopiedPopup] = useState(false);
     const [isJoined, setIsJoined] = useState(false);
-    
-    const placeholderImage = placeholder_image
-    
+
+    const placeholderImage = placeholder_image;
+
     useEffect(() => {
         if (!id) return;
         (async () => {
             try {
                 const res = await fetch(`${BACKEND_URL}/api/search/clubs/${id}`);
-                if (!res.ok) throw new Error(`Failed to fetch (${res.status})`);
+                if (!res.ok) throw new Error(`Failed to fetch club (${res.status})`);
                 const data = await res.json();
-                setClub(data.data);
+                setClub(data.data ?? data);
             } catch (err) {
                 console.error('Error fetching club info:', err);
-            } 
+            }
             try {
                 const clubEventsRes = await fetch(`${BACKEND_URL}/api/search/events/${id}`);
-                if (!clubEventsRes.ok) throw new Error(`Failed to fetch (${clubEventsRes.status})`);
+                if (!clubEventsRes.ok) throw new Error(`Failed to fetch events (${clubEventsRes.status})`);
                 const clubEventsData = await clubEventsRes.json();
-                setClubEvents(clubEventsData.data);
+                setClubEvents(clubEventsData.data ?? clubEventsData);
             } catch (err) {
                 console.error('Error fetching club events:', err);
+            }
+
+            // set initial joined state from localStorage user (if any)
+            try {
+              const localUser = JSON.parse(localStorage.getItem('user') || 'null');
+              if (localUser) {
+                const ids = new Set([
+                  ...(localUser.clubIds || []),
+                  ...(localUser.clubs || []),
+                  ...(localUser.organisationIds || []),
+                  ...(localUser.organisations || [])
+                ].map(String));
+                setIsJoined(ids.has(String(id)));
+              }
+            } catch (e) {
+              // ignore parse errors
             }
         })();
     }, [id]);
@@ -45,10 +61,11 @@ export default function ClubInfo() {
     };
 
     const getGalleryImages = () => {
-        if ( club.gallery.length <=1) {
+        const gallery = club?.gallery ?? [];
+        if (gallery.length <= 1) {
             return [placeholderImage, placeholderImage, placeholderImage];
         }
-        return club.gallery.slice(0, 3).map(img => getImageSrc(img));
+        return gallery.slice(0, 3).map(img => getImageSrc(img));
     };
 
     const galleryImages = club ? getGalleryImages() : [placeholderImage, placeholderImage];
@@ -72,51 +89,77 @@ export default function ClubInfo() {
         }
     };
 
-    const handleJoinLeave = () => {
-        setIsJoined(!isJoined);
+    const handleJoinLeave = async () => {
+        // guard: must be signed-in
+        const token = localStorage.getItem('token');
+        if (!token) {
+            window.location.href = '/login';
+            return;
+        }
+
+        try {
+            const res = await fetch(`${BACKEND_URL}/api/clubs/${id}/join`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`
+                }
+            });
+
+            if (!res.ok) {
+                const body = await res.json().catch(() => null);
+                throw new Error((body && body.error) || `Request failed (${res.status})`);
+            }
+
+            const result = await res.json();
+            // update UI and localStorage user with returned user
+            if (result && result.user) {
+                try {
+                    localStorage.setItem('user', JSON.stringify(result.user));
+                } catch (e) { /* ignore */ }
+            }
+            setIsJoined(true);
+        } catch (err) {
+            console.error('Join club failed:', err);
+        }
     };
 
     return (
         <>
             <Navbar />
-            
-            {/* Copied to Clipboard Popup */}
+
             {showCopiedPopup && (
                 <div className="fixed top-24 right-4 z-50 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg animate-fade-in">
                     Copied to clipboard!
                 </div>
             )}
-            
+
             {club ? (
                 <>
-                    {/* Hero Section with Background */}
                     <div className="relative bg-gradient-to-br from-blue-600 via-purple-600 to-pink-500 text-white">
                         <div className="absolute inset-0 bg-black/20"></div>
                         <div className="relative max-w-7xl mx-auto px-4 py-20 mt-16">
                             <div className="flex items-start justify-between gap-6">
                                 <div className="flex items-center gap-6 mb-6">
-                                    <img  
-                                        src={getImageSrc(club.logo)} 
+                                    <img
+                                        src={getImageSrc(club.logo)}
                                         alt={`${club.name} logo`}
                                         className="animate-float w-24 h-24 rounded-xl object-cover border-4 border-white shadow-lg bg-white"
-                                        onError={(e) => {
-                                            e.target.src = placeholderImage;
-                                        }}
+                                        onError={(e) => { e.target.src = placeholderImage; }}
                                     />
                                     <div>
                                         <h1 className="text-5xl font-bold mb-2 drop-shadow-lg">
                                             {club.name}
                                         </h1>
                                         <p className="text-xl text-white/90">
-                                            No of upcoming events: {clubEvents.length} 
+                                            No of upcoming events: {clubEvents.length}
                                         </p>
                                     </div>
                                 </div>
-                                
-                                {/* Action Buttons */}
+
                                 <div className="flex flex-col gap-3">
                                     {isJoined ? (
-                                        <button 
+                                        <button
                                             onClick={handleJoinLeave}
                                             type="button"
                                             className="flex items-center justify-center gap-2 w-40 px-6 py-3 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700 transition-colors shadow-lg"
@@ -125,7 +168,7 @@ export default function ClubInfo() {
                                             Leave Club
                                         </button>
                                     ) : (
-                                        <button 
+                                        <button
                                             onClick={handleJoinLeave}
                                             type="button"
                                             className="flex items-center justify-center gap-2 w-40 px-6 py-3 bg-white text-blue-600 font-semibold rounded-lg hover:bg-gray-100 transition-colors shadow-lg"
@@ -134,7 +177,7 @@ export default function ClubInfo() {
                                             Join Club
                                         </button>
                                     )}
-                                    <button 
+                                    <button
                                         onClick={handleShare}
                                         type="button"
                                         className="flex items-center justify-center gap-2 w-40 px-6 py-3 bg-white/10 backdrop-blur-sm text-white font-semibold rounded-lg hover:bg-white/20 transition-colors border-2 border-white/30"
@@ -148,9 +191,7 @@ export default function ClubInfo() {
                     </div>
 
                     <div className="max-w-7xl mx-auto px-4 py-8">
-                        {/* About & Gallery Section */}
                         <div className="grid md:grid-cols-2 gap-8 mb-12 -mt-4">
-                            {/* About Section - Left */}
                             <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-8 relative z-10">
                                 <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
                                     About the club
@@ -160,19 +201,15 @@ export default function ClubInfo() {
                                 </p>
                             </div>
 
-                            {/* Image Carousel - Right */}
                             <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-4 relative z-10">
                                 <div className="relative group">
-                                    <img 
+                                    <img
                                         src={galleryImages[currentImageIndex]}
                                         alt={`${club.name} gallery ${currentImageIndex + 1}`}
                                         className="w-full h-96 object-cover rounded-lg"
-                                        onError={(e) => {
-                                            e.target.src = placeholderImage;
-                                        }}
+                                        onError={(e) => { e.target.src = placeholderImage; }}
                                     />
-                                    
-                                    {/* Navigation Arrows */}
+
                                     <button
                                         onClick={prevImage}
                                         type="button"
@@ -190,13 +227,11 @@ export default function ClubInfo() {
                                         <ChevronRight className="w-6 h-6" />
                                     </button>
 
-                                    {/* Image Counter */}
                                     <div className="absolute bottom-4 right-4 bg-black/60 text-white px-3 py-1 rounded-full text-sm font-semibold">
                                         {currentImageIndex + 1} / {galleryImages.length}
                                     </div>
                                 </div>
 
-                                {/* Thumbnail dots */}
                                 <div className="flex justify-center gap-2 mt-4">
                                     {galleryImages.map((_, index) => (
                                         <button
@@ -204,8 +239,8 @@ export default function ClubInfo() {
                                             onClick={() => setCurrentImageIndex(index)}
                                             type="button"
                                             className={`w-2 h-2 rounded-full transition-all ${
-                                                index === currentImageIndex 
-                                                    ? 'bg-blue-600 w-8' 
+                                                index === currentImageIndex
+                                                    ? 'bg-blue-600 w-8'
                                                     : 'bg-gray-300 dark:bg-gray-600 hover:bg-gray-400'
                                             }`}
                                             aria-label={`Go to image ${index + 1}`}
@@ -214,15 +249,13 @@ export default function ClubInfo() {
                                 </div>
                             </div>
                         </div>
-                        
-                        {/* Stylized Section Divider */}
+
                         <div className="relative mb-12">
                             <div className="absolute inset-0 flex items-center" aria-hidden="true">
                                 <div className="w-full border-t-2 border-gray-300 dark:border-gray-600 -mt-6"></div>
                             </div>
                         </div>
 
-                        {/* Events Section */}
                         <div>
                             <div className="flex items-center justify-between mb-6">
                                 <h2 className="text-3xl font-bold text-primary">

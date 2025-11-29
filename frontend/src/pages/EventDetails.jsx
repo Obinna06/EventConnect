@@ -188,7 +188,7 @@ function EventDetails() {
               <div className="mt-3">
                 {clubName ? (
                   clubId ? (
-                    <Link to={`/club/${clubId}`} className="text-lg font-semibold text-indigo-600 hover:underline">{clubName}</Link>
+                    <Link to={`/clubs/${clubId}`} className="text-lg font-semibold text-indigo-600 hover:underline">{clubName}</Link>
                   ) : (
                     <div className="text-lg font-semibold">{clubName}</div>
                   )

@@ -6,4 +6,8 @@ const clubController = require('../controllers/clubController');
 // returns { clubs: [ { _id, name } ] } for clubs the user administers/owns
 router.get('/admin', clubController.adminClubs);
 
+// POST /api/clubs/:id/join
+// joins the user to the club
+router.post('/:id/join', clubController.joinClub);
+
 module.exports = router;
