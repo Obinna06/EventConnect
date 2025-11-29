@@ -2,6 +2,9 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import "./AddEvent.css";
+import ImageDragAndDrop from "../components/ImageDragAndDrop";
+
+import { BACKEND_URL } from "../config.js";
 
 export default function AddEvent() {
   const navigate = useNavigate();
@@ -140,6 +143,10 @@ export default function AddEvent() {
           </div>
         </div>
 
+                <div>
+          <ImageDragAndDrop />
+        </div>
+
         <div style={actions}>
           <button type="submit" disabled={submitting} style={{ padding: "8px 14px", borderRadius: 8 }}>
             {submitting ? "Adding…" : "Add Event"}
@@ -148,6 +155,8 @@ export default function AddEvent() {
             Cancel
           </button>
         </div>
+
+
 
         {msg && <p style={{ marginTop: 6, color: /✅/.test(msg) ? "lightgreen" : "salmon" }}>{msg}</p>}
       </form>

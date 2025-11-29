@@ -1,5 +1,5 @@
 import React, { useState, useRef, useCallback } from "react";
-
+import { BACKEND_URL } from "../config.js";
 export default function ImageDragAndDrop() {
     const [dragging, setDragging] = useState(false);
     const [file, setFile] = useState(null);
@@ -52,7 +52,7 @@ async function uploadToSpaces(file) {
         const formData = new FormData();
         formData.append('file', file);
         
-        const response = await fetch('http://localhost:5000/api/data/presign', {
+        const response = await fetch(`${BACKEND_URL}/api/data/presign`, {
             method: 'POST',
             body: formData,
         });
@@ -121,29 +121,10 @@ async function uploadToSpaces(file) {
             </div>
 
             <div style={{ marginTop: 10, display: "flex", gap: 8, alignItems: "center" }}>
-                <input
-                    ref={inputRef}
-                    type="file"
-                    accept="image/jpeg,image/png"
-                    onChange={onChange}
-                    style={{ display: "none" }}
-                />
-                <button
-                    type="button"
-                    onClick={() => inputRef.current && inputRef.current.click()}
-                    disabled={uploading}
-                    style={{
-                        padding: "8px 12px",
-                        borderRadius: 6,
-                        border: "1px solid #bbb",
-                        background: "#fff",
-                        cursor: "pointer",
-                    }}
-                >
-                    Choose image
-                </button>
+
+
                 <div style={{ fontSize: 13, color: "#666" }}>
-                    {uploading ? "Uploading..." : file ? "Uploading automatically..." : "No file selected"}
+                    {uploading ? "Uploading..." : file ? "Image added" : "No file selected"}
                 </div>
             </div>
 
