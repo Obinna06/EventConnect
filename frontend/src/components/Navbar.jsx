@@ -79,8 +79,6 @@ export default function Navbar() {
                             Add Event
                             </button>
                         )}
-
-                            
                         </div>
                     </div>
                         {/* profile / actions */}

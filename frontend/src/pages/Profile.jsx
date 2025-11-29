@@ -66,6 +66,7 @@ export default function Profile() {
             } catch (err) {
                 if (err.name !== "AbortError") setError(err.message || "Fetch error");
             } finally {
+                console.log("user", user);
                 setLoading(false);
             }
         })();
@@ -89,6 +90,35 @@ export default function Profile() {
     const name = user?.displayName ?? user?.name ?? "Unknown User";
     const email = user?.email ?? "No email";
     const photo = user?.photoURL ?? null;
+    const isAdmin = Boolean(
+        user?.isAdmin ||
+        user?.admin ||
+        user?.role === "admin" ||
+        (Array.isArray(user?.roles) && user.roles.includes("admin"))
+    );
+
+    useEffect(() => {
+        if (!user || loading || error) return;
+
+        const el = document.querySelector(".text-sm.text-gray-500");
+        if (!el) return;
+
+        const cleanup = () => {
+            const existing = el.querySelector(".admin-badge");
+            if (existing) existing.remove();
+        };
+
+        cleanup();
+        if (isAdmin) {
+            const badge = document.createElement("span");
+            badge.className =
+                "admin-badge ml-2 inline-block px-2 py-0.5 rounded text-xs bg-yellow-100 text-yellow-800";
+            badge.textContent = "Admin";
+            el.appendChild(badge);
+        }
+
+        return cleanup;
+    }, [user, loading, error, isAdmin]);
 
     return (
         <>
