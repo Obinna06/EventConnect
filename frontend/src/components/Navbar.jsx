@@ -64,11 +64,6 @@ export default function Navbar() {
                         >
                             Favorites
                         </a>
-                        <a
-                            href="/profile" className="text-sm font-medium  px-2 py-1 rounded-md text-foreground" 
-                        >
-                            My Profile
-                        </a>
                         {/* profile / actions */}
 
                         <div>
@@ -81,9 +76,9 @@ export default function Navbar() {
                                                  text-white bg-primary hover:opacity-95
                                                  bg-blue-600"
                             >
-                            New Event
+                            Add Event
                             </button>
-                            )}
+                        )}
 
                             
                         </div>
