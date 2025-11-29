@@ -10,4 +10,9 @@ router.get('/admin', clubController.adminClubs);
 // joins the user to the club
 router.post('/:id/join', clubController.joinClub);
 
+// POST /api/clubs/:id/leave
+// leaves the club (remove from user's memberOf array)
+router.post('/:id/leave', clubController.leaveClub);
+
 module.exports = router;
+

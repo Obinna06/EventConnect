@@ -38,20 +38,48 @@ export default function ClubInfo() {
                 console.error('Error fetching club events:', err);
             }
 
-            // set initial joined state from localStorage user (if any)
+            // determine initial joined state
             try {
-              const localUser = JSON.parse(localStorage.getItem('user') || 'null');
+              // 1) Prefer localStorage user if available
+              let localUser = null;
+              try { localUser = JSON.parse(localStorage.getItem('user') || 'null'); } catch {}
+    
+              // 2) If no local user, try to fetch /me using token
+              if (!localUser) {
+                const token = localStorage.getItem('token');
+                if (token) {
+                  try {
+                    const meRes = await fetch(`${BACKEND_URL}/api/auth/me`, {
+                      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }
+                    });
+                    if (meRes.ok) {
+                      const meJson = await meRes.json();
+                      localUser = meJson.user ?? meJson;
+                      try { localStorage.setItem('user', JSON.stringify(localUser)); } catch {}
+                    }
+                  } catch (e) {
+                    console.warn('Failed to fetch /me for initial join state', e);
+                  }
+                }
+              }
+    
               if (localUser) {
                 const ids = new Set([
+                  ...(localUser.memberOf || []),
                   ...(localUser.clubIds || []),
                   ...(localUser.clubs || []),
                   ...(localUser.organisationIds || []),
-                  ...(localUser.organisations || [])
+                  ...(localUser.organisations || []),
+                  ...(localUser.adminOf || []),
+                  ...(localUser.admins || []),
                 ].map(String));
                 setIsJoined(ids.has(String(id)));
+              } else {
+                setIsJoined(false);
               }
             } catch (e) {
-              // ignore parse errors
+              console.warn('Error computing joined state', e);
+              setIsJoined(false);
             }
         })();
     }, [id]);
@@ -90,15 +118,16 @@ export default function ClubInfo() {
     };
 
     const handleJoinLeave = async () => {
-        // guard: must be signed-in
         const token = localStorage.getItem('token');
         if (!token) {
             window.location.href = '/login';
             return;
         }
 
+        const action = isJoined ? 'leave' : 'join';
+        setIsJoined(null); // transient state for "loading"
         try {
-            const res = await fetch(`${BACKEND_URL}/api/clubs/${id}/join`, {
+            const res = await fetch(`${BACKEND_URL}/api/clubs/${id}/${action}`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -112,17 +141,42 @@ export default function ClubInfo() {
             }
 
             const result = await res.json();
-            // update UI and localStorage user with returned user
-            if (result && result.user) {
+            let updatedUser = result && result.user ? result.user : null;
+
+            // fallback: if backend didn't return updated user, fetch /me
+            if (!updatedUser) {
                 try {
-                    localStorage.setItem('user', JSON.stringify(result.user));
-                } catch (e) { /* ignore */ }
+                    const meRes = await fetch(`${BACKEND_URL}/api/auth/me`, {
+                        headers: { Authorization: `Bearer ${token}` }
+                    });
+                    if (meRes.ok) {
+                        const meJson = await meRes.json();
+                        updatedUser = meJson.user ?? meJson;
+                    }
+                } catch (e) {
+                    console.warn('Failed to refetch /me after join/leave', e);
+                }
             }
-            setIsJoined(true);
+
+            if (updatedUser) {
+                try { localStorage.setItem('user', JSON.stringify(updatedUser)); } catch (e) {}
+                const ids = new Set([
+                    ...(updatedUser.memberOf || []),
+                    ...(updatedUser.clubIds || []),
+                    ...(updatedUser.clubs || []),
+                    ...(updatedUser.organisations || [])
+                ].map(String));
+                setIsJoined(ids.has(String(id)));
+            } else {
+                // if no user info available, toggle based on action result
+                setIsJoined(action === 'join');
+            }
         } catch (err) {
-            console.error('Join club failed:', err);
+            console.error('Join/Leave club failed:', err);
+            // restore previous state on error
+            setIsJoined(Boolean(isJoined));
         }
-    };
+     };
 
     return (
         <>
