@@ -10,6 +10,7 @@ import ClubSelector from "../components/ClubSelector";
 export default function AddEvent() {
   const navigate = useNavigate();
   const [selectedClubId, setSelectedClubId] = useState("");
+  const [imageUrl, setImageUrl] = useState(null);
 
   const [form, setForm] = useState({
     eventName: "",
@@ -75,7 +76,8 @@ export default function AddEvent() {
           .map((t) => t.trim())
           .filter(Boolean),
         createdBy: user ? (user._id || user.id) : undefined,
-        clubId: selectedClubId
+        clubId: selectedClubId,
+        image: imageUrl || undefined,
       };
 
       const token = localStorage.getItem('token'); // get JWT (set by login/oauth)
@@ -85,8 +87,6 @@ export default function AddEvent() {
           "Content-Type": "application/json",
           ...(token ? { Authorization: `Bearer ${token}` } : {})
         },
-        // if your backend sets an HttpOnly cookie on login, use credentials:
-        // credentials: 'include',
         body: JSON.stringify(payload),
       });
 
@@ -117,6 +117,10 @@ export default function AddEvent() {
       <h2>Add Event</h2>
       <form onSubmit={handleSubmit} style={{ ...shell, display: "grid", gap: 12 }}>
         <ClubSelector value={selectedClubId} onChange={setSelectedClubId} />
+        {/* pass uploaded image URL up to this page */}
+        <div style={row}>
+          <ImageDragAndDrop onUploadedUrl={setImageUrl} />
+        </div>
         <div style={row}>
           <label style={label} htmlFor="eventName">Event Name</label>
           <input id="eventName" name="eventName" value={form.eventName} onChange={handleChange} style={input} required />
@@ -159,10 +163,6 @@ export default function AddEvent() {
           </div>
         </div>
 
-                <div>
-          <ImageDragAndDrop />
-        </div>
-
         <div style={actions}>
           <button type="submit" disabled={submitting} style={{ padding: "8px 14px", borderRadius: 8 }}>
             {submitting ? "Adding…" : "Add Event"}
@@ -171,8 +171,6 @@ export default function AddEvent() {
             Cancel
           </button>
         </div>
-
-
 
         {msg && <p style={{ marginTop: 6, color: /✅/.test(msg) ? "lightgreen" : "salmon" }}>{msg}</p>}
       </form>
