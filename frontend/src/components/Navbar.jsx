@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { ThemeToggle } from "./ThemeToggle";
+import { useNavigate } from "react-router-dom";
 
 // Note: If you have custom classes or color tokens in index.css (e.g. bg-primary, text-primary-foreground),
 // this component references them. Tailwind fallbacks are included where sensible.
@@ -7,6 +8,8 @@ import { ThemeToggle } from "./ThemeToggle";
 
 export default function Navbar() {
     const [open, setOpen] = useState(false);
+
+    const navigate = useNavigate();
 
     // safe checks for auth state
     const isToken = Boolean(localStorage.getItem('token'));
@@ -75,6 +78,7 @@ export default function Navbar() {
                                                  text-sm leading-4 font-medium rounded-md shadow-sm
                                                  text-white bg-primary hover:opacity-95
                                                  bg-blue-600"
+                            onClick={() => navigate('/add')}
                             >
                             Add Event
                             </button>

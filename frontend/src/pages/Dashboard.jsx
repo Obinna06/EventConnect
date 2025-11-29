@@ -16,7 +16,7 @@ function Dashboard() {
 
     const handleClick = () => {
         navigate('/add');
-        };
+    };
 
     /**
      * Fetch all events (default view)
@@ -114,15 +114,10 @@ function Dashboard() {
 
                     {/* Error State */}
                     {error && <p style={{color: 'red'}}>Error: {error}</p>}
-
-            {/*Add Event Button*/}
-            <button onClick={handleClick} className="add-event-btn">
-                Add Event
-            </button>
             
             {/* Event Display */}
             {!loading && !error && data && data.length > 0 ? (
-                <div>b
+                <div>
                     <SquareHolder tasks={data} onTaskClick={handleTaskClick} />
                 </div>
             ) : (
