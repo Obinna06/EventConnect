@@ -13,14 +13,20 @@ export default function ClubSelector({ value, onChange }) {
       setError(null);
       try {
         const token = localStorage.getItem("token");
+        console.log('[ClubSelector] token present:', Boolean(token), 'tokenLen:', token ? token.length : 0);
         // adjust endpoint if your backend uses a different path
         const res = await fetch(`${BACKEND_URL}/api/clubs/admin`, {
-          headers: token ? { Authorization: `Bearer ${token}` } : {}
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+          // if your backend uses HttpOnly cookie auth, uncomment credentials line:
+          // credentials: 'include',
         });
+        console.log('[ClubSelector] fetch status:', res.status);
         if (!res.ok) throw new Error(`Fetch failed (${res.status})`);
         const data = await res.json();
+        console.log('[ClubSelector] response JSON:', data);
         if (!cancelled) setClubs(data.clubs ?? data);
       } catch (err) {
+        console.error('[ClubSelector] fetch error:', err);
         if (!cancelled) setError(err.message || "Failed to load clubs");
       } finally {
         if (!cancelled) setLoading(false);
