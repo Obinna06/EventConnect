@@ -12,7 +12,7 @@ import TagPill from "../components/TagPill";
 import Footer from "../components/Footer.jsx";
 import parseDay from "../utils/dayParser.js";
 import parseTime from "../utils/timeParser.js";
-import { Calendar, Clock, MapPin, Users, Mail, ExternalLink, Info, CheckCircle, Edit3 } from "lucide-react";
+import { Calendar, Clock, MapPin, Users, Mail, ExternalLink, Info, CheckCircle, Edit3, Heart } from "lucide-react";
 
 
 function formatDate(d) {
@@ -58,6 +58,7 @@ function EventDetails() {
   const [event, setEvent] = useState(null);
   const [currentImage, setCurrentImage] = useState(null);
   const [user, setUser] = useState(null);
+  const [isFavorited, setIsFavorited] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -166,6 +167,74 @@ function EventDetails() {
     })();
     return () => { cancelled = true; };
   }, []);
+
+  // sync initial favorite state when user or event arrives
+  useEffect(() => {
+    if (!user || !event) {
+      setIsFavorited(false);
+      return;
+    }
+    const favs = user.favoritedEvents ?? user.favorited ?? [];
+    const eventId = String(event._id ?? event.id ?? id);
+    setIsFavorited(Array.isArray(favs) && favs.some((f) => String(f) === eventId));
+  }, [user, event, id]);
+
+  // toggle favorite: optimistic UI, persists to backend and updates local user state/localStorage
+  async function toggleFavorite() {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      navigate("/login");
+      return;
+    }
+
+    const eventId = event._id || event.id || id;
+    const willAdd = !isFavorited;
+    // optimistic
+    setIsFavorited(willAdd);
+
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/user/favorites`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ eventId, action: willAdd ? "add" : "remove" }),
+      });
+
+      // try alternate path if API shape differs
+      if (!res.ok) {
+        const alt = await fetch(`${BACKEND_URL}/api/users/favorites`, {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ eventId, action: willAdd ? "add" : "remove" }),
+        });
+        if (!alt.ok) throw new Error("Failed to update favorites");
+      }
+
+      // update local user state to match
+      setUser((prev) => {
+        if (!prev) return prev;
+        const prevFavs = Array.isArray(prev.favoritedEvents) ? [...prev.favoritedEvents] : [];
+        const idx = prevFavs.findIndex((f) => String(f) === String(eventId));
+        if (willAdd) {
+          if (idx === -1) prevFavs.push(eventId);
+        } else {
+          if (idx !== -1) prevFavs.splice(idx, 1);
+        }
+        const updated = { ...prev, favoritedEvents: prevFavs };
+        try { localStorage.setItem("user", JSON.stringify(updated)); } catch { }
+        return updated;
+      });
+    } catch (e) {
+      console.warn("Failed to toggle favorite:", e);
+      // revert optimistic state
+      setIsFavorited(!willAdd);
+    }
+  }
 
   // compute edit rights after user & event are available
   const canEdit = useMemo(() => {
@@ -401,15 +470,30 @@ function EventDetails() {
                 )}
               </div>
 
-              {canEdit && (
+              <div className="flex items-center gap-3">
+                {/* Favorite button - visible to logged-in users */}
                 <button
                   type="button"
-                  onClick={() => navigate(`/edit/${event._id}`)}
-                  className="ml-4 px-4 py-2 rounded-md bg-blue-600 text-white text-sm font-medium hover:bg-blue-700"
+                  onClick={toggleFavorite}
+                  aria-pressed={isFavorited}
+                  title={isFavorited ? "Remove from favorites" : "Add to favorites"}
+                  className={`inline-flex items-center gap-2 px-3 py-1 rounded-full transition ${isFavorited ? "bg-yellow-400 text-white" : "bg-transparent border border-gray-200 text-gray-700"
+                    }`}
                 >
-                  Edit event
+                  <Heart className={`w-4 h-4 ${isFavorited ? "text-white" : "text-gray-700"}`} />
+                  <span className="text-sm">{isFavorited ? "Saved" : "Save"}</span>
                 </button>
-              )}
+
+                {canEdit && (
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/edit/${event._id}`)}
+                    className="ml-2 px-4 py-2 rounded-md bg-blue-600 text-white text-sm font-medium hover:bg-blue-700"
+                  >
+                    Edit event
+                  </button>
+                )}
+              </div>
             </div>
 
             <section className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
