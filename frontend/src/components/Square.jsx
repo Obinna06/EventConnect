@@ -5,18 +5,7 @@ import '../index.css'; // use project-wide Tailwind/custom styles
 import ImageHolder from './imageHolder';
 
 import { useNavigate } from 'react-router-dom';
-//     "_id":{"$oid":"68e7deb66c1c8cb3254a235c"},
-//     "eventName":"DUMMY MEETING",
-//     "date":"12/12/2025",
-//     "startTime":"14:30:00",
-//     "endTime":"16:00:00",
-//     "RSVPNeeded":true,
-//     "location":"TSI 1",
-//     "description":"DUMMY TEXT",
-//     "tags":["commuter","stem","sport"],
-//     "createdBy":{"$oid":"6712345678901234567890ab"},
-//     "muLifeLink":"https://mulife.ie"
-//     "clubId": {"$oid":"68e8ee4fcb948e0ad9fd4120"} //THIS LINKS TO SEPERATE MONGODB DATABASE FOR CLUBS
+import { Calendar, Clock, MapPin } from 'lucide-react';
 
 const Square = ({ obj }) => {
   const navigate = useNavigate();
@@ -77,7 +66,7 @@ const Square = ({ obj }) => {
           `}</style>
 
           <h3 className="text-lg font-semibold">{eventName}</h3>
-          <h4 className="text-sm text-gray-500">{clubName}</h4>
+          <h4 className="text-sm text-gray-500"><MapPin className="inline-block w-4 h-4 mr-1 text-muted" />{clubName}</h4>
 
           <p className="text-sm"><span className="font-medium">{parseDay(date)}</span></p>
           
@@ -86,6 +75,7 @@ const Square = ({ obj }) => {
           <p className="text-sm">
             Time:{' '}
             <span className="font-medium">
+              <Clock className="inline-block w-4 h-4 mr-1 text-muted" />
               {parseTime(startTime)}
               {parseTime(startTime) && parseTime(endTime)
                 ? ` - ${parseTime(endTime)}`

@@ -276,3 +276,31 @@
 }
 
 /* End of overrides */
+
+/* ensure navbar right links/icons remain visible in dark mode */
+:root[class*='dark'] .navbar-right .text-muted,
+:root.dark .navbar-right .text-muted,
+[data-theme='dark'] .navbar-right .text-muted {
+  color: rgba(226, 232, 240, 0.95) !important;
+}
+
+:root[class*='dark'] .navbar-right a,
+:root.dark .navbar-right a,
+[data-theme='dark'] .navbar-right a {
+  color: rgba(226, 232, 240, 0.95) !important;
+}
+
+:root[class*='dark'] .navbar-right svg,
+:root.dark .navbar-right svg,
+[data-theme='dark'] .navbar-right svg {
+  stroke: currentColor !important; /* lucide uses stroke=currentColor */
+  color: inherit !important;
+  opacity: 0.98;
+}
+
+/* keep hover state readable */
+:root[class*='dark'] .navbar-right a:hover,
+:root.dark .navbar-right a:hover,
+[data-theme='dark'] .navbar-right a:hover {
+  color: hsl(var(--foreground)) !important;
+}
