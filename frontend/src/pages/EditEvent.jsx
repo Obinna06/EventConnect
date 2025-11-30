@@ -5,6 +5,7 @@ import { BACKEND_URL } from "../config.js";
 import Navbar from "../components/Navbar";
 import "../index.css";
 import { Calendar, Clock, MapPin, Users, Save, X } from "lucide-react";
+import Footer from "../components/Footer.jsx";
 
 function EditEvent() {
   const { id } = useParams();
@@ -209,8 +210,11 @@ function EditEvent() {
             </aside>
           </section>
         </div>
+        
       </main>
+    <Footer />
     </div>
+    
   );
 }
 

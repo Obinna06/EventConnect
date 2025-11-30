@@ -9,6 +9,11 @@ import { BACKEND_URL } from "../config.js";
 import ImageHolder from "../components/imageHolder";
 import Square from "../components/Square.jsx";
 import TagPill from "../components/TagPill";
+import Footer from "../components/Footer.jsx";
+import parseDay from "../utils/dayParser.js";
+import parseTime from "../utils/timeParser.js";
+import { Calendar, Clock, MapPin, Users, Mail, ExternalLink, Info, CheckCircle, Edit3 } from "lucide-react";
+
 
 function formatDate(d) {
   try {
@@ -114,7 +119,7 @@ function EventDetails() {
         if (!cancelled) {
           setUser(u);
           // persist for other components that expect it (safe fallback)
-          try { localStorage.setItem("user", JSON.stringify(u)); } catch {}
+          try { localStorage.setItem("user", JSON.stringify(u)); } catch { }
         }
       } catch (e) {
         console.warn('Error fetching /me', e);
@@ -140,8 +145,8 @@ function EventDetails() {
   const gallery = event
     ? (Array.isArray(event.images) && event.images.length ? event.images
       : Array.isArray(event.photos) && event.photos.length ? event.photos
-      : Array.isArray(event.gallery) && event.gallery.length ? event.gallery
-      : event.imageArray || [])
+        : Array.isArray(event.gallery) && event.gallery.length ? event.gallery
+          : event.imageArray || [])
     : [];
 
   const firstImage = gallery.length ? gallery[0] : singleImage;
@@ -171,10 +176,10 @@ function EventDetails() {
     null;
 
   const shownKeys = new Set([
-    "_id","eventName","date","start","end","startTime","endTime","location","venue","description",
-    "RSVPNeeded","muLifeLink","imageUrl","image","img","photo","poster","images","photos","gallery",
-    "tags","category","type","capacity","maxAttendees","attendees","registered","club","clubId","societyId","organiser","host",
-    "clubName","contactEmail","contactPhone","tagline","subtitle","cost","price"
+    "_id", "eventName", "date", "start", "end", "startTime", "endTime", "location", "venue", "description",
+    "RSVPNeeded", "muLifeLink", "imageUrl", "image", "img", "photo", "poster", "images", "photos", "gallery",
+    "tags", "category", "type", "capacity", "maxAttendees", "attendees", "registered", "club", "clubId", "societyId", "organiser", "host",
+    "clubName", "contactEmail", "contactPhone", "tagline", "subtitle", "cost", "price"
   ]);
 
   const otherData = Object.fromEntries(
@@ -182,6 +187,72 @@ function EventDetails() {
   );
 
   const imageSrc = getImageSrc(currentImage || singleImage);
+
+  // use parseDay to show weekday when possible
+  const dateSource = event?.date || event?.start || null;
+  const dayName = dateSource ? parseDay(dateSource) : null;
+  const dateDisplay =
+    dateSource === null
+      ? "—"
+      : dayName
+        ? `${dayName}, ${typeof dateSource === "string" ? dateSource : formatDate(dateSource)}`
+        : typeof dateSource === "string"
+          ? dateSource
+          : formatDate(dateSource);
+
+  // ----- duration helpers ------------------------------------------------
+  function parseTimeToDate(timeOrIso, fallbackDate) {
+    // timeOrIso can be "14:30:00", "14:30", or a full ISO date string
+    if (!timeOrIso) return null;
+    // try HH:MM(:SS)
+    const m = String(timeOrIso).trim().match(/^([01]?\d|2[0-3]):([0-5]?\d)(?::([0-5]?\d))?$/);
+    if (m) {
+      const d = fallbackDate ? new Date(fallbackDate) : new Date();
+      if (isNaN(d.getTime())) d = new Date(); // fallback
+      d.setHours(parseInt(m[1], 10), parseInt(m[2], 10), m[3] ? parseInt(m[3], 10) : 0, 0);
+      return d;
+    }
+    // try full ISO / date parse
+    const iso = new Date(timeOrIso);
+    if (!isNaN(iso.getTime())) return iso;
+    return null;
+  }
+
+  function formatDuration(ms) {
+    if (ms == null || ms <= 0) return null;
+    let secs = Math.floor(ms / 1000);
+    const days = Math.floor(secs / 86400); secs -= days * 86400;
+    const hours = Math.floor(secs / 3600); secs -= hours * 3600;
+    const minutes = Math.floor(secs / 60);
+    const parts = [];
+    if (days) parts.push(`${days}d`);
+    if (hours) parts.push(`${hours}h`);
+    if (minutes) parts.push(`${minutes}m`);
+    if (parts.length === 0) return "<1m";
+    return parts.join(" ");
+  }
+
+  // compute duration (tries multiple event shapes)
+  const computedDuration = (() => {
+    try {
+      const startCandidate = event.startTime || event.start;
+      const endCandidate = event.endTime || event.end;
+      if (!startCandidate || !endCandidate) return null;
+      const startDate = parseTimeToDate(startCandidate, event.date || event.start);
+      const endDate = parseTimeToDate(endCandidate, event.date || event.start);
+      if (!startDate || !endDate) return null;
+      // if end appears before start but times are likely same-day times, assume end is next day
+      let diff = endDate - startDate;
+      if (diff < 0 && Math.abs(diff) < 24 * 3600 * 1000) {
+        // add 24h to end
+        diff += 24 * 3600 * 1000;
+      }
+      return diff > 0 ? formatDuration(diff) : null;
+    } catch {
+      return null;
+    }
+  })();
+  // ----- end duration helpers --------------------------------------------
 
   return (
     <div className="bg-background min-h-screen text-foreground">
@@ -201,15 +272,7 @@ function EventDetails() {
         </div>
 
         <article className="mx-auto w-full max-w-5xl text-left bg-card/80 backdrop-blur-md rounded-lg shadow-lg p-6 lg:p-10 grid grid-cols-1 lg:grid-cols-4 gap-8 relative">
-          {canEdit && (
-            <button
-              type="button"
-              onClick={() => navigate(`/edit/${event._id}`)}
-              className="absolute right-6 top-6 px-4 py-2 rounded-md bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 z-20"
-            >
-              Edit event
-            </button>
-          )}
+
           {/* Visual / gallery column */}
           <aside className="col-span-1 lg:col-span-1">
             {/* thicker border around the visual square */}
@@ -244,6 +307,8 @@ function EventDetails() {
             )}
           </aside>
 
+
+
           {/* Main information column */}
           <div className="col-span-1 lg:col-span-3">
             {/* Event name with a subtle line behind it */}
@@ -254,38 +319,98 @@ function EventDetails() {
               <h1 className="relative inline-block text-4xl font-extrabold leading-tight px-3 z-10 bg-background/90">
                 {event.eventName || "Untitled Event"}
               </h1>
-              {/* society / organiser directly under the title */}
-              <div className="mt-3">
+
+              {/* society / organiser directly under the title (capsule with image + name) */}
+
+              {event.tagline && <p className="mt-2 text-lg text-muted-foreground">{event.tagline}</p>}
+            </header>
+
+            <div className="mb-6 flex items-center justify-between">
+              <div className="mt-3 bg-primary/10 inline-block px-10 py-1 rounded-full border border-primary/30">
                 {clubName ? (
                   clubId ? (
-                    <Link to={`/clubs/${clubId}`} className="text-lg font-semibold text-indigo-600 hover:underline">{clubName}</Link>
+                    <Link
+                      to={`/clubs/${clubId}`}
+                      className="inline-flex items-center gap-3 px-2 py-1 rounded-full bg-card hover:shadow-sm"
+                    >
+                      <img
+                        src={
+                          (event.club && (event.club.logo || event.club.image || event.club.photo)) ||
+                          (event.organiser && (event.organiser.logo || event.organiser.image)) ||
+                          "/src/assets/MAYNOOTHLOGO.png"
+                        }
+                        alt={clubName}
+                        className="w-8 h-8 rounded-md object-cover"
+                      />
+                      <span className="text-lg font-semibold text-indigo-600 hover:underline">{clubName}</span>
+                    </Link>
                   ) : (
-                    <div className="text-lg font-semibold">{clubName}</div>
+                    <div className="inline-flex items-center gap-3 px-2 py-1 rounded-full bg-card border border-border">
+                      <img
+                        src={
+                          (event.club && (event.club.logo || event.club.image || event.club.photo)) ||
+                          "/src/assets/MAYNOOTHLOGO.png"
+                        }
+                        alt={clubName}
+                        className="w-8 h-8 rounded-md object-cover"
+                      />
+                      <div className="text-lg font-semibold">{clubName}</div>
+                    </div>
                   )
                 ) : (
                   <div className="text-base">{event.organiser || event.host || '—'}</div>
                 )}
               </div>
-              {event.tagline && <p className="mt-2 text-lg text-muted-foreground">{event.tagline}</p>}
-            </header>
+
+              {canEdit && (
+                <button
+                  type="button"
+                  onClick={() => navigate(`/edit/${event._id}`)}
+                  className="ml-4 px-4 py-2 rounded-md bg-blue-600 text-white text-sm font-medium hover:bg-blue-700"
+                >
+                  Edit event
+                </button>
+              )}
+            </div>
 
             <section className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+              {/* Date */}
               <div>
-                <div className="text-xs text-gray-500">When</div>
-                <div className="text-lg font-medium">{event.date || formatDate(event.start) || '—'}</div>
-                <div className="text-sm text-muted-foreground mt-1">{(event.startTime || event.start) ? `${event.startTime || formatDate(event.start)}${event.endTime ? ` — ${event.endTime}` : event.end ? ` — ${formatDate(event.end)}` : ''}` : '—'}</div>
+                <div className="text-xs text-gray-500 flex items-center gap-2">
+                  <Calendar className="w-4 h-4" />
+                  <span>Date</span>
+                </div>
+                <div className="text-lg font-medium">{dateDisplay}</div>
+                {/* small detail line (originally showed start/end fallback) */}
+                <div className="text-sm text-muted-foreground mt-1">
+                  {dayName ? (typeof dateSource === "string" ? dateSource : formatDate(dateSource)) : (dateSource ? String(dateSource) : '—')}
+                </div>
               </div>
 
+              {/* Time */}
               <div>
-                <div className="text-xs text-gray-500">Where</div>
+                <div className="text-xs text-gray-500 flex items-center gap-2">
+                  <Clock className="w-4 h-4" />
+                  <span>Time</span>
+                </div>
+                <div className="text-lg font-medium">
+                  {event.startTime || event.start
+                    ? `${parseTime(event.startTime || event.start) || event.startTime || formatDate(event.start)}${event.endTime ? ` — ${parseTime(event.endTime) || event.endTime}` : event.end ? ` — ${formatDate(event.end)}` : ''}`
+                    : '—'}
+                </div>
+                <div className="text-sm text-muted-foreground mt-1">
+                  {computedDuration ? `Duration: ${computedDuration}` : (event.startTime || event.start ? (event.endTime || event.end ? 'Duration unavailable' : '') : '')}
+                </div>
+              </div>
+
+              {/* Where */}
+              <div>
+                <div className="text-xs text-gray-500 flex items-center gap-2">
+                  <MapPin className="w-4 h-4" />
+                  <span>Where</span>
+                </div>
                 <div className="text-lg font-medium">{event.location || event.venue || '—'}</div>
                 {event.building && <div className="text-sm text-muted-foreground mt-1">{event.building}</div>}
-              </div>
-
-              <div>
-                <div className="text-xs text-gray-500">Details</div>
-                <div className="text-lg font-medium">{event.capacity || event.maxAttendees || '—'}</div>
-                <div className="text-sm text-muted-foreground mt-1">RSVP: {event.RSVPNeeded ? 'Yes' : 'No'}</div>
               </div>
             </section>
 
@@ -304,26 +429,13 @@ function EventDetails() {
             </section>
 
             <section className="mb-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+
               <div>
-                <div className="text-xs text-gray-500">Cost</div>
-                <div className="text-base font-medium">{event.cost || event.price || 'Free'}</div>
+                <div className="text-sm text-muted-foreground mt-1">RSVP: {event.RSVPNeeded ? 'Yes' : 'No'}</div>
               </div>
 
               <div>
-                <div className="text-xs text-gray-500">Attendees</div>
-                <div className="text-base font-medium">{Array.isArray(event.attendees) ? event.attendees.length : (event.registered ?? '—')}</div>
-              </div>
-
-              <div>
-                <div className="text-xs text-gray-500">Contact</div>
-                <div className="text-base">
-                  {event.contactEmail && <div className="mb-1">Email: <a className="text-indigo-600" href={`mailto:${event.contactEmail}`}>{event.contactEmail}</a></div>}
-                  {event.contactPhone && <div>Phone: {event.contactPhone}</div>}
-                </div>
-              </div>
-
-              <div>
-                <div className="text-xs text-gray-500">External</div>
+                <div className="text-xs text-gray-500">MuLife Link</div>
                 <div className="text-base">
                   {event.muLifeLink ? <a className="text-indigo-600 hover:underline" href={event.muLifeLink} target="_blank" rel="noreferrer">View on MU Life</a> : '—'}
                 </div>
@@ -346,6 +458,7 @@ function EventDetails() {
           </div>
         </article>
       </main>
+      <Footer />
     </div>
   );
 }

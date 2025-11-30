@@ -712,4 +712,33 @@ select:focus,
 
 /* End of input visibility fixes */
 
-/* ...existing code... */
+/* EventDetails compact redesign styles */
+.society-avatar { width:44px; height:44px; border-radius:8px; object-fit:cover; border:1px solid hsl(var(--border)); }
+.society-chip { display:inline-flex; align-items:center; justify-content:center; }
+
+.description-large .description-content { font-size:1.02rem; line-height:1.6; color: hsl(var(--foreground)); }
+.description-large { background: hsl(var(--card)); border-radius:12px; border:1px solid hsl(var(--border)); }
+
+.meta-card {
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+  border: 1px solid hsl(var(--border));
+  padding: 14px;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(2,6,23,0.04);
+}
+.meta-row { display:flex; gap:10px; align-items:flex-start; margin-bottom:12px; }
+.meta-icon { width:18px; height:18px; color: hsl(var(--foreground) / 0.9); }
+.meta-label { font-size:0.75rem; color: hsl(var(--foreground) / 0.7); }
+.meta-value { font-weight:600; color: hsl(var(--foreground)); }
+
+.small-card { background: hsl(var(--card)); border:1px solid hsl(var(--border)); padding:10px; border-radius:10px; }
+.small-label { font-size:0.75rem; color: hsl(var(--foreground) / 0.74); }
+.small-value { font-weight:600; color: hsl(var(--foreground)); }
+
+.other-data-small summary { list-style:none; }
+.other-data-small summary::-webkit-details-marker { display:none; }
+.other-data-small { color: hsl(var(--foreground) / 0.9); font-size:0.9rem; margin-top:8px; }
+
+/* Dark tweaks */
+:root[class*='dark'] .description-large { background: hsl(var(--card)); border-color: rgba(148,163,184,0.12); }
+:root[class*='dark'] .meta-card, :root[class*='dark'] .small-card { background: hsl(var(--card)); border-color: rgba(148,163,184,0.12); }
