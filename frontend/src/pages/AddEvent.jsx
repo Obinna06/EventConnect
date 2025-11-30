@@ -116,11 +116,10 @@ export default function AddEvent() {
       <Navbar />
       <h2>Add Event</h2>
       <form onSubmit={handleSubmit} style={{ ...shell, display: "grid", gap: 12 }}>
+
         <ClubSelector value={selectedClubId} onChange={setSelectedClubId} />
         {/* pass uploaded image URL up to this page */}
-        <div style={row}>
-          <ImageDragAndDrop onUploadedUrl={setImageUrl} />
-        </div>
+
         <div style={row}>
           <label style={label} htmlFor="eventName">Event Name</label>
           <input id="eventName" name="eventName" value={form.eventName} onChange={handleChange} style={input} required />
@@ -161,6 +160,11 @@ export default function AddEvent() {
             <label style={label} htmlFor="tags">Tags (comma separated)</label>
             <input id="tags" name="tags" placeholder="commuter, stem, sport" value={form.tags} onChange={handleChange} style={input} />
           </div>
+        </div>
+
+
+        <div style={row}>
+          <ImageDragAndDrop onUploadedUrl={setImageUrl} />
         </div>
 
         <div style={actions}>

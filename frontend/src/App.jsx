@@ -36,6 +36,8 @@ function App() {
         <Route path="/clubs/:id" element={<ClubInfo />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/oauth-callback" element={<OauthCallback />} />
+
+        <Route path="/add" element={<AddEvent />} />
       </Routes>
     </Router>
   );
