@@ -10,6 +10,8 @@ export default function Profile() {
     const [error, setError] = useState(null);
     const [clubs, setClubs] = useState([]);
     const [clubsLoading, setClubsLoading] = useState(false);
+    const [favEvents, setFavEvents] = useState([]);
+    const [favLoading, setFavLoading] = useState(false);
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -112,6 +114,34 @@ export default function Profile() {
         return () => { cancelled = true; };
     }, [user]);
 
+    // load favorited event objects for display
+    useEffect(() => {
+        if (!user) { setFavEvents([]); return; }
+        const ids = (user.favoritedEvents ?? user.favorited ?? []).map(String).filter(Boolean);
+        if (ids.length === 0) { setFavEvents([]); return; }
+        let cancelled = false;
+        setFavLoading(true);
+        (async () => {
+            try {
+                const fetches = ids.map(id =>
+                    fetch(`${BACKEND_URL}/api/data/${id}`).then(r => {
+                        if (!r.ok) return null;
+                        return r.json().then(j => j.data ?? j).catch(() => null);
+                    }).catch(() => null)
+                );
+                const results = await Promise.all(fetches);
+                if (cancelled) return;
+                setFavEvents(results.filter(Boolean));
+            } catch (e) {
+                console.warn('Failed to load favorite events', e);
+                if (!cancelled) setFavEvents([]);
+            } finally {
+                if (!cancelled) setFavLoading(false);
+            }
+        })();
+        return () => { cancelled = true; };
+    }, [user]);
+
     const handleSignOut = async () => {
         localStorage.removeItem("token");
         localStorage.removeItem("user");
@@ -173,7 +203,29 @@ export default function Profile() {
 
                         <section className="bg-card rounded-lg shadow-sm p-4 mb-4">
                             <h2 className="text-lg font-medium mb-2">Favorites</h2>
-                            <div className="text-muted">No favorites yet.</div>
+                            {favLoading ? (
+                                <div className="text-muted">Loading favorites…</div>
+                            ) : favEvents.length === 0 ? (
+                                <div className="text-muted">No favorites yet.</div>
+                            ) : (
+                                <div className="grid gap-3">
+                                    {favEvents.map(ev => (
+                                        <Link key={ev._id || ev.id} to={`/events/${ev._id || ev.id}`} className="flex items-center gap-3 p-3 rounded-md hover:bg-gray-50 border">
+                                            <div className="w-12 h-12 rounded-md bg-gray-100 overflow-hidden flex items-center justify-center">
+                                                {ev.club?.logo || ev.club?.image || ev.logo ? (
+                                                    <img src={ev.club?.logo || ev.club?.image || ev.logo} alt={ev.club?.name || ev.eventName} className="w-full h-full object-cover" />
+                                                ) : (
+                                                    <span className="text-sm text-gray-600">{(ev.eventName || '').slice(0, 1).toUpperCase()}</span>
+                                                )}
+                                            </div>
+                                            <div>
+                                                <div className="font-semibold">{ev.eventName || ev.title || 'Untitled Event'}</div>
+                                                <div className="text-sm text-gray-500">{ev.date ?? ev.start ?? ''} {ev.startTime ? ` • ${ev.startTime}` : ''}</div>
+                                            </div>
+                                        </Link>
+                                    ))}
+                                </div>
+                            )}
                         </section>
 
                         <section className="bg-card rounded-lg shadow-sm p-4 mb-4">
