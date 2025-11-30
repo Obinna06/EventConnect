@@ -20,7 +20,7 @@ export default function AddEvent() {
     location: "",
     description: "",
     RSVPNeeded: false,
-    tags: "", 
+    tags: "",
   });
 
   const [submitting, setSubmitting] = useState(false);

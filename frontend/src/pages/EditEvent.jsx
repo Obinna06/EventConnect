@@ -7,6 +7,7 @@ import "../index.css";
 import { Calendar, Clock, MapPin, Users, Save, X } from "lucide-react";
 import Footer from "../components/Footer.jsx";
 
+
 function EditEvent() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -28,7 +29,7 @@ function EditEvent() {
   useEffect(() => {
     const fetchEvent = async () => {
       try {
-        const res = await fetch(`http://localhost:5000/api/data/${id}`);
+        const res = await fetch(`${BACKEND_URL}/api/data/${id}`);
         if (!res.ok) throw new Error("Failed to fetch event");
         const data = await res.json();
         // attach raw event first
@@ -74,7 +75,7 @@ function EditEvent() {
     setSaving(true);
     try {
       const token = localStorage.getItem("token");
-      const res = await fetch(`http://localhost:5000/api/data/${id}`, {
+      const res = await fetch(`${BACKEND_URL}/api/data/${id}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -210,11 +211,11 @@ function EditEvent() {
             </aside>
           </section>
         </div>
-        
+
       </main>
-    <Footer />
+      <Footer />
     </div>
-    
+
   );
 }
 

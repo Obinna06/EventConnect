@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
+import { BACKEND_URL } from "../config.js";
 
 export default function CreateEvent() {
   const navigate = useNavigate();
@@ -33,7 +34,7 @@ export default function CreateEvent() {
   useEffect(() => {
     (async () => {
       try {
-        const res = await fetch("http://localhost:5000/api/search/clubs");
+        const res = await fetch(`${BACKEND_URL}/api/search/clubs`);
         if (!res.ok) throw new Error("Failed to fetch clubs");
         const data = await res.json();
 
@@ -81,7 +82,7 @@ export default function CreateEvent() {
         return;
       }
 
-      const res = await fetch("http://localhost:5000/api/data", {
+      const res = await fetch(`${BACKEND_URL}/api/data`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
