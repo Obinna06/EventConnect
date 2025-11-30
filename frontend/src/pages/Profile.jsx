@@ -2,7 +2,7 @@ import Navbar from "../components/Navbar";
 import React, { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 
-import {BACKEND_URL, FRONTEND_URL} from "../config.js";
+import { BACKEND_URL, FRONTEND_URL } from "../config.js";
 
 export default function Profile() {
     const [user, setUser] = useState(null);
@@ -20,7 +20,7 @@ export default function Profile() {
         if (stored) {
             try {
                 setUser(JSON.parse(stored));
-            } catch {}
+            } catch { }
             setLoading(false);
             return () => ac.abort();
         }
@@ -58,7 +58,7 @@ export default function Profile() {
                 const data = await res.json();
                 const u = data.user ?? data;
                 setUser(u);
-                try { localStorage.setItem("user", JSON.stringify(u)); } catch {}
+                try { localStorage.setItem("user", JSON.stringify(u)); } catch { }
                 setError(null);
             } catch (err) {
                 if (err.name !== "AbortError") setError(err.message || "Fetch error");
@@ -116,7 +116,7 @@ export default function Profile() {
         localStorage.removeItem("token");
         localStorage.removeItem("user");
         setUser(null);
-        fetch(`${BACKEND_URL}/api/auth/logout`, { method: "POST", credentials: "include" }).catch(() => {});
+        fetch(`${BACKEND_URL}/api/auth/logout`, { method: "POST", credentials: "include" }).catch(() => { });
         navigate("/dashboard", { replace: true });
     };
 
@@ -189,12 +189,12 @@ export default function Profile() {
                                                 {c.logo ? (
                                                     <img src={c.logo} alt={c.name} className="w-full h-full object-cover" />
                                                 ) : (
-                                                    <span className="text-sm text-gray-600">{(c.name || '').slice(0,1).toUpperCase()}</span>
+                                                    <span className="text-sm text-gray-600">{(c.name || '').slice(0, 1).toUpperCase()}</span>
                                                 )}
                                             </div>
                                             <div>
                                                 <div className="font-semibold">{c.name || c.title || 'Unnamed Club'}</div>
-                                                <div className="text-sm text-gray-500">{c.shortDescription || c.description?.slice?.(0,80)}</div>
+                                                <div className="text-sm text-gray-500">{c.shortDescription || c.description?.slice?.(0, 80)}</div>
                                             </div>
                                         </Link>
                                     ))}
