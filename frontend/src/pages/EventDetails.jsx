@@ -86,10 +86,12 @@ function EventDetails() {
   useEffect(() => {
     (async () => {
       try {
-        const res = await fetch(`http://localhost:5000/api/data/${id}`);
+        const res = await fetch(`${BACKEND_URL}/api/data/${id}`);
         if (!res.ok) throw new Error("Failed to fetch event");
-        const data = await res.json();
-        setEvent(data);
+        const payload = await res.json().catch(() => ({}));
+        // controllers sometimes return { data: <event> } or the event directly
+        const fullEvent = payload.data ?? payload;
+        setEvent(fullEvent || null);
       } catch (err) {
         console.error(err);
         setError("Could not load event.");
@@ -98,6 +100,43 @@ function EventDetails() {
       }
     })();
   }, [id]);
+
+  // Ensure club object is populated when event only contains a club id.
+  useEffect(() => {
+    if (!event) return;
+    // detect possible id fields
+    const possibleId =
+      (event.club && typeof event.club === "string" && event.club) ||
+      event.clubId ||
+      event.societyId ||
+      event.organiserId ||
+      event.hostId ||
+      (event.club && (event.club.$oid || event.club["$oid"]));
+
+    // if we already have a club object with a name or logo, nothing to do
+    if (event.club && typeof event.club === "object" && (event.club.name || event.club.logo || event.club.image)) return;
+    if (!possibleId) return;
+
+    let cancelled = false;
+    (async () => {
+      try {
+        // use same club endpoint pattern as Profile.jsx
+        const res = await fetch(`${BACKEND_URL}/api/search/clubs/${possibleId}`);
+        if (!res.ok) return;
+        const payload = await res.json().catch(() => ({}));
+        const club = payload.data ?? payload;
+        if (club && !cancelled) {
+          setEvent((prev) => (prev ? { ...prev, club } : prev));
+        }
+      } catch (e) {
+        console.warn("Failed to fetch club for event:", e);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [event]);
 
   // load current user from backend using JWT token (preferred flow in this project)
   useEffect(() => {
