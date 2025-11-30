@@ -1,7 +1,4 @@
 const Data = require('../models/data');
-const { s3Client, BUCKET, REGION } = require('../config/spaces');
-const { PutObjectCommand } = require("@aws-sdk/client-s3");
-const { getSignedUrl } = require("@aws-sdk/s3-request-presigner");
 
 // GET all events
 exports.getAllData = async (req, res) => {
@@ -59,31 +56,6 @@ exports.updateData = async (req, res) => {
   }
 };
 
-
-// Presign function
-exports.generatePresignUrl = async (req, res) => {
-  console.log("hit");
-  try {
-    const file = req.file;
-    const filename = `${Date.now()}-${file.originalname}`;
-    
-    const command = new PutObjectCommand({
-      Bucket: BUCKET,
-      Key: filename,
-      Body: file.buffer,
-      ContentType: file.mimetype,
-      ACL: "public-read"
-    });
-
-    await s3Client.send(command);
-    
-    const publicUrl = `https://${BUCKET}.${REGION}.digitaloceanspaces.com/${filename}`;
-    res.json({ publicUrl });
-  } catch (err) {
-    console.error('Upload error:', err);
-    res.status(500).json({ message: 'Upload failed' });
-  }
-};
 exports.createData = async (req, res) => {
   try {
       const newEvent = await Data.create(req.body);

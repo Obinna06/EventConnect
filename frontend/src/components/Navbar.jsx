@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { ThemeToggle } from "./ThemeToggle";
-import { useNavigate } from "react-router-dom";
 
 // Note: If you have custom classes or color tokens in index.css (e.g. bg-primary, text-primary-foreground),
 // this component references them. Tailwind fallbacks are included where sensible.
@@ -8,17 +7,6 @@ import { useNavigate } from "react-router-dom";
 
 export default function Navbar() {
     const [open, setOpen] = useState(false);
-
-    const navigate = useNavigate();
-
-    // safe checks for auth state
-    const isToken = Boolean(localStorage.getItem('token'));
-    let user = null;
-    try {
-      user = JSON.parse(localStorage.getItem('user') || 'null');
-    } catch {
-      user = null;
-    }
 
     return (
         <nav className="w-full shadow-sm bg-background/80 backdrop-blur-md border-b border-gray-200/40 dark:border-gray-700/30  fixed top-0 left-0 right-0 z-50">
@@ -67,32 +55,11 @@ export default function Navbar() {
                         >
                             Favorites
                         </a>
-
-                        <div>
-                            {(() => {
-                                if (!isToken) {
-                                    return (
-                                        <a
-                                            href="/login"
-                                            className="text-sm font-medium px-2 py-1 rounded-md text-foreground"
-                                        >
-                                            Log In
-                                        </a>
-                                    );
-                                }
-                                return (
-                                    <div className="flex items-center space-x-2">
-                                        <a
-                                            href="/profile"
-                                            className="text-sm font-medium px-2 py-1 rounded-md text-foreground"
-                                        >
-                                            My Profile
-                                        </a>
-                                    </div>                            
-                                );
-                            })()}
-                        </div>
-
+                        <a
+                            href="/profile" className="text-sm font-medium  px-2 py-1 rounded-md text-foreground" 
+                        >
+                            My Profile
+                        </a>
                         {/* profile / actions */}
 
                         <div>
@@ -104,17 +71,16 @@ export default function Navbar() {
                                                  text-sm leading-4 font-medium rounded-md shadow-sm
                                                  text-white bg-primary hover:opacity-95
                                                  bg-blue-600"
-                            onClick={() => navigate('/add')}
                             >
-                            Add Event
+                            New Event
                             </button>
-                        )}
+                            )}
+
+                            
                         </div>
                     </div>
 
-
-                    </div>
-                    
+                    {/* Mobile menu button */}
                     <div className="flex sm:hidden">
                         <button
                             onClick={() => setOpen((s) => !s)}
@@ -138,6 +104,7 @@ export default function Navbar() {
                         </button>
                     </div>
                 </div>
+            </div>
 
             {/* Mobile menu */}
             {open && (
