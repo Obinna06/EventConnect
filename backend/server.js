@@ -35,7 +35,7 @@ app.use('/api/data', dataRoutes);
 app.use('/api/search', searchRoutes); //Using search routes
 
 // use PORT from .env (fallback to 5000)
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
