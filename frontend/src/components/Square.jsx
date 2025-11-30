@@ -5,7 +5,7 @@ import '../index.css'; // use project-wide Tailwind/custom styles
 import ImageHolder from './imageHolder';
 
 import { useNavigate } from 'react-router-dom';
-import { Calendar, Clock, MapPin } from 'lucide-react';
+import { Calendar, Clock, MapPin, Users } from 'lucide-react';
 
 const Square = ({ obj }) => {
   const navigate = useNavigate();
@@ -51,39 +51,38 @@ const Square = ({ obj }) => {
         <div className="square-content text-center">
           <style>{`
             /* enforce uniform card content size; responsive fallback on small screens */
-            .square-content {
-                width: 15rem; /* fixed width for uniform squares */
-                min-height: 9rem; /* ensure consistent height */
-                display: flex;
-                flex-direction: column;
-                justify-content: center;
-                align-items: center;
-                gap: 0.rem;
-            }
-            @media (max-width: 640px) {
-                .square-content { width: 100%; }
-            }
+            .square-content { width: 15rem; }
+            @media (max-width: 640px) { .square-content { width: 100%; } }
           `}</style>
 
           <h3 className="text-lg font-semibold">{eventName}</h3>
-          <h4 className="text-sm text-gray-500"><MapPin className="inline-block w-4 h-4 mr-1 text-muted" />{clubName}</h4>
 
-          <p className="text-sm"><span className="font-medium">{parseDay(date)}</span></p>
-          
-          <p className="text-sm">Date: <span className="font-medium">{date}</span></p>
+          {/* people icon - club name */}
+          <div className="flex items-center justify-center gap-2 text-sm text-muted mt-1">
+            <Users className="w-4 h-4" aria-hidden />
+            <span className="truncate font-medium">{clubName}</span>
+          </div>
 
-          <p className="text-sm">
-            Time:{' '}
+          {/* calendar icon - day + date */}
+          <div className="flex items-center justify-center gap-2 text-sm text-muted mt-1">
+            <Calendar className="w-4 h-4" aria-hidden />
+            <span className="font-medium">{parseDay(date)} {date}</span>
+          </div>
+
+          {/* time icon - time */}
+          <div className="flex items-center justify-center gap-2 text-sm text-muted mt-1">
+            <Clock className="w-4 h-4" aria-hidden />
             <span className="font-medium">
-              <Clock className="inline-block w-4 h-4 mr-1 text-muted" />
-              {parseTime(startTime)}
-              {parseTime(startTime) && parseTime(endTime)
-                ? ` - ${parseTime(endTime)}`
-                : ''}
+              {parseTime(startTime) || 'TBD'}
+              {parseTime(startTime) && parseTime(endTime) ? ` — ${parseTime(endTime)}` : ''}
             </span>
-          </p>
+          </div>
 
-          <p className="text-sm">Location: <span className="font-medium">{location}</span></p>
+          {/* location icon - location value */}
+          <div className="flex items-center justify-center gap-2 text-sm text-muted mt-1">
+            <MapPin className="w-4 h-4" aria-hidden />
+            <span className="font-medium truncate">{location}</span>
+          </div>
 
         </div>
 
