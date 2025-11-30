@@ -1,6 +1,7 @@
 require('dotenv').config();
 const cors = require('cors');
 const express = require('express');
+const cors = require("cors"); 
 const cookieParser = require('cookie-parser');
 const session = require('express-session');
 const passport = require('./config/passport'); // the file above

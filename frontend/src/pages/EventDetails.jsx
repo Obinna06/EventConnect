@@ -2,6 +2,7 @@ import React from "react";
 import Navbar from '../components/Navbar';
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
+import { useMemo } from "react";
 // intentionally not importing local CSS to avoid layout poisoning
 import { BACKEND_URL } from "../config.js";
 
@@ -44,11 +45,16 @@ function getImageSrc(val) {
   return null;
 }
 
+
+
 function EventDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [event, setEvent] = useState(null);
   const [currentImage, setCurrentImage] = useState(null);
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     const fetchEvent = async () => {
@@ -70,6 +76,61 @@ function EventDetails() {
     };
     fetchEvent();
   }, [id]);
+
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await fetch(`http://localhost:5000/api/data/${id}`);
+        if (!res.ok) throw new Error("Failed to fetch event");
+        const data = await res.json();
+        setEvent(data);
+      } catch (err) {
+        console.error(err);
+        setError("Could not load event.");
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, [id]);
+
+  // load current user from backend using JWT token (preferred flow in this project)
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const token = localStorage.getItem("token");
+        if (!token) return;
+        const res = await fetch(`${BACKEND_URL}/api/auth/me`, {
+          headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }
+        });
+        if (!res.ok) {
+          // don't treat as fatal; just leave user null
+          console.warn('Failed to fetch /me', res.status);
+          return;
+        }
+        const json = await res.json().catch(() => ({}));
+        const u = json.user ?? json;
+        if (!cancelled) {
+          setUser(u);
+          // persist for other components that expect it (safe fallback)
+          try { localStorage.setItem("user", JSON.stringify(u)); } catch {}
+        }
+      } catch (e) {
+        console.warn('Error fetching /me', e);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  // compute edit rights after user & event are available
+  const canEdit = useMemo(() => {
+    if (!user || !user.isAdmin || !event) return false;
+    if (!Array.isArray(user.adminOf)) return false;
+    const eventClubId = (event.clubId || event.club?._id || event.organiserId || event.hostId || "").toString();
+    return user.adminOf.some((id) => id.toString() === eventClubId);
+  }, [user, event]);
+
 
   // always compute candidates (keeps hooks/order stable)
   const singleImage =
@@ -139,7 +200,16 @@ function EventDetails() {
           </div>
         </div>
 
-        <article className="mx-auto w-full max-w-5xl text-left bg-card/80 backdrop-blur-md rounded-lg shadow-lg p-6 lg:p-10 grid grid-cols-1 lg:grid-cols-4 gap-8">
+        <article className="mx-auto w-full max-w-5xl text-left bg-card/80 backdrop-blur-md rounded-lg shadow-lg p-6 lg:p-10 grid grid-cols-1 lg:grid-cols-4 gap-8 relative">
+          {canEdit && (
+            <button
+              type="button"
+              onClick={() => navigate(`/edit/${event._id}`)}
+              className="absolute right-6 top-6 px-4 py-2 rounded-md bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 z-20"
+            >
+              Edit event
+            </button>
+          )}
           {/* Visual / gallery column */}
           <aside className="col-span-1 lg:col-span-1">
             {/* thicker border around the visual square */}
