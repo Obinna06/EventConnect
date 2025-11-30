@@ -138,16 +138,16 @@ export default function Profile() {
                 <h1 className="text-2xl font-semibold mb-4">Profile</h1>
 
                 {loading ? (
-                    <div className="bg-white rounded-lg shadow-sm p-4 mb-4">Loading...</div>
+                    <div className="bg-card rounded-lg shadow-sm p-4 mb-4">Loading...</div>
                 ) : error ? (
                     <div className="bg-red-50 text-red-700 rounded-lg shadow-sm p-4 mb-4">
                         Error loading profile: {error}
                     </div>
                 ) : (
                     <>
-                        <section className="bg-white rounded-lg shadow-sm p-4 mb-4">
+                        <section className="bg-card rounded-lg shadow-sm p-4 mb-4">
                             <div className="flex items-center gap-4">
-                                <div className="w-16 h-16 rounded-full bg-gray-200 overflow-hidden flex items-center justify-center text-2xl text-gray-700">
+                                <div className="w-16 h-16 rounded-full bg-card overflow-hidden flex items-center justify-center text-2xl text-foreground">
                                     {photo ? (
                                         <img src={photo} alt="avatar" className="w-full h-full object-cover" />
                                     ) : (
@@ -157,13 +157,13 @@ export default function Profile() {
 
                                 <div className="flex-1">
                                     <div className="text-lg font-semibold">{name}</div>
-                                    <div className="text-sm text-gray-500">{email}</div>
+                                    <div className="text-sm text-muted">{email}</div>
                                 </div>
 
                                 <div>
                                     <button
                                         onClick={handleSignOut}
-                                        className="px-3 py-2 rounded-md border border-gray-200 bg-white text-sm hover:bg-gray-50"
+                                        className="px-3 py-2 rounded-md border border-border bg-card text-sm hover:opacity-95"
                                     >
                                         Sign out
                                     </button>
@@ -171,16 +171,16 @@ export default function Profile() {
                             </div>
                         </section>
 
-                        <section className="bg-white rounded-lg shadow-sm p-4 mb-4">
+                        <section className="bg-card rounded-lg shadow-sm p-4 mb-4">
                             <h2 className="text-lg font-medium mb-2">Favorites</h2>
-                            <div className="text-gray-500">No favorites yet.</div>
+                            <div className="text-muted">No favorites yet.</div>
                         </section>
 
-                        <section className="bg-white rounded-lg shadow-sm p-4 mb-4">
+                        <section className="bg-card rounded-lg shadow-sm p-4 mb-4">
                             <h2 className="text-lg font-medium mb-2">Clubs</h2>
 
                             {clubsLoading ? (
-                                <div className="text-gray-500">Loading clubs…</div>
+                                <div className="text-muted">Loading clubs…</div>
                             ) : clubs.length > 0 ? (
                                 <div className="grid gap-3">
                                     {clubs.map((c) => (

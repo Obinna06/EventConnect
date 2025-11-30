@@ -6,6 +6,8 @@
     padding: 20px;
     background-color: var(--color-card);
     border: 1px solid var(--color-border);
+    /* Ensure border remains visible on all themes */
+    box-shadow: 0 1px 0 rgba(15,23,42,0.03), 0 8px 30px rgba(2,6,23,0.04);
     border-radius: 8px;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
     color: var(--color-foreground);
@@ -248,6 +250,51 @@
     box-shadow: 0 30px 70px rgba(17, 24, 39, 0.65);
     color: var(--color-foreground);
   }
+
+  /* Ensure selector/menu text is readable in dark mode (some rules set color: #0f172a in light) */
+:root[class*='dark'] .selector-menu,
+:root.dark .selector-menu,
+[data-theme='dark'] .selector-menu {
+  color: hsl(var(--foreground)) !important;
+}
+
+/* Individual controls inside selector */
+:root[class*='dark'] .selector-list,
+:root.dark .selector-list,
+[data-theme='dark'] .selector-list,
+:root[class*='dark'] .selector-option,
+:root.dark .selector-option,
+[data-theme='dark'] .selector-option,
+:root[class*='dark'] .selector-search,
+:root.dark .selector-search,
+[data-theme='dark'] .selector-search,
+:root[class*='dark'] .selector-date-input,
+:root.dark .selector-date-input,
+[data-theme='dark'] .selector-date-input {
+  color: hsl(var(--foreground)) !important;
+  background-color: rgba(255,255,255,0.02) !important;
+  border-color: rgba(148, 163, 184, 0.2) !important;
+}
+
+/* placeholder in dark mode */
+:root[class*='dark'] .selector-search::placeholder,
+:root.dark .selector-search::placeholder,
+[data-theme='dark'] .selector-search::placeholder,
+:root[class*='dark'] .search-input::placeholder,
+:root.dark .search-input::placeholder,
+[data-theme='dark'] .search-input::placeholder {
+  color: rgba(226,232,240,0.55) !important;
+}
+
+/* Tag and chip texts */
+:root[class*='dark'] .selected-tag-chip,
+:root.dark .selected-tag-chip,
+[data-theme='dark'] .selected-tag-chip,
+:root[class*='dark'] .rsvp-chip,
+:root.dark .rsvp-chip,
+[data-theme='dark'] .rsvp-chip {
+  color: rgba(226,232,240,0.9) !important;
+}
 
   .selector-search {
     width: 100%;
@@ -565,3 +612,11 @@
       flex-direction: column;
     }
   }
+
+  /* Make outer container border clearer in dark mode */
+:root[class*='dark'] .search-filter-container,
+:root.dark .search-filter-container,
+[data-theme='dark'] .search-filter-container {
+  border-color: rgba(148, 163, 184, 0.18) !important;
+  box-shadow: 0 6px 16px rgba(2,6,23,0.5) !important;
+}
