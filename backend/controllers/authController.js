@@ -1,7 +1,6 @@
 // backend/controllers/authController.js
 const User = require('../models/user');
 const bcrypt = require('bcryptjs');
-
 const jwt = require('jsonwebtoken'); // this is how we handle token stuff
 
 /**
@@ -30,7 +29,12 @@ exports.register = async (req, res, next) => {
     const doc = await User.create({ email: String(email), password: hash });
 
     return res.status(201).json({
-      user: { id: doc._id, email: doc.email, isAdmin: doc.isAdmin }
+      user: {
+        id: doc._id,
+        email: doc.email,
+        isAdmin: doc.isAdmin,
+        adminOf: doc.adminOf, // important for admin features
+      },
     });
   } catch (err) {
     console.error('REGISTER ERROR:', err);
@@ -49,8 +53,9 @@ exports.login = async (req, res, next) => {
     console.log('LOGIN body:', req.body);
     const { email, password } = req.body;
 
-    if (!email || !password)
+    if (!email || !password) {
       return res.status(400).json({ error: 'Email and password are required.' });
+    }
 
     const user = await User.findOne({ email });
     if (!user) {
@@ -67,26 +72,47 @@ exports.login = async (req, res, next) => {
     console.log('LOGIN success for', email);
 
     // Create a JWT token for the user
-    const token = jwt.sign
-    (
+    const token = jwt.sign(
       {
         userId: user._id,
         email: user.email,
-        isAdmin: user.isAdmin
+        isAdmin: user.isAdmin,
+        adminOf: user.adminOf, // put adminOf into token payload as well
       },
       process.env.JWT_SECRET,
       { expiresIn: '7d' }
     );
 
-    return res.json // return the token and user info
-    ({
+    // return the token and user info
+    return res.json({
       token,
-      user: { id: user._id, email: user.email, isAdmin: user.isAdmin } 
+      user: {
+        id: user._id,
+        email: user.email,
+        isAdmin: user.isAdmin,
+        adminOf: user.adminOf,
+      },
     });
-
   } catch (err) {
     console.error('LOGIN ERROR:', err);
     return next(err);
+  }
+};
+
+//for jwt autenticaimg 
+
+exports.me = async (req, res) => {
+  try {
+    const auth = req.headers.authorization;
+    if (!auth) return res.status(401).json({ error: 'No token' });
+    const token = auth.split(' ')[1];
+    const payload = require('jsonwebtoken').verify(token, process.env.JWT_SECRET);
+    const User = require('../models/user');
+    const user = await User.findById(payload.userId).select('-password');
+    if (!user) return res.status(404).json({ error: 'User not found' });
+    res.json({ user });
+  } catch (err) {
+    res.status(401).json({ error: 'Invalid token' });
   }
 };
 
