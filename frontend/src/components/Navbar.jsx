@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { ThemeToggle } from "./ThemeToggle";
 import { useNavigate } from "react-router-dom";
+import { Link } from 'react-router-dom';
 import { User, Heart, Plus, MapPin } from "lucide-react";
 
 export default function Navbar() {

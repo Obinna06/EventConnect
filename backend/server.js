@@ -54,7 +54,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/data', dataRoutes);
 app.use('/api/search', searchRoutes);
 app.use('/api/clubs', clubRoutes);
-app.use('/api/user', userRoutes);
+app.use('/api/user', require('./routes/userRoutes'));
 
 //P2
 const PORT = process.env.PORT || 5000;
