@@ -39,3 +39,22 @@ exports.updateFavorites = async (req, res) => {
     return res.status(500).json({ error: 'Server error' });
   }
 };
+
+exports.getFavorites = async (req, res) => {
+  try {
+    const uid = req.user && (req.user._id || req.user.id);
+    if (!uid) return res.status(401).json({ error: "Unauthorized" });
+
+    // Load user + populate event details
+    const user = await User.findById(uid)
+      .populate("favoritedEvents")   // <--- important
+      .select("-password -passwordHash");
+
+    if (!user) return res.status(404).json({ error: "User not found" });
+
+    return res.json(user.favoritedEvents);
+  } catch (err) {
+    console.error("getFavorites error:", err);
+    return res.status(500).json({ error: "Server error loading favorites" });
+  }
+};
