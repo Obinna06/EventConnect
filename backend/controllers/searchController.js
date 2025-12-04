@@ -184,7 +184,11 @@ exports.getAllClubs = async (req, res) => {
 exports.getClubById = async (req, res) => {
     try {
         const { id } = req.params;
-        const club = await Club.findById(id).select('name description logo gallery');
+
+        // in getClubById:
+            const club = await Club.findById(id)
+            .select('name description logo gallery admins'); // CHANGED: added admins
+
 
         if (!club) {
             return res.status(404).json({
@@ -206,6 +210,7 @@ exports.getClubById = async (req, res) => {
         });
     }
 };
+
 
 
 exports.getEventByClubId = async (req, res) => {

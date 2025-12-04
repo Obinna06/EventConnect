@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
+import { BACKEND_URL } from "../config.js";              // NEW
 
 export default function CreateEvent() {
   const navigate = useNavigate();
@@ -27,23 +28,34 @@ export default function CreateEvent() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const isAdmin = !!user?.isAdmin;
+  const isSuperAdmin = !!user?.isSuperAdmin;            // NEW
+  const isClubAdmin = !!user?.isAdmin;                  // NEW
+  const isAdminLike = isSuperAdmin || isClubAdmin;      // NEW
 
-  // Fetch all clubs, then filter client-side to adminOf
+  // Fetch clubs:
+  // - superAdmin: all clubs
+  // - club admin: only clubs in adminOf[]
   useEffect(() => {
+    if (!isAdminLike) return;                           // NEW
+
     (async () => {
       try {
-        const res = await fetch("http://localhost:5000/api/search/clubs");
+        const res = await fetch(`${BACKEND_URL}/api/search/clubs`);   // CHANGED URL
         if (!res.ok) throw new Error("Failed to fetch clubs");
         const data = await res.json();
 
-        const allClubs = data.data || data; // depending on controller shape
+        const allClubs = data.data || data;
         if (!Array.isArray(allClubs)) {
           setClubs([]);
           return;
         }
 
-        if (!Array.isArray(user?.adminOf) || !user?.isAdmin) {
+        if (isSuperAdmin) {                             // NEW
+          setClubs(allClubs);
+          return;
+        }
+
+        if (!Array.isArray(user?.adminOf) || !isClubAdmin) {
           setClubs([]);
           return;
         }
@@ -58,7 +70,7 @@ export default function CreateEvent() {
         setError("Could not load your admin clubs.");
       }
     })();
-  }, [user]);
+  }, [user, isAdminLike, isSuperAdmin, isClubAdmin]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -81,7 +93,7 @@ export default function CreateEvent() {
         return;
       }
 
-      const res = await fetch("http://localhost:5000/api/data", {
+      const res = await fetch(`${BACKEND_URL}/api/data`, { // CHANGED URL
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -109,7 +121,7 @@ export default function CreateEvent() {
     }
   };
 
-  if (!isAdmin) {
+  if (!isAdminLike) {                                   // CHANGED: super or club admin
     return (
       <div className="min-h-screen bg-background text-foreground">
         <Navbar />

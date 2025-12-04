@@ -20,13 +20,17 @@ app.use(
 
 app.use(express.json());
 
+const adminRoutes = require('./routes/adminRoutes');
 const authRoutes = require('./routes/authRoutes');
 const dataRoutes = require('./routes/dataRoutes');
 const searchRoutes = require('./routes/searchRoutes'); //Added search routes
 
+app.use('/api/admin', adminRoutes); 
 app.use('/api/auth', authRoutes);
 app.use('/api/data', dataRoutes);
 app.use('/api/search', searchRoutes); //Using search routes
+app.use('/api/clubs', require('./routes/clubRoutes')); // ⭐ NEW
+
 
 //P2
 // use PORT from .env (fallback to 5000)

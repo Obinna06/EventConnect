@@ -11,14 +11,17 @@ module.exports = async function requireAuth(req, res, next) {
       return res.status(401).json({ error: 'No token provided' });
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    // CHANGED: unify secret with authController & auth routes
+    const secret = (process.env.JWT_SECRET || 'devsecret').trim(); // CHANGED
+    const decoded = jwt.verify(token, secret);                     // CHANGED
 
     const user = await User.findById(decoded.userId);
     if (!user) {
       return res.status(401).json({ error: 'User not found' });
     }
 
-    req.user = user; // attach full user doc to request
+    // attach full user doc to request
+    req.user = user;
     next();
   } catch (err) {
     console.error('AUTH ERROR:', err);

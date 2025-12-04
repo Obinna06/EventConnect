@@ -1,14 +1,14 @@
 // backend/controllers/authController.js
 const User = require('../models/user');
 const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken'); // this is how we handle token stuff
+const jwt = require('jsonwebtoken');
 
 /**
  * POST /api/auth/register
  */
 exports.register = async (req, res, next) => {
   try {
-    console.log('ENTER register()', req.body); // you should see email & password here
+    console.log('ENTER register()', req.body);
 
     const { email, password } = req.body;
 
@@ -16,7 +16,9 @@ exports.register = async (req, res, next) => {
       return res.status(400).json({ error: 'Email and password are required.' });
     }
     if (password.length < 8) {
-      return res.status(400).json({ error: 'Password must be at least 8 characters.' });
+      return res
+        .status(400)
+        .json({ error: 'Password must be at least 8 characters.' });
     }
 
     const exists = await User.findOne({ email });
@@ -24,16 +26,21 @@ exports.register = async (req, res, next) => {
       return res.status(409).json({ error: 'Email already in use.' });
     }
 
-    // hash the password and save under the schema field name: "password"
     const hash = await bcrypt.hash(String(password), 12);
-    const doc = await User.create({ email: String(email), password: hash });
+
+    // NOTE: isSuperAdmin / isAdmin will take defaults from schema
+    const doc = await User.create({
+      email: String(email),
+      password: hash,
+    });
 
     return res.status(201).json({
       user: {
         id: doc._id,
         email: doc.email,
-        isAdmin: doc.isAdmin,
-        adminOf: doc.adminOf, // important for admin features
+        isSuperAdmin: doc.isSuperAdmin, // NEW
+        isAdmin: doc.isAdmin,           // NEW
+        adminOf: doc.adminOf,
       },
     });
   } catch (err) {
@@ -71,25 +78,27 @@ exports.login = async (req, res, next) => {
 
     console.log('LOGIN success for', email);
 
-    // Create a JWT token for the user
+    // CHANGED: unified secret + role fields in payload
+    const secret = (process.env.JWT_SECRET || 'devsecret').trim(); // CHANGED
     const token = jwt.sign(
       {
         userId: user._id,
         email: user.email,
-        isAdmin: user.isAdmin,
-        adminOf: user.adminOf, // put adminOf into token payload as well
+        isSuperAdmin: user.isSuperAdmin, // NEW
+        isAdmin: user.isAdmin,           // NEW (regular club admin)
+        adminOf: user.adminOf,
       },
-      process.env.JWT_SECRET,
+      secret,
       { expiresIn: '7d' }
     );
 
-    // return the token and user info
     return res.json({
       token,
       user: {
         id: user._id,
         email: user.email,
-        isAdmin: user.isAdmin,
+        isSuperAdmin: user.isSuperAdmin, // NEW
+        isAdmin: user.isAdmin,           // NEW
         adminOf: user.adminOf,
       },
     });
@@ -99,15 +108,17 @@ exports.login = async (req, res, next) => {
   }
 };
 
-//for jwt autenticaimg 
-
+// for JWT-based "me"
 exports.me = async (req, res) => {
   try {
     const auth = req.headers.authorization;
     if (!auth) return res.status(401).json({ error: 'No token' });
     const token = auth.split(' ')[1];
-    const payload = require('jsonwebtoken').verify(token, process.env.JWT_SECRET);
-    const User = require('../models/user');
+
+    // CHANGED: same secret
+    const secret = (process.env.JWT_SECRET || 'devsecret').trim(); // CHANGED
+    const payload = jwt.verify(token, secret);                      // CHANGED
+
     const user = await User.findById(payload.userId).select('-password');
     if (!user) return res.status(404).json({ error: 'User not found' });
     res.json({ user });
@@ -115,7 +126,6 @@ exports.me = async (req, res) => {
     res.status(401).json({ error: 'Invalid token' });
   }
 };
-
 
 
    

@@ -13,6 +13,8 @@ import AddEvent from './pages/AddEvent';
 import Profile from './pages/Profile';
 import OauthCallback from './pages/OauthCallback.jsx';
 import CreateEvent from './pages/CreateEvent';
+import SuperAdminPanel from "./pages/SuperAdminPanel";
+
 
 function App() {
   return (
@@ -36,6 +38,8 @@ function App() {
         <Route path="/clubs/:id" element={<ClubInfo />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/oauth-callback" element={<OauthCallback />} />
+        <Route path="/superadmin" element={<SuperAdminPanel />} />
+
       </Routes>
     </Router>
   );

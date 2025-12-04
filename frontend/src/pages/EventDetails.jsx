@@ -14,6 +14,7 @@ export default function EventDetails() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  // Ensure we always parse user safely
   const user = useMemo(() => {
     try {
       return JSON.parse(localStorage.getItem("user"));
@@ -38,14 +39,29 @@ export default function EventDetails() {
     })();
   }, [id]);
 
-  const canEdit = useMemo(() => {
-    if (!user || !user.isAdmin || !event) return false;
-    if (!Array.isArray(user.adminOf)) return false;
-    if (!event.clubId) return false;
+  // Authorisation logic updated
+    const canEdit = useMemo(() => {
+    if (!user || !event) return false;
 
-    const eventClubId = event.clubId.toString();
-    return user.adminOf.some((id) => id.toString() === eventClubId);
+    // super admin: full access
+    const isSuperAdmin = !!user.isAdmin;
+    if (isSuperAdmin) return true;
+
+    // club admin: only events for clubs in adminOf
+    const eventClubId =
+      event.clubId?._id?.toString() ||
+      event.clubId?.$oid?.toString() ||
+      event.clubId?.toString();
+
+    if (!eventClubId) return false;
+
+    const adminOfIds = Array.isArray(user.adminOf)
+      ? user.adminOf.map((id) => id.toString())
+      : [];
+
+    return adminOfIds.includes(eventClubId);
   }, [user, event]);
+
 
   if (loading) {
     return (
@@ -69,6 +85,11 @@ export default function EventDetails() {
     );
   }
 
+  // Show fallback if no club name received
+  const clubName =
+    event.club?.name ||
+    "Unknown Club";
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Navbar />
@@ -76,7 +97,13 @@ export default function EventDetails() {
         <header className="flex items-start justify-between gap-4 mb-6">
           <div>
             <h1 className="text-3xl font-bold mb-1">{event.eventName}</h1>
-            <p className="text-sm text-muted-foreground">
+
+            {/* Insert club name here */}
+            <p className="text-base font-medium text-indigo-400">
+              {clubName}
+            </p>
+
+            <p className="text-sm text-muted-foreground mt-1">
               {parseDay(event.date)} • {event.date}
             </p>
             <p className="text-sm text-muted-foreground">
@@ -86,6 +113,7 @@ export default function EventDetails() {
             </p>
           </div>
 
+          {/* Show edit ONLY if correct admin or super admin */}
           {canEdit && (
             <button
               type="button"
