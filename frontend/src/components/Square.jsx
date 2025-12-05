@@ -5,18 +5,7 @@ import '../index.css'; // use project-wide Tailwind/custom styles
 import ImageHolder from './imageHolder';
 
 import { useNavigate } from 'react-router-dom';
-//     "_id":{"$oid":"68e7deb66c1c8cb3254a235c"},
-//     "eventName":"DUMMY MEETING",
-//     "date":"12/12/2025",
-//     "startTime":"14:30:00",
-//     "endTime":"16:00:00",
-//     "RSVPNeeded":true,
-//     "location":"TSI 1",
-//     "description":"DUMMY TEXT",
-//     "tags":["commuter","stem","sport"],
-//     "createdBy":{"$oid":"6712345678901234567890ab"},
-//     "muLifeLink":"https://mulife.ie"
-//     "clubId": {"$oid":"68e8ee4fcb948e0ad9fd4120"} //THIS LINKS TO SEPERATE MONGODB DATABASE FOR CLUBS
+import { Calendar, Clock, MapPin, Users } from 'lucide-react';
 
 const Square = ({ obj }) => {
   const navigate = useNavigate();
@@ -57,43 +46,43 @@ const Square = ({ obj }) => {
         
         {/* <ImageHolder src={} alt="event" size={150} style={{ objectFit: 'contain' }} /> */}
         {/* When integrating with real data, replace the src prop above with something like: src={obj.imageUrl} */}
-        <ImageHolder alt="event" size={150} style={{ objectFit: 'contain' }} />
+        <ImageHolder  src = {obj.image} alt="event" size={150} style={{ objectFit: 'contain' }} />
 
         <div className="square-content text-center">
           <style>{`
             /* enforce uniform card content size; responsive fallback on small screens */
-            .square-content {
-                width: 15rem; /* fixed width for uniform squares */
-                min-height: 9rem; /* ensure consistent height */
-                display: flex;
-                flex-direction: column;
-                justify-content: center;
-                align-items: center;
-                gap: 0.rem;
-            }
-            @media (max-width: 640px) {
-                .square-content { width: 100%; }
-            }
+            .square-content { width: 15rem; }
+            @media (max-width: 640px) { .square-content { width: 100%; } }
           `}</style>
 
           <h3 className="text-lg font-semibold">{eventName}</h3>
-          <h4 className="text-sm text-gray-500">{clubName}</h4>
 
-          <p className="text-sm"><span className="font-medium">{parseDay(date)}</span></p>
-          
-          <p className="text-sm">Date: <span className="font-medium">{date}</span></p>
+          {/* people icon - club name */}
+          <div className="flex items-center justify-center gap-2 text-sm text-muted mt-1">
+            <Users className="w-4 h-4" aria-hidden />
+            <span className="truncate font-medium">{clubName}</span>
+          </div>
 
-          <p className="text-sm">
-            Time:{' '}
+          {/* calendar icon - day + date */}
+          <div className="flex items-center justify-center gap-2 text-sm text-muted mt-1">
+            <Calendar className="w-4 h-4" aria-hidden />
+            <span className="font-medium">{parseDay(date)} {date}</span>
+          </div>
+
+          {/* time icon - time */}
+          <div className="flex items-center justify-center gap-2 text-sm text-muted mt-1">
+            <Clock className="w-4 h-4" aria-hidden />
             <span className="font-medium">
-              {parseTime(startTime)}
-              {parseTime(startTime) && parseTime(endTime)
-                ? ` - ${parseTime(endTime)}`
-                : ''}
+              {parseTime(startTime) || 'TBD'}
+              {parseTime(startTime) && parseTime(endTime) ? ` — ${parseTime(endTime)}` : ''}
             </span>
-          </p>
+          </div>
 
-          <p className="text-sm">Location: <span className="font-medium">{location}</span></p>
+          {/* location icon - location value */}
+          <div className="flex items-center justify-center gap-2 text-sm text-muted mt-1">
+            <MapPin className="w-4 h-4" aria-hidden />
+            <span className="font-medium truncate">{location}</span>
+          </div>
 
         </div>
 

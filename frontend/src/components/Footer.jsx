@@ -2,8 +2,8 @@ import React from "react";
 
 function Footer() {
     return (
-        <footer className="mt-12 border-t border-border bg-background/90 text-foreground bg-primary/25">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <footer className="mt-auto border-t border-border bg-background/90 text-foreground bg-primary/25">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div className="flex items-center space-x-3">
                     <div className="text-lg font-semibold">
                         <span className="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 bg-clip-text text-transparent">
@@ -12,12 +12,6 @@ function Footer() {
                     </div>
                     <p className="text-sm opacity-80">Be there or be square!</p>
                 </div>
-
-                <nav aria-label="Footer navigation" className="flex items-center space-x-4 text-sm">
-                    <a href="/dashboard" className="hover:underline">
-                        Back to top
-                    </a>
-                </nav>
 
                 <div className="text-sm text-center">
                     <p>

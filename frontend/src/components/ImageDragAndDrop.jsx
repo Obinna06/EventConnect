@@ -1,10 +1,12 @@
 import React, { useState, useRef, useCallback } from "react";
+import { BACKEND_URL } from "../config.js";
 
-export default function ImageDragAndDrop() {
+export default function ImageDragAndDrop({ onUploadedUrl }) {
     const [dragging, setDragging] = useState(false);
     const [file, setFile] = useState(null);
     const [uploading, setUploading] = useState(false);
     const [error, setError] = useState(null);
+    const [uploadedUrl, setUploadedUrl] = useState(null);
     const inputRef = useRef();
 
     const isValidImage = (f) =>
@@ -45,39 +47,41 @@ export default function ImageDragAndDrop() {
         e.target.value = "";
     };
 
-async function uploadToSpaces(file) {
-    setUploading(true);
-    setError(null);
-    try {
-        const formData = new FormData();
-        formData.append('file', file);
-        
-        const response = await fetch('http://localhost:5000/api/data/presign', {
-            method: 'POST',
-            body: formData,
-        });
-        
-        // Check if response is OK
-        if (!response.ok) {
-            const text = await response.text();
-            console.error('Server response:', text);
-            throw new Error(`Upload failed: ${response.status} ${response.statusText}`);
+    async function uploadToSpaces(file) {
+        setUploading(true);
+        setError(null);
+        try {
+            const formData = new FormData();
+            formData.append('file', file);
+
+            const response = await fetch(`${BACKEND_URL}/api/data/presign`, {
+                method: 'POST',
+                body: formData,
+            });
+
+            if (!response.ok) {
+                const text = await response.text();
+                console.error('Server response:', text);
+                throw new Error(`Upload failed: ${response.status} ${response.statusText}`);
+            }
+
+            // parse JSON directly
+            const data = await response.json();
+            const publicUrl = data.publicUrl;
+            setUploadedUrl(publicUrl);
+            // inform parent component
+            if (typeof onUploadedUrl === 'function') {
+                try { onUploadedUrl(publicUrl); } catch (e) { /* ignore */ }
+            }
+            return publicUrl;
+        } catch (err) {
+            console.error('Upload error:', err);
+            setError(err.message);
+            throw err;
+        } finally {
+            setUploading(false);
         }
-        
-        // Log the raw response to see what you're getting
-        const text = await response.text();
-        console.log('Raw response:', text);
-        
-        const data = JSON.parse(text);
-        console.log('Uploaded:', data.publicUrl);
-        
-    } catch (err) {
-        console.error('Upload error:', err);
-        setError(err.message);
-    } finally {
-        setUploading(false);
     }
-}
 
     return (
         <div style={{ maxWidth: 420 }}>
@@ -97,6 +101,7 @@ async function uploadToSpaces(file) {
                 role="button"
                 tabIndex={0}
             >
+                <input ref={inputRef} type="file" accept="image/png,image/jpeg" style={{ display: 'none' }} onChange={onChange} />
                 <div style={{ fontSize: 14, color: "#333" }}>
                     {file ? (
                         <>
@@ -121,30 +126,14 @@ async function uploadToSpaces(file) {
             </div>
 
             <div style={{ marginTop: 10, display: "flex", gap: 8, alignItems: "center" }}>
-                <input
-                    ref={inputRef}
-                    type="file"
-                    accept="image/jpeg,image/png"
-                    onChange={onChange}
-                    style={{ display: "none" }}
-                />
-                <button
-                    type="button"
-                    onClick={() => inputRef.current && inputRef.current.click()}
-                    disabled={uploading}
-                    style={{
-                        padding: "8px 12px",
-                        borderRadius: 6,
-                        border: "1px solid #bbb",
-                        background: "#fff",
-                        cursor: "pointer",
-                    }}
-                >
-                    Choose image
-                </button>
                 <div style={{ fontSize: 13, color: "#666" }}>
-                    {uploading ? "Uploading..." : file ? "Uploading automatically..." : "No file selected"}
+                    {uploading ? "Uploading..." : uploadedUrl ? "Image uploaded" : (file ? "Ready to upload" : "No file selected")}
                 </div>
+                {uploadedUrl && (
+                    <a href={uploadedUrl} target="_blank" rel="noreferrer" style={{ fontSize: 13 }}>
+                        View
+                    </a>
+                )}
             </div>
 
             {error && (

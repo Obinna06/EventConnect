@@ -102,8 +102,7 @@ function Dashboard() {
 
 
     return (
-        <div>
-            <div>
+        <div className="min-h-screen flex flex-col">
             <Navbar/>
 
             <main className="flex-1">
@@ -132,8 +131,7 @@ function Dashboard() {
             {/* Footer sits at bottom because main uses flex-1 */}
             <Footer />
         </div>
-        <ImageDragAndDrop /> {/*TEMPORARY LOCATION UNTIL ADD IS MERGED INTO DEV BRANCH */}
-        </div>
+
     );
 }
 

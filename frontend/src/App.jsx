@@ -15,6 +15,7 @@ import OauthCallback from './pages/OauthCallback.jsx';
 import CreateEvent from './pages/CreateEvent';
 import SuperAdminPanel from "./pages/SuperAdminPanel";
 
+import Favorites from './pages/Favorites';
 
 function App() {
   return (
@@ -34,12 +35,15 @@ function App() {
         <Route path="/events/new" element={<CreateEvent />} />
 
         <Route path="/map" element={<MapPage />} />
+        <Route path="/favorites" element={<Favorites />} />
         <Route path="/edit/:id" element={<EditEvent />} />
         <Route path="/clubs/:id" element={<ClubInfo />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/oauth-callback" element={<OauthCallback />} />
         <Route path="/superadmin" element={<SuperAdminPanel />} />
 
+
+        <Route path="/add" element={<AddEvent />} />
       </Routes>
     </Router>
   );
