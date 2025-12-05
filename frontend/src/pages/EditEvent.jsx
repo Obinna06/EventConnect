@@ -8,9 +8,7 @@ import { Calendar, Clock, MapPin, Users, Save, X } from "lucide-react";
 import Footer from "../components/Footer.jsx";
 
 
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
-import { BACKEND_URL } from "../config.js";
+
 
 function EditEvent() {
   const { id } = useParams();

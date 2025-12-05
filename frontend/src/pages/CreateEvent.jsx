@@ -2,15 +2,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
-<<<<<<< HEAD
-import { BACKEND_URL } from "../config.js";              // NEW
-=======
 import { BACKEND_URL } from "../config.js";
->>>>>>> dev
 
 export default function CreateEvent() {
   const navigate = useNavigate();
 
+  // Safely read user from localStorage
   const user = useMemo(() => {
     try {
       return JSON.parse(localStorage.getItem("user"));
@@ -32,38 +29,33 @@ export default function CreateEvent() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const isSuperAdmin = !!user?.isSuperAdmin;            // NEW
-  const isClubAdmin = !!user?.isAdmin;                  // NEW
-  const isAdminLike = isSuperAdmin || isClubAdmin;      // NEW
+  // Can create events if super admin OR club admin
+  const canCreate = !!user?.isSuperAdmin || !!user?.isAdmin;
 
-  // Fetch clubs:
-  // - superAdmin: all clubs
-  // - club admin: only clubs in adminOf[]
+  // Fetch all clubs, then filter client-side to adminOf
   useEffect(() => {
-    if (!isAdminLike) return;                           // NEW
+    if (!canCreate) return;
 
     (async () => {
       try {
-<<<<<<< HEAD
-        const res = await fetch(`${BACKEND_URL}/api/search/clubs`);   // CHANGED URL
-=======
         const res = await fetch(`${BACKEND_URL}/api/search/clubs`);
->>>>>>> dev
         if (!res.ok) throw new Error("Failed to fetch clubs");
         const data = await res.json();
 
-        const allClubs = data.data || data;
+        const allClubs = data.data || data; // depending on controller shape
         if (!Array.isArray(allClubs)) {
           setClubs([]);
           return;
         }
 
-        if (isSuperAdmin) {                             // NEW
+        // Super admin: can pick any club
+        if (user?.isSuperAdmin) {
           setClubs(allClubs);
           return;
         }
 
-        if (!Array.isArray(user?.adminOf) || !isClubAdmin) {
+        // Regular club admin: only clubs in adminOf
+        if (!Array.isArray(user?.adminOf) || !user?.isAdmin) {
           setClubs([]);
           return;
         }
@@ -78,7 +70,7 @@ export default function CreateEvent() {
         setError("Could not load your admin clubs.");
       }
     })();
-  }, [user, isAdminLike, isSuperAdmin, isClubAdmin]);
+  }, [canCreate, user]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -101,11 +93,7 @@ export default function CreateEvent() {
         return;
       }
 
-<<<<<<< HEAD
-      const res = await fetch(`${BACKEND_URL}/api/data`, { // CHANGED URL
-=======
       const res = await fetch(`${BACKEND_URL}/api/data`, {
->>>>>>> dev
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -133,7 +121,7 @@ export default function CreateEvent() {
     }
   };
 
-  if (!isAdminLike) {                                   // CHANGED: super or club admin
+  if (!canCreate) {
     return (
       <div className="min-h-screen bg-background text-foreground">
         <Navbar />
