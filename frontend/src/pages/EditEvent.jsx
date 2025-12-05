@@ -8,6 +8,8 @@ import { Calendar, Clock, MapPin, Users, Save, X } from "lucide-react";
 import Footer from "../components/Footer.jsx";
 
 
+
+
 function EditEvent() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -26,6 +28,7 @@ function EditEvent() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
+  // Fetch existing event details
   useEffect(() => {
     const fetchEvent = async () => {
       try {
@@ -84,12 +87,13 @@ function EditEvent() {
         body: JSON.stringify(event),
       });
       if (!res.ok) {
-        const msg = await res.text();
-        console.error("Update error:", msg);
-        throw new Error("Failed to update event");
+        const body = await res.json().catch(() => ({}));
+        const msg =
+          body?.message || body?.error || "Failed to update event";
+        throw new Error(msg);
       }
       alert("Event updated successfully!");
-      navigate("/dashboard");
+      navigate(`/event/${id}`); // go back to details page
     } catch (err) {
       console.error("Error updating event:", err);
       alert("There was a problem updating the event.");

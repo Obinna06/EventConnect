@@ -7,6 +7,7 @@ import { BACKEND_URL } from "../config.js";
 export default function CreateEvent() {
   const navigate = useNavigate();
 
+  // Safely read user from localStorage
   const user = useMemo(() => {
     try {
       return JSON.parse(localStorage.getItem("user"));
@@ -28,10 +29,13 @@ export default function CreateEvent() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const isAdmin = !!user?.isAdmin;
+  // Can create events if super admin OR club admin
+  const canCreate = !!user?.isSuperAdmin || !!user?.isAdmin;
 
   // Fetch all clubs, then filter client-side to adminOf
   useEffect(() => {
+    if (!canCreate) return;
+
     (async () => {
       try {
         const res = await fetch(`${BACKEND_URL}/api/search/clubs`);
@@ -44,6 +48,13 @@ export default function CreateEvent() {
           return;
         }
 
+        // Super admin: can pick any club
+        if (user?.isSuperAdmin) {
+          setClubs(allClubs);
+          return;
+        }
+
+        // Regular club admin: only clubs in adminOf
         if (!Array.isArray(user?.adminOf) || !user?.isAdmin) {
           setClubs([]);
           return;
@@ -59,7 +70,7 @@ export default function CreateEvent() {
         setError("Could not load your admin clubs.");
       }
     })();
-  }, [user]);
+  }, [canCreate, user]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -110,7 +121,7 @@ export default function CreateEvent() {
     }
   };
 
-  if (!isAdmin) {
+  if (!canCreate) {
     return (
       <div className="min-h-screen bg-background text-foreground">
         <Navbar />
