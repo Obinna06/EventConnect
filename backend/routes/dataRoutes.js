@@ -1,25 +1,24 @@
+// backend/routes/dataRoutes.js
 const express = require('express');
 const router = express.Router();
-const multer = require('multer'); 
+const multer = require('multer');
 const dataController = require('../controllers/dataController');
+const requireAuth = require('../middleware/auth'); // NEW
 
 const upload = multer({ storage: multer.memoryStorage() });
 
-router.post('/presign', upload.single('file'), dataController.generatePresignUrl); // Add upload.single('file')
+router.post(
+  '/presign',
+  upload.single('file'),
+  dataController.generatePresignUrl
+);
 
-
-// use this for now, and later for debugging purpouses etc
+// Public: list + view events
 router.get('/', dataController.getAllData);
-
-// :ID IN API CALL (THIS IS ACTUALLY BAD PRACTICE BUT WE CAN CHANGE LATER)
-// use this to get a specific item according to id, probably gonna want this for the "clicking in title" feature
 router.get('/:id', dataController.getDataById);
 
-// PUT (update) an event by ID
-router.put('/:id', dataController.updateData);
-
-// POST add an item
-router.post('/', dataController.createData);
-
+// CHANGED: protect create & update so req.user is set
+router.put('/:id', requireAuth, dataController.updateData); // CHANGED
+router.post('/', requireAuth, dataController.createData);   // CHANGED
 
 module.exports = router;

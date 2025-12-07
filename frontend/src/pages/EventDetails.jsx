@@ -1,14 +1,21 @@
-import React from "react";
-import Navbar from '../components/Navbar';
-import { useEffect, useState } from "react";
+// frontend/src/pages/EventDetails.jsx
+import React, { useEffect, useState, useMemo } from "react";
+import Navbar from "../components/Navbar";
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { useMemo } from "react";
 // intentionally not importing local CSS to avoid layout poisoning
 import { BACKEND_URL } from "../config.js";
 
 import ImageHolder from "../components/imageHolder";
-import Square from "../components/Square.jsx";
 import TagPill from "../components/TagPill";
+import Footer from "../components/Footer.jsx";
+import parseDay from "../utils/dayParser.js";
+import parseTime from "../utils/timeParser.js";
+import {
+  Calendar,
+  Clock,
+  MapPin,
+  Heart,
+} from "lucide-react";
 
 function formatDate(d) {
   try {
@@ -22,7 +29,16 @@ const pretty = (v) => {
   if (v === null || v === undefined) return "—";
   if (typeof v === "string") {
     if (v.startsWith("http://") || v.startsWith("https://"))
-      return <a className="text-indigo-600 hover:underline" href={v} target="_blank" rel="noreferrer">{v}</a>;
+      return (
+        <a
+          className="text-indigo-600 hover:underline"
+          href={v}
+          target="_blank"
+          rel="noreferrer"
+        >
+          {v}
+        </a>
+      );
     return v;
   }
   if (Array.isArray(v)) return v.length ? v.join(", ") : "—";
@@ -39,62 +55,132 @@ function getImageSrc(val) {
     if (val.src) return val.src;
     if (val.filename) return `${BACKEND_URL}/${val.filename}`;
     if (val.path) return `${BACKEND_URL}/${val.path}`;
-    // mongo-like oid objects not directly usable here
     return null;
   }
   return null;
 }
 
+// ----- duration helpers ------------------------------------------------
+function parseTimeToDate(timeOrIso, fallbackDate) {
+  // timeOrIso can be "14:30:00", "14:30", or a full ISO date string
+  if (!timeOrIso) return null;
+  const m = String(timeOrIso)
+    .trim()
+    .match(/^([01]?\d|2[0-3]):([0-5]?\d)(?::([0-5]?\d))?$/);
+  if (m) {
+    let d = fallbackDate ? new Date(fallbackDate) : new Date();
+    if (isNaN(d.getTime())) d = new Date();
+    d.setHours(
+      parseInt(m[1], 10),
+      parseInt(m[2], 10),
+      m[3] ? parseInt(m[3], 10) : 0,
+      0
+    );
+    return d;
+  }
+  const iso = new Date(timeOrIso);
+  if (!isNaN(iso.getTime())) return iso;
+  return null;
+}
 
+function formatDuration(ms) {
+  if (ms == null || ms <= 0) return null;
+  let secs = Math.floor(ms / 1000);
+  const days = Math.floor(secs / 86400);
+  secs -= days * 86400;
+  const hours = Math.floor(secs / 3600);
+  secs -= hours * 3600;
+  const minutes = Math.floor(secs / 60);
+  const parts = [];
+  if (days) parts.push(`${days}d`);
+  if (hours) parts.push(`${hours}h`);
+  if (minutes) parts.push(`${minutes}m`);
+  if (parts.length === 0) return "<1m";
+  return parts.join(" ");
+}
+// ----- end duration helpers --------------------------------------------
 
 function EventDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
+
   const [event, setEvent] = useState(null);
   const [currentImage, setCurrentImage] = useState(null);
-  const [user, setUser] = useState(null);
+
+  // ⭐ initialise from localStorage, then refine with /auth/me
+  const [user, setUser] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("user") || "null");
+    } catch {
+      return null;
+    }
+  });
+
+  const [isFavorited, setIsFavorited] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    const fetchEvent = async () => {
-      try {
-        const res = await fetch(`${BACKEND_URL}/api/data`);
-        const all = await res.json();
-        const found = all.find((e) => {
-          if (!e) return false;
-          if (e._id === id) return true;
-          if (typeof e._id === "object" && e._id?.$oid === id) return true;
-          if (e.id === id) return true;
-          return false;
-        });
-        setEvent(found || null);
-      } catch (err) {
-        console.error("Error fetching event:", err);
-        setEvent(null);
-      }
-    };
-    fetchEvent();
-  }, [id]);
-
-
+  // ⭐ Fetch event by ID (new /api/data/:id endpoint)
   useEffect(() => {
     (async () => {
       try {
-        const res = await fetch(`http://localhost:5000/api/data/${id}`);
+        const res = await fetch(`${BACKEND_URL}/api/data/${id}`);
         if (!res.ok) throw new Error("Failed to fetch event");
-        const data = await res.json();
-        setEvent(data);
+        const payload = await res.json().catch(() => ({}));
+        const fullEvent = payload.data ?? payload;
+        setEvent(fullEvent || null);
       } catch (err) {
-        console.error(err);
+        console.error("Error fetching event:", err);
         setError("Could not load event.");
+        setEvent(null);
       } finally {
         setLoading(false);
       }
     })();
   }, [id]);
 
-  // load current user from backend using JWT token (preferred flow in this project)
+  // ⭐ Ensure club object is populated when event only contains a club id (dev behaviour)
+  useEffect(() => {
+    if (!event) return;
+    const possibleId =
+      (event.club && typeof event.club === "string" && event.club) ||
+      event.clubId ||
+      event.societyId ||
+      event.organiserId ||
+      event.hostId ||
+      (event.club && (event.club.$oid || event.club["$oid"]));
+
+    if (
+      event.club &&
+      typeof event.club === "object" &&
+      (event.club.name || event.club.logo || event.club.image)
+    )
+      return;
+    if (!possibleId) return;
+
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(
+          `${BACKEND_URL}/api/search/clubs/${possibleId}`
+        );
+        if (!res.ok) return;
+        const payload = await res.json().catch(() => ({}));
+        const club = payload.data ?? payload;
+        if (club && !cancelled) {
+          setEvent((prev) => (prev ? { ...prev, club } : prev));
+        }
+      } catch (e) {
+        console.warn("Failed to fetch club for event:", e);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [event]);
+
+  // ⭐ Load current user via JWT /auth/me (dev behaviour)
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -102,46 +188,148 @@ function EventDetails() {
         const token = localStorage.getItem("token");
         if (!token) return;
         const res = await fetch(`${BACKEND_URL}/api/auth/me`, {
-          headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
         });
         if (!res.ok) {
-          // don't treat as fatal; just leave user null
-          console.warn('Failed to fetch /me', res.status);
+          console.warn("Failed to fetch /me", res.status);
           return;
         }
         const json = await res.json().catch(() => ({}));
         const u = json.user ?? json;
         if (!cancelled) {
           setUser(u);
-          // persist for other components that expect it (safe fallback)
-          try { localStorage.setItem("user", JSON.stringify(u)); } catch {}
+          try {
+            localStorage.setItem("user", JSON.stringify(u));
+          } catch {}
         }
       } catch (e) {
-        console.warn('Error fetching /me', e);
+        console.warn("Error fetching /me", e);
       }
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  // compute edit rights after user & event are available
+  // ⭐ sync initial favourite state
+  useEffect(() => {
+    if (!user || !event) {
+      setIsFavorited(false);
+      return;
+    }
+    const favs = user.favoritedEvents ?? user.favorited ?? [];
+    const eventId = String(event._id ?? event.id ?? id);
+    setIsFavorited(
+      Array.isArray(favs) && favs.some((f) => String(f) === eventId)
+    );
+  }, [user, event, id]);
+
+  // ⭐ toggle favourite (dev behaviour)
+  async function toggleFavorite() {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      navigate("/login");
+      return;
+    }
+
+    const eventId = event._id || event.id || id;
+    const willAdd = !isFavorited;
+    setIsFavorited(willAdd);
+
+    try {
+      let res = await fetch(`${BACKEND_URL}/api/user/favorites`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ eventId, action: willAdd ? "add" : "remove" }),
+      });
+
+      if (!res.ok) {
+        res = await fetch(`${BACKEND_URL}/api/users/favorites`, {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            eventId,
+            action: willAdd ? "add" : "remove",
+          }),
+        });
+        if (!res.ok) throw new Error("Failed to update favorites");
+      }
+
+      setUser((prev) => {
+        if (!prev) return prev;
+        const prevFavs = Array.isArray(prev.favoritedEvents)
+          ? [...prev.favoritedEvents]
+          : [];
+        const idx = prevFavs.findIndex(
+          (f) => String(f) === String(eventId)
+        );
+        if (willAdd) {
+          if (idx === -1) prevFavs.push(eventId);
+        } else {
+          if (idx !== -1) prevFavs.splice(idx, 1);
+        }
+        const updated = { ...prev, favoritedEvents: prevFavs };
+        try {
+          localStorage.setItem("user", JSON.stringify(updated));
+        } catch {}
+        return updated;
+      });
+    } catch (e) {
+      console.warn("Failed to toggle favorite:", e);
+      setIsFavorited(!willAdd);
+    }
+  }
+
+  // ⭐ UPDATED ROLE LOGIC: super admin OR club admin for this club
   const canEdit = useMemo(() => {
-    if (!user || !user.isAdmin || !event) return false;
-    if (!Array.isArray(user.adminOf)) return false;
-    const eventClubId = (event.clubId || event.club?._id || event.organiserId || event.hostId || "").toString();
+    if (!user || !event) return false;
+
+    const isSuperAdmin = !!user.isSuperAdmin;
+    if (isSuperAdmin) return true;
+
+    const isClubAdmin = !!user.isAdmin;
+    if (!isClubAdmin || !Array.isArray(user.adminOf)) return false;
+
+    const eventClubId = (
+      event.clubId ||
+      event.club?._id ||
+      event.organiserId ||
+      event.hostId ||
+      ""
+    ).toString();
+
     return user.adminOf.some((id) => id.toString() === eventClubId);
   }, [user, event]);
 
-
-  // always compute candidates (keeps hooks/order stable)
+  // ----- image selection (dev behaviour) --------------------------------
   const singleImage =
-    (event && (event.imageUrl || event.image || event.img || event.photo || event.image_url || event.imageURL || event.poster)) ||
+    (event &&
+      (event.imageUrl ||
+        event.image ||
+        event.img ||
+        event.photo ||
+        event.image_url ||
+        event.imageURL ||
+        event.poster)) ||
     null;
 
   const gallery = event
-    ? (Array.isArray(event.images) && event.images.length ? event.images
-      : Array.isArray(event.photos) && event.photos.length ? event.photos
-      : Array.isArray(event.gallery) && event.gallery.length ? event.gallery
-      : event.imageArray || [])
+    ? Array.isArray(event.images) && event.images.length
+      ? event.images
+      : Array.isArray(event.photos) && event.photos.length
+      ? event.photos
+      : Array.isArray(event.gallery) && event.gallery.length
+      ? event.gallery
+      : event.imageArray || []
     : [];
 
   const firstImage = gallery.length ? gallery[0] : singleImage;
@@ -149,8 +337,30 @@ function EventDetails() {
     setCurrentImage(firstImage || null);
   }, [firstImage]);
 
-  if (!event) return <div className="p-6"><p className="text-sm text-gray-500">Loading event details...</p></div>;
+  // ----- early loading/error states ------------------------------------
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background text-foreground">
+        <Navbar />
+        <div className="flex items-center justify-center pt-24">
+          <p>Loading event...</p>
+        </div>
+      </div>
+    );
+  }
 
+  if (error || !event) {
+    return (
+      <div className="min-h-screen bg-background text-foreground">
+        <Navbar />
+        <div className="flex items-center justify-center pt-24">
+          <p>{error || "Event not found."}</p>
+        </div>
+      </div>
+    );
+  }
+
+  // ----- derived fields once event exists -------------------------------
   const clubId =
     event.club?._id ||
     event.clubId ||
@@ -168,62 +378,139 @@ function EventDetails() {
     event.organiser?.name ||
     event.host?.name ||
     event.clubName ||
-    null;
+    "Unknown Club";
 
   const shownKeys = new Set([
-    "_id","eventName","date","start","end","startTime","endTime","location","venue","description",
-    "RSVPNeeded","muLifeLink","imageUrl","image","img","photo","poster","images","photos","gallery",
-    "tags","category","type","capacity","maxAttendees","attendees","registered","club","clubId","societyId","organiser","host",
-    "clubName","contactEmail","contactPhone","tagline","subtitle","cost","price"
+    "_id",
+    "eventName",
+    "date",
+    "start",
+    "end",
+    "startTime",
+    "endTime",
+    "location",
+    "venue",
+    "description",
+    "RSVPNeeded",
+    "muLifeLink",
+    "imageUrl",
+    "image",
+    "img",
+    "photo",
+    "poster",
+    "images",
+    "photos",
+    "gallery",
+    "tags",
+    "category",
+    "type",
+    "capacity",
+    "maxAttendees",
+    "attendees",
+    "registered",
+    "club",
+    "clubId",
+    "societyId",
+    "organiser",
+    "host",
+    "clubName",
+    "contactEmail",
+    "contactPhone",
+    "tagline",
+    "subtitle",
+    "cost",
+    "price",
   ]);
 
   const otherData = Object.fromEntries(
-    Object.entries(event).filter(([k]) => !shownKeys.has(k)).map(([k, v]) => [k, v])
+    Object.entries(event)
+      .filter(([k]) => !shownKeys.has(k))
+      .map(([k, v]) => [k, v])
   );
 
   const imageSrc = getImageSrc(currentImage || singleImage);
+
+  const dateSource = event?.date || event?.start || null;
+  const dayName = dateSource ? parseDay(dateSource) : null;
+  const dateDisplay =
+    dateSource === null
+      ? "—"
+      : dayName
+      ? `${dayName}, ${
+          typeof dateSource === "string"
+            ? dateSource
+            : formatDate(dateSource)
+        }`
+      : typeof dateSource === "string"
+      ? dateSource
+      : formatDate(dateSource);
+
+  const computedDuration = (() => {
+    try {
+      const startCandidate = event.startTime || event.start;
+      const endCandidate = event.endTime || event.end;
+      if (!startCandidate || !endCandidate) return null;
+      const startDate = parseTimeToDate(
+        startCandidate,
+        event.date || event.start
+      );
+      const endDate = parseTimeToDate(
+        endCandidate,
+        event.date || event.start
+      );
+      if (!startDate || !endDate) return null;
+      let diff = endDate - startDate;
+      if (diff < 0 && Math.abs(diff) < 24 * 3600 * 1000) {
+        diff += 24 * 3600 * 1000;
+      }
+      return diff > 0 ? formatDuration(diff) : null;
+    } catch {
+      return null;
+    }
+  })();
 
   return (
     <div className="bg-background min-h-screen text-foreground">
       <Navbar />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12">
-        {/* header with absolute left/right so title stays centered */}
+        {/* header with back + id */}
         <div className="mb-6 relative">
           <div className="absolute left-0 top-0">
-            <button onClick={() => navigate(-1)} className="text-sm text-gray-500 hover:underline">← Back</button>
+            <button
+              onClick={() => navigate(-1)}
+              className="text-sm text-gray-500 hover:underline"
+            >
+              ← Back
+            </button>
           </div>
 
           <div className="absolute right-0 top-0 text-right">
             <span className="text-xs text-gray-500 mr-2">ID:</span>
-            <span className="text-xs text-muted-foreground">{String(event._id || event.id || '')}</span>
+            <span className="text-xs text-muted-foreground">
+              {String(event._id || event.id || "")}
+            </span>
           </div>
         </div>
 
         <article className="mx-auto w-full max-w-5xl text-left bg-card/80 backdrop-blur-md rounded-lg shadow-lg p-6 lg:p-10 grid grid-cols-1 lg:grid-cols-4 gap-8 relative">
-          {canEdit && (
-            <button
-              type="button"
-              onClick={() => navigate(`/edit/${event._id}`)}
-              className="absolute right-6 top-6 px-4 py-2 rounded-md bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 z-20"
-            >
-              Edit event
-            </button>
-          )}
           {/* Visual / gallery column */}
           <aside className="col-span-1 lg:col-span-1">
-            {/* thicker border around the visual square */}
             <div className="rounded-lg bg-gray-50 dark:bg-gray-800 border-4 border-gray-200/40 dark:border-gray-700/40 p-1">
               <div className="rounded-md overflow-hidden">
-                {/* ImageHolder shows a placeholder if src is falsy */}
-                <ImageHolder src={imageSrc} alt={event.eventName || "Event image"} className="w-full h-96 object-cover" />
+                <ImageHolder
+                  src={imageSrc}
+                  alt={event.eventName || "Event image"}
+                  className="w-full h-96 object-cover"
+                />
               </div>
             </div>
 
             {gallery.length > 0 && (
               <div className="mt-4 grid grid-cols-5 gap-3">
                 {gallery.map((src, i) => {
-                  const thumb = getImageSrc(src) || (typeof src === 'string' ? src : null);
+                  const thumb =
+                    getImageSrc(src) || (typeof src === "string" ? src : null);
                   return (
                     <button
                       key={i}
@@ -246,98 +533,234 @@ function EventDetails() {
 
           {/* Main information column */}
           <div className="col-span-1 lg:col-span-3">
-            {/* Event name with a subtle line behind it */}
             <header className="mb-6 relative">
-              {/* thin line behind the title (z-0) */}
               <div className="absolute left-0 right-0 top-1/2 h-px bg-gray-200/40 z-0" />
-              {/* title sits above the line and gets the page background so the bg is visible */}
               <h1 className="relative inline-block text-4xl font-extrabold leading-tight px-3 z-10 bg-background/90">
                 {event.eventName || "Untitled Event"}
               </h1>
-              {/* society / organiser directly under the title */}
-              <div className="mt-3">
-                {clubName ? (
-                  clubId ? (
-                    <Link to={`/clubs/${clubId}`} className="text-lg font-semibold text-indigo-600 hover:underline">{clubName}</Link>
-                  ) : (
-                    <div className="text-lg font-semibold">{clubName}</div>
-                  )
-                ) : (
-                  <div className="text-base">{event.organiser || event.host || '—'}</div>
-                )}
-              </div>
-              {event.tagline && <p className="mt-2 text-lg text-muted-foreground">{event.tagline}</p>}
+              {event.tagline && (
+                <p className="mt-2 text-lg text-muted-foreground">
+                  {event.tagline}
+                </p>
+              )}
             </header>
 
-            <section className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-              <div>
-                <div className="text-xs text-gray-500">When</div>
-                <div className="text-lg font-medium">{event.date || formatDate(event.start) || '—'}</div>
-                <div className="text-sm text-muted-foreground mt-1">{(event.startTime || event.start) ? `${event.startTime || formatDate(event.start)}${event.endTime ? ` — ${event.endTime}` : event.end ? ` — ${formatDate(event.end)}` : ''}` : '—'}</div>
+            <div className="mb-6 flex items-center justify-between">
+              <div className="mt-3 bg-primary/10 inline-block px-10 py-1 rounded-full border border-primary/30">
+                {clubName ? (
+                  clubId ? (
+                    <Link
+                      to={`/clubs/${clubId}`}
+                      className="inline-flex items-center gap-3 px-2 py-1 rounded-full bg-card hover:shadow-sm"
+                    >
+                      <img
+                        src={
+                          (event.club &&
+                            (event.club.logo ||
+                              event.club.image ||
+                              event.club.photo)) ||
+                          (event.organiser &&
+                            (event.organiser.logo ||
+                              event.organiser.image)) ||
+                          "/src/assets/MAYNOOTHLOGO.png"
+                        }
+                        alt={clubName}
+                        className="w-8 h-8 rounded-md object-cover"
+                      />
+                      <span className="text-lg font-semibold text-indigo-600 hover:underline">
+                        {clubName}
+                      </span>
+                    </Link>
+                  ) : (
+                    <div className="inline-flex items-center gap-3 px-2 py-1 rounded-full bg-card border border-border">
+                      <img
+                        src={
+                          (event.club &&
+                            (event.club.logo ||
+                              event.club.image ||
+                              event.club.photo)) ||
+                          "/src/assets/MAYNOOTHLOGO.png"
+                        }
+                        alt={clubName}
+                        className="w-8 h-8 rounded-md object-cover"
+                      />
+                      <div className="text-lg font-semibold">
+                        {clubName}
+                      </div>
+                    </div>
+                  )
+                ) : (
+                  <div className="text-base">
+                    {event.organiser || event.host || "—"}
+                  </div>
+                )}
               </div>
 
-              <div>
-                <div className="text-xs text-gray-500">Where</div>
-                <div className="text-lg font-medium">{event.location || event.venue || '—'}</div>
-                {event.building && <div className="text-sm text-muted-foreground mt-1">{event.building}</div>}
-              </div>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={toggleFavorite}
+                  aria-pressed={isFavorited}
+                  title={
+                    isFavorited
+                      ? "Remove from favorites"
+                      : "Add to favorites"
+                  }
+                  className={`inline-flex items-center gap-2 px-3 py-1 rounded-full transition ${
+                    isFavorited
+                      ? "bg-yellow-400 text-white"
+                      : "bg-transparent border border-gray-200 text-gray-700"
+                  }`}
+                >
+                  <Heart
+                    className={`w-4 h-4 ${
+                      isFavorited ? "text-white" : "text-gray-700"
+                    }`}
+                  />
+                  <span className="text-sm">
+                    {isFavorited ? "Saved" : "Save"}
+                  </span>
+                </button>
 
-              <div>
-                <div className="text-xs text-gray-500">Details</div>
-                <div className="text-lg font-medium">{event.capacity || event.maxAttendees || '—'}</div>
-                <div className="text-sm text-muted-foreground mt-1">RSVP: {event.RSVPNeeded ? 'Yes' : 'No'}</div>
-              </div>
-            </section>
-
-            {/* tags after details (user requested order: name, society, details, tags) */}
-            <div className="mb-6">
-              <div className="flex flex-wrap gap-2">
-                {Array.isArray(event.tags) && event.tags.map((t, i) => (
-                  <TagPill key={i} tag={t} />
-                ))}
+                {canEdit && (
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/edit/${event._id}`)}
+                    className="ml-2 px-4 py-2 rounded-md bg-blue-600 text-white text-sm font-medium hover:bg-blue-700"
+                  >
+                    Edit event
+                  </button>
+                )}
               </div>
             </div>
 
+            <section className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+              {/* Date */}
+              <div>
+                <div className="text-xs text-gray-500 flex items-center gap-2">
+                  <Calendar className="w-4 h-4" />
+                  <span>Date</span>
+                </div>
+                <div className="text-lg font-medium">{dateDisplay}</div>
+                <div className="text-sm text-muted-foreground mt-1">
+                  {dayName
+                    ? typeof dateSource === "string"
+                      ? dateSource
+                      : formatDate(dateSource)
+                    : dateSource
+                    ? String(dateSource)
+                    : "—"}
+                </div>
+              </div>
+
+              {/* Time */}
+              <div>
+                <div className="text-xs text-gray-500 flex items-center gap-2">
+                  <Clock className="w-4 h-4" />
+                  <span>Time</span>
+                </div>
+                <div className="text-lg font-medium">
+                  {event.startTime || event.start
+                    ? `${
+                        parseTime(event.startTime || event.start) ||
+                        event.startTime ||
+                        formatDate(event.start)
+                      }${
+                        event.endTime
+                          ? ` — ${
+                              parseTime(event.endTime) || event.endTime
+                            }`
+                          : event.end
+                          ? ` — ${formatDate(event.end)}`
+                          : ""
+                      }`
+                    : "—"}
+                </div>
+                <div className="text-sm text-muted-foreground mt-1">
+                  {computedDuration
+                    ? `Duration: ${computedDuration}`
+                    : event.startTime || event.start
+                    ? event.endTime || event.end
+                      ? "Duration unavailable"
+                      : ""
+                    : ""}
+                </div>
+              </div>
+
+              {/* Where */}
+              <div>
+                <div className="text-xs text-gray-500 flex items-center gap-2">
+                  <MapPin className="w-4 h-4" />
+                  <span>Where</span>
+                </div>
+                <div className="text-lg font-medium">
+                  {event.location || event.venue || "—"}
+                </div>
+                {event.building && (
+                  <div className="text-sm text-muted-foreground mt-1">
+                    {event.building}
+                  </div>
+                )}
+              </div>
+            </section>
+
+            {/* Tags */}
+            <div className="mb-6">
+              <div className="flex flex-wrap gap-2">
+                {Array.isArray(event.tags) &&
+                  event.tags.map((t, i) => <TagPill key={i} tag={t} />)}
+              </div>
+            </div>
+
+            {/* Description */}
             <section className="mb-6">
               <h3 className="text-sm text-gray-500 mb-2">Description</h3>
-              <div className="prose max-w-none text-base text-foreground whitespace-pre-wrap">{event.description || 'No description provided.'}</div>
+              <div className="prose max-w-none text-base text-foreground whitespace-pre-wrap">
+                {event.description || "No description provided."}
+              </div>
             </section>
 
+            {/* RSVP / MU Life link */}
             <section className="mb-6 grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <div className="text-xs text-gray-500">Cost</div>
-                <div className="text-base font-medium">{event.cost || event.price || 'Free'}</div>
-              </div>
-
-              <div>
-                <div className="text-xs text-gray-500">Attendees</div>
-                <div className="text-base font-medium">{Array.isArray(event.attendees) ? event.attendees.length : (event.registered ?? '—')}</div>
-              </div>
-
-              <div>
-                <div className="text-xs text-gray-500">Contact</div>
-                <div className="text-base">
-                  {event.contactEmail && <div className="mb-1">Email: <a className="text-indigo-600" href={`mailto:${event.contactEmail}`}>{event.contactEmail}</a></div>}
-                  {event.contactPhone && <div>Phone: {event.contactPhone}</div>}
+                <div className="text-sm text-muted-foreground mt-1">
+                  RSVP: {event.RSVPNeeded ? "Yes" : "No"}
                 </div>
               </div>
 
               <div>
-                <div className="text-xs text-gray-500">External</div>
+                <div className="text-xs text-gray-500">MuLife Link</div>
                 <div className="text-base">
-                  {event.muLifeLink ? <a className="text-indigo-600 hover:underline" href={event.muLifeLink} target="_blank" rel="noreferrer">View on MU Life</a> : '—'}
+                  {event.muLifeLink ? (
+                    <a
+                      className="text-indigo-600 hover:underline"
+                      href={event.muLifeLink}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      View on MU Life
+                    </a>
+                  ) : (
+                    "—"
+                  )}
                 </div>
               </div>
             </section>
 
+            {/* Other data */}
             {Object.keys(otherData).length > 0 && (
               <section className="mt-4 border-t pt-4 text-sm text-gray-600">
                 <h4 className="text-xs text-gray-500 mb-2">Other data</h4>
                 <div className="space-y-3">
                   {Object.entries(otherData).map(([k, v]) => (
-                    <div key={k} className="grid grid-cols-4 gap-3 items-start">
+                    <div
+                      key={k}
+                      className="grid grid-cols-4 gap-3 items-start"
+                    >
                       <div className="text-xs text-gray-500">{k}</div>
-                      <pre className="col-span-3 bg-gray-50 dark:bg-gray-800 p-3 rounded text-xs overflow-auto">{pretty(v)}</pre>
+                      <pre className="col-span-3 bg-gray-50 dark:bg-gray-800 p-3 rounded text-xs overflow-auto">
+                        {pretty(v)}
+                      </pre>
                     </div>
                   ))}
                 </div>
@@ -346,6 +769,7 @@ function EventDetails() {
           </div>
         </article>
       </main>
+      <Footer />
     </div>
   );
 }

@@ -2,7 +2,7 @@ import Navbar from "../components/Navbar";
 import React, { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 
-import {BACKEND_URL, FRONTEND_URL} from "../config.js";
+import { BACKEND_URL, FRONTEND_URL } from "../config.js";
 
 export default function Profile() {
     const [user, setUser] = useState(null);
@@ -10,6 +10,8 @@ export default function Profile() {
     const [error, setError] = useState(null);
     const [clubs, setClubs] = useState([]);
     const [clubsLoading, setClubsLoading] = useState(false);
+    const [favEvents, setFavEvents] = useState([]);
+    const [favLoading, setFavLoading] = useState(false);
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -20,7 +22,7 @@ export default function Profile() {
         if (stored) {
             try {
                 setUser(JSON.parse(stored));
-            } catch {}
+            } catch { }
             setLoading(false);
             return () => ac.abort();
         }
@@ -58,7 +60,7 @@ export default function Profile() {
                 const data = await res.json();
                 const u = data.user ?? data;
                 setUser(u);
-                try { localStorage.setItem("user", JSON.stringify(u)); } catch {}
+                try { localStorage.setItem("user", JSON.stringify(u)); } catch { }
                 setError(null);
             } catch (err) {
                 if (err.name !== "AbortError") setError(err.message || "Fetch error");
@@ -112,11 +114,39 @@ export default function Profile() {
         return () => { cancelled = true; };
     }, [user]);
 
+    // load favorited event objects for display
+    useEffect(() => {
+        if (!user) { setFavEvents([]); return; }
+        const ids = (user.favoritedEvents ?? user.favorited ?? []).map(String).filter(Boolean);
+        if (ids.length === 0) { setFavEvents([]); return; }
+        let cancelled = false;
+        setFavLoading(true);
+        (async () => {
+            try {
+                const fetches = ids.map(id =>
+                    fetch(`${BACKEND_URL}/api/data/${id}`).then(r => {
+                        if (!r.ok) return null;
+                        return r.json().then(j => j.data ?? j).catch(() => null);
+                    }).catch(() => null)
+                );
+                const results = await Promise.all(fetches);
+                if (cancelled) return;
+                setFavEvents(results.filter(Boolean));
+            } catch (e) {
+                console.warn('Failed to load favorite events', e);
+                if (!cancelled) setFavEvents([]);
+            } finally {
+                if (!cancelled) setFavLoading(false);
+            }
+        })();
+        return () => { cancelled = true; };
+    }, [user]);
+
     const handleSignOut = async () => {
         localStorage.removeItem("token");
         localStorage.removeItem("user");
         setUser(null);
-        fetch(`${BACKEND_URL}/api/auth/logout`, { method: "POST", credentials: "include" }).catch(() => {});
+        fetch(`${BACKEND_URL}/api/auth/logout`, { method: "POST", credentials: "include" }).catch(() => { });
         navigate("/dashboard", { replace: true });
     };
 
@@ -138,16 +168,16 @@ export default function Profile() {
                 <h1 className="text-2xl font-semibold mb-4">Profile</h1>
 
                 {loading ? (
-                    <div className="bg-white rounded-lg shadow-sm p-4 mb-4">Loading...</div>
+                    <div className="bg-card rounded-lg shadow-sm p-4 mb-4">Loading...</div>
                 ) : error ? (
                     <div className="bg-red-50 text-red-700 rounded-lg shadow-sm p-4 mb-4">
                         Error loading profile: {error}
                     </div>
                 ) : (
                     <>
-                        <section className="bg-white rounded-lg shadow-sm p-4 mb-4">
+                        <section className="bg-card rounded-lg shadow-sm p-4 mb-4">
                             <div className="flex items-center gap-4">
-                                <div className="w-16 h-16 rounded-full bg-gray-200 overflow-hidden flex items-center justify-center text-2xl text-gray-700">
+                                <div className="w-16 h-16 rounded-full bg-card overflow-hidden flex items-center justify-center text-2xl text-foreground">
                                     {photo ? (
                                         <img src={photo} alt="avatar" className="w-full h-full object-cover" />
                                     ) : (
@@ -157,13 +187,13 @@ export default function Profile() {
 
                                 <div className="flex-1">
                                     <div className="text-lg font-semibold">{name}</div>
-                                    <div className="text-sm text-gray-500">{email}</div>
+                                    <div className="text-sm text-muted">{email}</div>
                                 </div>
 
                                 <div>
                                     <button
                                         onClick={handleSignOut}
-                                        className="px-3 py-2 rounded-md border border-gray-200 bg-white text-sm hover:bg-gray-50"
+                                        className="px-3 py-2 rounded-md border border-border bg-card text-sm hover:opacity-95"
                                     >
                                         Sign out
                                     </button>
@@ -171,16 +201,38 @@ export default function Profile() {
                             </div>
                         </section>
 
-                        <section className="bg-white rounded-lg shadow-sm p-4 mb-4">
+                        <section className="bg-card rounded-lg shadow-sm p-4 mb-4">
                             <h2 className="text-lg font-medium mb-2">Favorites</h2>
-                            <div className="text-gray-500">No favorites yet.</div>
+                            {favLoading ? (
+                                <div className="text-muted">Loading favorites…</div>
+                            ) : favEvents.length === 0 ? (
+                                <div className="text-muted">No favorites yet.</div>
+                            ) : (
+                                <div className="grid gap-3">
+                                    {favEvents.map(ev => (
+                                        <Link key={ev._id || ev.id} to={`/events/${ev._id || ev.id}`} className="flex items-center gap-3 p-3 rounded-md hover:bg-gray-50 border">
+                                            <div className="w-12 h-12 rounded-md bg-gray-100 overflow-hidden flex items-center justify-center">
+                                                {ev.club?.logo || ev.club?.image || ev.logo ? (
+                                                    <img src={ev.club?.logo || ev.club?.image || ev.logo} alt={ev.club?.name || ev.eventName} className="w-full h-full object-cover" />
+                                                ) : (
+                                                    <span className="text-sm text-gray-600">{(ev.eventName || '').slice(0, 1).toUpperCase()}</span>
+                                                )}
+                                            </div>
+                                            <div>
+                                                <div className="font-semibold">{ev.eventName || ev.title || 'Untitled Event'}</div>
+                                                <div className="text-sm text-gray-500">{ev.date ?? ev.start ?? ''} {ev.startTime ? ` • ${ev.startTime}` : ''}</div>
+                                            </div>
+                                        </Link>
+                                    ))}
+                                </div>
+                            )}
                         </section>
 
-                        <section className="bg-white rounded-lg shadow-sm p-4 mb-4">
+                        <section className="bg-card rounded-lg shadow-sm p-4 mb-4">
                             <h2 className="text-lg font-medium mb-2">Clubs</h2>
 
                             {clubsLoading ? (
-                                <div className="text-gray-500">Loading clubs…</div>
+                                <div className="text-muted">Loading clubs…</div>
                             ) : clubs.length > 0 ? (
                                 <div className="grid gap-3">
                                     {clubs.map((c) => (
@@ -189,12 +241,12 @@ export default function Profile() {
                                                 {c.logo ? (
                                                     <img src={c.logo} alt={c.name} className="w-full h-full object-cover" />
                                                 ) : (
-                                                    <span className="text-sm text-gray-600">{(c.name || '').slice(0,1).toUpperCase()}</span>
+                                                    <span className="text-sm text-gray-600">{(c.name || '').slice(0, 1).toUpperCase()}</span>
                                                 )}
                                             </div>
                                             <div>
                                                 <div className="font-semibold">{c.name || c.title || 'Unnamed Club'}</div>
-                                                <div className="text-sm text-gray-500">{c.shortDescription || c.description?.slice?.(0,80)}</div>
+                                                <div className="text-sm text-gray-500">{c.shortDescription || c.description?.slice?.(0, 80)}</div>
                                             </div>
                                         </Link>
                                     ))}
