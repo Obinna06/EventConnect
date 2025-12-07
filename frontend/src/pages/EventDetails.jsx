@@ -15,6 +15,7 @@ import {
   Clock,
   MapPin,
   Heart,
+  Trash2,
 } from "lucide-react";
 
 function formatDate(d) {
@@ -117,6 +118,8 @@ function EventDetails() {
   });
 
   const [isFavorited, setIsFavorited] = useState(false);
+  const [showConfirmDelete, setShowConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -203,7 +206,7 @@ function EventDetails() {
           setUser(u);
           try {
             localStorage.setItem("user", JSON.stringify(u));
-          } catch {}
+          } catch { }
         }
       } catch (e) {
         console.warn("Error fetching /me", e);
@@ -280,7 +283,7 @@ function EventDetails() {
         const updated = { ...prev, favoritedEvents: prevFavs };
         try {
           localStorage.setItem("user", JSON.stringify(updated));
-        } catch {}
+        } catch { }
         return updated;
       });
     } catch (e) {
@@ -326,10 +329,10 @@ function EventDetails() {
     ? Array.isArray(event.images) && event.images.length
       ? event.images
       : Array.isArray(event.photos) && event.photos.length
-      ? event.photos
-      : Array.isArray(event.gallery) && event.gallery.length
-      ? event.gallery
-      : event.imageArray || []
+        ? event.photos
+        : Array.isArray(event.gallery) && event.gallery.length
+          ? event.gallery
+          : event.imageArray || []
     : [];
 
   const firstImage = gallery.length ? gallery[0] : singleImage;
@@ -436,14 +439,13 @@ function EventDetails() {
     dateSource === null
       ? "—"
       : dayName
-      ? `${dayName}, ${
-          typeof dateSource === "string"
-            ? dateSource
-            : formatDate(dateSource)
+        ? `${dayName}, ${typeof dateSource === "string"
+          ? dateSource
+          : formatDate(dateSource)
         }`
-      : typeof dateSource === "string"
-      ? dateSource
-      : formatDate(dateSource);
+        : typeof dateSource === "string"
+          ? dateSource
+          : formatDate(dateSource);
 
   const computedDuration = (() => {
     try {
@@ -606,16 +608,14 @@ function EventDetails() {
                       ? "Remove from favorites"
                       : "Add to favorites"
                   }
-                  className={`inline-flex items-center gap-2 px-3 py-1 rounded-full transition ${
-                    isFavorited
-                      ? "bg-yellow-400 text-white"
-                      : "bg-transparent border border-gray-200 text-gray-700"
-                  }`}
+                  className={`inline-flex items-center gap-2 px-3 py-1 rounded-full transition ${isFavorited
+                    ? "bg-yellow-400 text-white"
+                    : "bg-transparent border border-gray-200 text-gray-700"
+                    }`}
                 >
                   <Heart
-                    className={`w-4 h-4 ${
-                      isFavorited ? "text-white" : "text-gray-700"
-                    }`}
+                    className={`w-4 h-4 ${isFavorited ? "text-white" : "text-gray-700"
+                      }`}
                   />
                   <span className="text-sm">
                     {isFavorited ? "Saved" : "Save"}
@@ -623,13 +623,26 @@ function EventDetails() {
                 </button>
 
                 {canEdit && (
-                  <button
-                    type="button"
-                    onClick={() => navigate(`/edit/${event._id}`)}
-                    className="ml-2 px-4 py-2 rounded-md bg-blue-600 text-white text-sm font-medium hover:bg-blue-700"
-                  >
-                    Edit event
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/edit/${event._id}`)}
+                      className="ml-2 px-4 py-2 rounded-md bg-blue-600 text-white text-sm font-medium hover:bg-blue-700"
+                    >
+                      Edit event
+                    </button>
+
+                    {/* Delete button - visible to club admins / super admins (same condition as Edit) */}
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmDelete(true)}
+                      className="ml-2 px-4 py-2 rounded-md bg-red-600 text-white text-sm font-medium hover:bg-red-700 inline-flex items-center gap-2"
+                      title="Delete event"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                      Delete
+                    </button>
+                  </>
                 )}
               </div>
             </div>
@@ -648,8 +661,8 @@ function EventDetails() {
                       ? dateSource
                       : formatDate(dateSource)
                     : dateSource
-                    ? String(dateSource)
-                    : "—"}
+                      ? String(dateSource)
+                      : "—"}
                 </div>
               </div>
 
@@ -661,29 +674,26 @@ function EventDetails() {
                 </div>
                 <div className="text-lg font-medium">
                   {event.startTime || event.start
-                    ? `${
-                        parseTime(event.startTime || event.start) ||
-                        event.startTime ||
-                        formatDate(event.start)
-                      }${
-                        event.endTime
-                          ? ` — ${
-                              parseTime(event.endTime) || event.endTime
-                            }`
-                          : event.end
-                          ? ` — ${formatDate(event.end)}`
-                          : ""
+                    ? `${parseTime(event.startTime || event.start) ||
+                    event.startTime ||
+                    formatDate(event.start)
+                    }${event.endTime
+                      ? ` — ${parseTime(event.endTime) || event.endTime
                       }`
+                      : event.end
+                        ? ` — ${formatDate(event.end)}`
+                        : ""
+                    }`
                     : "—"}
                 </div>
                 <div className="text-sm text-muted-foreground mt-1">
                   {computedDuration
                     ? `Duration: ${computedDuration}`
                     : event.startTime || event.start
-                    ? event.endTime || event.end
-                      ? "Duration unavailable"
-                      : ""
-                    : ""}
+                      ? event.endTime || event.end
+                        ? "Duration unavailable"
+                        : ""
+                      : ""}
                 </div>
               </div>
 
@@ -770,6 +780,78 @@ function EventDetails() {
         </article>
       </main>
       <Footer />
+
+      {/* Confirmation modal (simple inline, theme aware via tailwind) */}
+      {showConfirmDelete && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center"
+          aria-modal="true"
+          role="dialog"
+        >
+          {/* lighter backdrop blur and slightly less dark overlay */}
+          <div
+            className="fixed inset-0 bg-black/30"
+            style={{ backdropFilter: "blur(2px)" }}
+            onClick={() => setShowConfirmDelete(false)}
+          />
+          {/* float-up animation + primary background for a purple card look */}
+          <div className="relative max-w-md w-full mx-4 bg-primary text-primary-foreground border border-border rounded-lg p-6 shadow-lg z-10 animate-float-up">
+            <h3 className="text-lg font-semibold mb-3 text-foreground">Confirm delete</h3>
+            <p className="text-sm text-muted-foreground mb-4">
+              Are you sure you want to delete this event? This action cannot be undone.
+            </p>
+            <div className="flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setShowConfirmDelete(false)}
+                className="px-3 py-2 rounded-md bg-transparent border border-border text-sm"
+                disabled={deleting}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  setDeleting(true);
+                  try {
+                    const token = localStorage.getItem("token");
+                    const eventId = event._id || event.id || id;
+                    const res = await fetch(`${BACKEND_URL}/api/data/${eventId}`, {
+                      method: "DELETE",
+                      headers: {
+                        "Content-Type": "application/json",
+                        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                      },
+                    });
+                    if (!res.ok) {
+                      const body = await res.json().catch(() => ({}));
+                      throw new Error(body?.message || `Delete failed (${res.status})`);
+                    }
+                    // navigate away after delete
+                    navigate("/dashboard");
+                  } catch (err) {
+                    console.error("Failed to delete event:", err);
+                    // show user friendly notice in-page
+                    setError(err.message || "Failed to delete event.");
+                    setShowConfirmDelete(false);
+                  } finally {
+                    setDeleting(false);
+                  }
+                }}
+                className="px-3 py-2 rounded-md bg-red-600 text-white text-sm hover:bg-red-700 flex items-center gap-2"
+                disabled={deleting}
+              >
+                {deleting ? "Deleting…" : (
+                  <>
+                    <Trash2 className="w-4 h-4" />
+                    Yes, delete
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

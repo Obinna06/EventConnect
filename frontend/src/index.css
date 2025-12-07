@@ -62,6 +62,19 @@
       transform: translateY(-10px);
     }
   }
+
+  /* one-shot entrance that only glides up (no glide back down) */
+  @keyframes float-up {
+    from {
+      transform: translateY(10px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
   @keyframes pulse-subtle {
     0%,
     100% {
@@ -81,6 +94,17 @@
       transform: translateY(0);
     }
   }
+}
+
+/* --- Animation utility classes --- */
+.animate-float {
+  /* continuous subtle float (uses the defined var so other uses remain consistent) */
+  animation: var(--animate-float);
+}
+
+/* single entrance float-up (quicker, one-shot only) */
+.animate-float-up {
+  animation: float-up 0.28s cubic-bezier(.2,.9,.22,1) forwards;
 }
 
 @layer base {

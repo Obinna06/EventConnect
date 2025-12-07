@@ -1,6 +1,7 @@
 // backend/controllers/dataController.js
 const mongoose = require('mongoose');
 const Data = require('../models/data');
+const User = require('../models/user');
 const { s3Client, BUCKET, REGION } = require('../config/spaces');
 const { PutObjectCommand } = require('@aws-sdk/client-s3');
 
@@ -189,5 +190,61 @@ exports.AddEvent = async (req, res) => {
   } catch (err) {
     console.error('AddEvent error:', err);
     return res.status(500).json({ message: err.message });
+  }
+};
+
+// DELETE an event (secured by roles)
+exports.deleteData = async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!req.user) return res.status(401).json({ message: 'Not authenticated' });
+
+    // validate id
+    if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: 'Invalid event id' });
+    }
+
+    const event = await Data.findById(id);
+    if (!event) {
+      return res.status(404).json({ message: 'Event not found' });
+    }
+
+    const user = req.user;
+    const isSuperAdmin = !!user.isSuperAdmin;
+    const isClubAdmin = !!user.isAdmin;
+
+    const eventClubId = event.clubId ? String(event.clubId) : null;
+    const adminOfClubs = Array.isArray(user.adminOf)
+      ? user.adminOf.map((c) => String(c))
+      : [];
+
+    const isClubAdminForThisEvent =
+      isClubAdmin && eventClubId && adminOfClubs.includes(eventClubId);
+
+    const canDelete = isSuperAdmin || isClubAdminForThisEvent;
+
+    if (!canDelete) {
+      return res.status(403).json({ message: 'You are not allowed to delete this event' });
+    }
+
+    // perform delete
+    await Data.findByIdAndDelete(id);
+
+    // cleanup: remove references from users' favoritedEvents
+    try {
+      const eventObjId = mongoose.Types.ObjectId.isValid(id) ? new mongoose.Types.ObjectId(id) : id;
+      await User.updateMany(
+        { favoritedEvents: eventObjId },
+        { $pull: { favoritedEvents: eventObjId } }
+      );
+    } catch (cleanupErr) {
+      // non-fatal: log and continue
+      console.warn('Failed to cleanup favorites for deleted event', cleanupErr);
+    }
+
+    return res.status(200).json({ success: true, message: 'Event deleted' });
+  } catch (error) {
+    console.error('deleteData error:', error);
+    return res.status(500).json({ message: error.message || 'Server error' });
   }
 };
