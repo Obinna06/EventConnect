@@ -136,18 +136,83 @@ exports.generatePresignUrl = async (req, res) => {
   }
 };
 
-// Simple event creation (unchanged)
+
+// Simple event creation (FIXED)
 exports.createData = async (req, res) => {
   try {
-    const newEvent = await Data.create(req.body);
-    res.status(201).json({ success: true, data: newEvent });
+    // 1. Ensure user is logged in (requireAuth should set req.user)
+    if (!req.user) {
+      return res.status(401).json({
+        success: false,
+        error: 'Not authenticated',
+      });
+    }
+
+    // 2. Get the user id from req.user (support a few common shapes)
+    const createdBy =
+      req.user._id ||
+      req.user.id ||
+      req.user.userId;
+
+    if (!createdBy) {
+      return res.status(401).json({
+        success: false,
+        error: 'Could not determine user id for createdBy',
+      });
+    }
+
+    // 3. Build event payload explicitly so we only send valid fields
+    const {
+      eventName,
+      date,
+      startTime,
+      endTime,
+      location,
+      description,
+      clubId,
+      RSVPNeeded,
+      tags,
+      muLifeLink,
+      image,
+    } = req.body;
+
+    // Basic validation – match your schema requirements
+    if (!eventName || !date || !startTime || !endTime || !location || !description || !clubId) {
+      return res.status(400).json({
+        success: false,
+        error: 'Missing required fields',
+      });
+    }
+
+    const payload = {
+      eventName,
+      date,
+      startTime,
+      endTime,
+      location,
+      description,
+      clubId,
+      createdBy,                        // 🔹 REQUIRED: now always set
+      RSVPNeeded: !!RSVPNeeded,
+      tags: Array.isArray(tags) ? tags : [],
+      muLifeLink: muLifeLink || '',
+      image: image || 'ADD LATER',
+    };
+
+    // 4. Create the event
+    const newEvent = await Data.create(payload);
+
+    return res.status(201).json({ success: true, data: newEvent });
   } catch (err) {
     console.error('createData error:', err);
-    res
-      .status(500)
-      .json({ success: false, error: 'Failed to create event' });
+    return res.status(500).json({
+      success: false,
+      error: 'Failed to create event',
+      details: err.message,
+    });
   }
 };
+
 
 // Legacy AddEvent (unchanged)
 exports.AddEvent = async (req, res) => {
