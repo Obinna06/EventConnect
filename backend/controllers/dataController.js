@@ -5,6 +5,72 @@ const User = require('../models/user');
 const { s3Client, BUCKET, REGION } = require('../config/spaces');
 const { PutObjectCommand } = require('@aws-sdk/client-s3');
 
+/**
+ * Compute deleteAt date (midnight of the next day after the provided date)
+ * Accepts ISO strings, dd/mm/yyyy, mm/dd/yyyy, Date objects.
+ * Returns a Date or null.
+ */
+function computeDeleteAt(dateInput) {
+  if (!dateInput) return null;
+
+  let d = null;
+
+  if (dateInput instanceof Date && !isNaN(dateInput.getTime())) {
+    d = new Date(dateInput.getFullYear(), dateInput.getMonth(), dateInput.getDate());
+  } else if (typeof dateInput === 'string') {
+    // try ISO parse first
+    const iso = new Date(dateInput);
+    if (!isNaN(iso.getTime())) {
+      d = new Date(iso.getFullYear(), iso.getMonth(), iso.getDate());
+    } else {
+      // try common day/month/year separators
+      const sep = dateInput.includes('/') ? '/' : dateInput.includes('-') ? '-' : null;
+      if (sep) {
+        const parts = dateInput.split(sep).map((p) => p.trim());
+        if (parts.length === 3) {
+          let p0 = parseInt(parts[0], 10);
+          let p1 = parseInt(parts[1], 10);
+          let p2 = parseInt(parts[2], 10);
+          if (isNaN(p0) || isNaN(p1) || isNaN(p2)) {
+            d = null;
+          } else {
+            let day, month, year;
+            // Heuristics: if first > 12 assume dd/mm/yyyy, else if second > 12 assume mm/dd/yyyy
+            if (p0 > 12) {
+              day = p0; month = p1; year = p2;
+            } else if (p1 > 12) {
+              day = p1; month = p0; year = p2;
+            } else {
+              // assume dd/mm/yyyy
+              day = p0; month = p1; year = p2;
+            }
+            if (year < 100) year += 2000;
+            d = new Date(year, month - 1, day);
+            if (isNaN(d.getTime())) d = null;
+          }
+        }
+      }
+    }
+  } else if (typeof dateInput === 'object' && dateInput !== null) {
+    // handle Mongo-ish shapes like { $date: "..." } or { $oid: ... } (ignore $oid)
+    if (dateInput.$date) {
+      const maybe = new Date(dateInput.$date);
+      if (!isNaN(maybe.getTime())) d = new Date(maybe.getFullYear(), maybe.getMonth(), maybe.getDate());
+    } else if (dateInput.toString) {
+      try {
+        const maybe = new Date(String(dateInput));
+        if (!isNaN(maybe.getTime())) d = new Date(maybe.getFullYear(), maybe.getMonth(), maybe.getDate());
+      } catch {}
+    }
+  }
+
+  if (!d) return null;
+
+  // set to midnight of next day (local time)
+  const deleteAt = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, 0, 0, 0, 0);
+  return deleteAt;
+}
+
 // GET all events
 exports.getAllData = async (req, res) => {
   try {
@@ -102,7 +168,18 @@ exports.updateData = async (req, res) => {
         .json({ message: 'You are not allowed to edit this event' });
     }
 
+    // apply requested updates
     Object.assign(event, req.body);
+
+    // recompute deleteAt from the event.date (use updated value if provided)
+    const newDeleteAt = computeDeleteAt(event.date);
+    if (newDeleteAt) {
+      event.deleteAt = newDeleteAt;
+    } else if (req.body.date === null || req.body.date === '') {
+      // explicit clearing of date -> clear deleteAt
+      event.deleteAt = null;
+    }
+
     const updatedEvent = await event.save();
 
     return res.status(200).json(updatedEvent);
@@ -140,7 +217,13 @@ exports.generatePresignUrl = async (req, res) => {
 // Simple event creation (unchanged)
 exports.createData = async (req, res) => {
   try {
-    const newEvent = await Data.create(req.body);
+    const payload = { ...(req.body || {}) };
+
+    // compute deleteAt based on provided date (if any)
+    const deleteAt = computeDeleteAt(payload.date);
+    if (deleteAt) payload.deleteAt = deleteAt;
+
+    const newEvent = await Data.create(payload);
     res.status(201).json({ success: true, data: newEvent });
   } catch (err) {
     console.error('createData error:', err);
