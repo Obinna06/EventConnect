@@ -21,4 +21,7 @@ router.get('/:id', dataController.getDataById);
 router.put('/:id', requireAuth, dataController.updateData); // CHANGED
 router.post('/', requireAuth, dataController.createData);   // CHANGED
 
+// NEW: delete event (only allowed for super-admin or club admin of the event)
+router.delete('/:id', requireAuth, dataController.deleteData); // NEW
+
 module.exports = router;

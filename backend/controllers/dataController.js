@@ -1,8 +1,75 @@
 // backend/controllers/dataController.js
 const mongoose = require('mongoose');
 const Data = require('../models/data');
+const User = require('../models/user');
 const { s3Client, BUCKET, REGION } = require('../config/spaces');
 const { PutObjectCommand } = require('@aws-sdk/client-s3');
+
+/**
+ * Compute deleteAt date (midnight of the next day after the provided date)
+ * Accepts ISO strings, dd/mm/yyyy, mm/dd/yyyy, Date objects.
+ * Returns a Date or null.
+ */
+function computeDeleteAt(dateInput) {
+  if (!dateInput) return null;
+
+  let d = null;
+
+  if (dateInput instanceof Date && !isNaN(dateInput.getTime())) {
+    d = new Date(dateInput.getFullYear(), dateInput.getMonth(), dateInput.getDate());
+  } else if (typeof dateInput === 'string') {
+    // try ISO parse first
+    const iso = new Date(dateInput);
+    if (!isNaN(iso.getTime())) {
+      d = new Date(iso.getFullYear(), iso.getMonth(), iso.getDate());
+    } else {
+      // try common day/month/year separators
+      const sep = dateInput.includes('/') ? '/' : dateInput.includes('-') ? '-' : null;
+      if (sep) {
+        const parts = dateInput.split(sep).map((p) => p.trim());
+        if (parts.length === 3) {
+          let p0 = parseInt(parts[0], 10);
+          let p1 = parseInt(parts[1], 10);
+          let p2 = parseInt(parts[2], 10);
+          if (isNaN(p0) || isNaN(p1) || isNaN(p2)) {
+            d = null;
+          } else {
+            let day, month, year;
+            // Heuristics: if first > 12 assume dd/mm/yyyy, else if second > 12 assume mm/dd/yyyy
+            if (p0 > 12) {
+              day = p0; month = p1; year = p2;
+            } else if (p1 > 12) {
+              day = p1; month = p0; year = p2;
+            } else {
+              // assume dd/mm/yyyy
+              day = p0; month = p1; year = p2;
+            }
+            if (year < 100) year += 2000;
+            d = new Date(year, month - 1, day);
+            if (isNaN(d.getTime())) d = null;
+          }
+        }
+      }
+    }
+  } else if (typeof dateInput === 'object' && dateInput !== null) {
+    // handle Mongo-ish shapes like { $date: "..." } or { $oid: ... } (ignore $oid)
+    if (dateInput.$date) {
+      const maybe = new Date(dateInput.$date);
+      if (!isNaN(maybe.getTime())) d = new Date(maybe.getFullYear(), maybe.getMonth(), maybe.getDate());
+    } else if (dateInput.toString) {
+      try {
+        const maybe = new Date(String(dateInput));
+        if (!isNaN(maybe.getTime())) d = new Date(maybe.getFullYear(), maybe.getMonth(), maybe.getDate());
+      } catch {}
+    }
+  }
+
+  if (!d) return null;
+
+  // set to midnight of next day (local time)
+  const deleteAt = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, 0, 0, 0, 0);
+  return deleteAt;
+}
 
 // GET all events
 exports.getAllData = async (req, res) => {
@@ -101,7 +168,18 @@ exports.updateData = async (req, res) => {
         .json({ message: 'You are not allowed to edit this event' });
     }
 
+    // apply requested updates
     Object.assign(event, req.body);
+
+    // recompute deleteAt from the event.date (use updated value if provided)
+    const newDeleteAt = computeDeleteAt(event.date);
+    if (newDeleteAt) {
+      event.deleteAt = newDeleteAt;
+    } else if (req.body.date === null || req.body.date === '') {
+      // explicit clearing of date -> clear deleteAt
+      event.deleteAt = null;
+    }
+
     const updatedEvent = await event.save();
 
     return res.status(200).json(updatedEvent);
@@ -140,69 +218,14 @@ exports.generatePresignUrl = async (req, res) => {
 // Simple event creation (FIXED)
 exports.createData = async (req, res) => {
   try {
-    // 1. Ensure user is logged in (requireAuth should set req.user)
-    if (!req.user) {
-      return res.status(401).json({
-        success: false,
-        error: 'Not authenticated',
-      });
-    }
+    const payload = { ...(req.body || {}) };
 
-    // 2. Get the user id from req.user (support a few common shapes)
-    const createdBy =
-      req.user._id ||
-      req.user.id ||
-      req.user.userId;
+    // compute deleteAt based on provided date (if any)
+    const deleteAt = computeDeleteAt(payload.date);
+    if (deleteAt) payload.deleteAt = deleteAt;
 
-    if (!createdBy) {
-      return res.status(401).json({
-        success: false,
-        error: 'Could not determine user id for createdBy',
-      });
-    }
-
-    // 3. Build event payload explicitly so we only send valid fields
-    const {
-      eventName,
-      date,
-      startTime,
-      endTime,
-      location,
-      description,
-      clubId,
-      RSVPNeeded,
-      tags,
-      muLifeLink,
-      image,
-    } = req.body;
-
-    // Basic validation – match your schema requirements
-    if (!eventName || !date || !startTime || !endTime || !location || !description || !clubId) {
-      return res.status(400).json({
-        success: false,
-        error: 'Missing required fields',
-      });
-    }
-
-    const payload = {
-      eventName,
-      date,
-      startTime,
-      endTime,
-      location,
-      description,
-      clubId,
-      createdBy,                        // 🔹 REQUIRED: now always set
-      RSVPNeeded: !!RSVPNeeded,
-      tags: Array.isArray(tags) ? tags : [],
-      muLifeLink: muLifeLink || '',
-      image: image || 'ADD LATER',
-    };
-
-    // 4. Create the event
     const newEvent = await Data.create(payload);
-
-    return res.status(201).json({ success: true, data: newEvent });
+    res.status(201).json({ success: true, data: newEvent });
   } catch (err) {
     console.error('createData error:', err);
     return res.status(500).json({
@@ -254,5 +277,61 @@ exports.AddEvent = async (req, res) => {
   } catch (err) {
     console.error('AddEvent error:', err);
     return res.status(500).json({ message: err.message });
+  }
+};
+
+// DELETE an event (secured by roles)
+exports.deleteData = async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!req.user) return res.status(401).json({ message: 'Not authenticated' });
+
+    // validate id
+    if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: 'Invalid event id' });
+    }
+
+    const event = await Data.findById(id);
+    if (!event) {
+      return res.status(404).json({ message: 'Event not found' });
+    }
+
+    const user = req.user;
+    const isSuperAdmin = !!user.isSuperAdmin;
+    const isClubAdmin = !!user.isAdmin;
+
+    const eventClubId = event.clubId ? String(event.clubId) : null;
+    const adminOfClubs = Array.isArray(user.adminOf)
+      ? user.adminOf.map((c) => String(c))
+      : [];
+
+    const isClubAdminForThisEvent =
+      isClubAdmin && eventClubId && adminOfClubs.includes(eventClubId);
+
+    const canDelete = isSuperAdmin || isClubAdminForThisEvent;
+
+    if (!canDelete) {
+      return res.status(403).json({ message: 'You are not allowed to delete this event' });
+    }
+
+    // perform delete
+    await Data.findByIdAndDelete(id);
+
+    // cleanup: remove references from users' favoritedEvents
+    try {
+      const eventObjId = mongoose.Types.ObjectId.isValid(id) ? new mongoose.Types.ObjectId(id) : id;
+      await User.updateMany(
+        { favoritedEvents: eventObjId },
+        { $pull: { favoritedEvents: eventObjId } }
+      );
+    } catch (cleanupErr) {
+      // non-fatal: log and continue
+      console.warn('Failed to cleanup favorites for deleted event', cleanupErr);
+    }
+
+    return res.status(200).json({ success: true, message: 'Event deleted' });
+  } catch (error) {
+    console.error('deleteData error:', error);
+    return res.status(500).json({ message: error.message || 'Server error' });
   }
 };
