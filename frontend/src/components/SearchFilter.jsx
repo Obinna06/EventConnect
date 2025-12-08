@@ -236,21 +236,7 @@ const SearchFilter = ({ onSearch, onReset }) => {
                             )}
                         </div>
 
-                        {selectedTags.length > 0 && (
-                            <div className="selected-tags">
-                                {selectedTags.map(tag => (
-                                    <button
-                                        key={tag}
-                                        type="button"
-                                        className="selected-tag-chip"
-                                        onClick={() => handleTagToggle(tag)}
-                                    >
-                                        {tag}
-                                        <span aria-hidden="true">×</span>
-                                    </button>
-                                ))}
-                            </div>
-                        )}
+                        
 
                         <div className="tag-menu-actions">
                             <button
