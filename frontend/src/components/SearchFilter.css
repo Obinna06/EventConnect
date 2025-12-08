@@ -410,17 +410,25 @@
     position: absolute;
     top: calc(100% + 8px);
     left: 0;
-    z-index: 20;
+    z-index: 50;
     width: 100%;
     max-height: 320px;
     padding: 16px;
     border-radius: 12px;
     border: 1px solid var(--color-border);
-    background-color: var(--color-card);
+    background-color: #ffffff; /* solid light background */
     box-shadow: 0 12px 24px rgba(15, 23, 42, 0.18);
     display: flex;
     flex-direction: column;
     gap: 12px;
+  }
+  
+  :root[class*='dark'] .tag-menu,
+  [data-theme='dark'] .tag-menu {
+    background-color: #0f172a; /* solid dark background */
+    border-color: rgba(148, 163, 184, 0.25);
+    box-shadow: 0 30px 70px rgba(17, 24, 39, 0.65);
+    color: var(--color-foreground);
   }
 
   .tag-search-input {
@@ -442,28 +450,60 @@
     max-height: 170px;
     overflow-y: auto;
     padding-right: 4px;
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     gap: 8px;
   }
 
   .tag-option {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 10px;
-    padding: 8px 10px;
-    border-radius: 6px;
-    background-color: var(--color-background);
-    border: 1px solid transparent;
+    gap: 8px;
+    padding: 0;
+    border-radius: 9999px;
+    background: transparent;
+    border: none;
     cursor: pointer;
-    transition: border-color 0.2s, background-color 0.2s;
+    transition: none;
   }
 
-  .tag-option:hover {
+  
+
+  .tag-option input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+  }
+
+  /* Chip appearance for each tag */
+  .tag-option span {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    padding: 6px 10px;
+    border-radius: 9999px;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-size: 13px;
+    transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+  }
+
+  .tag-option:hover span {
     border-color: var(--color-primary);
   }
 
-  .tag-option input {
-    pointer-events: none;
+  /* Selected state */
+  .tag-option input:checked + span {
+    border-color: rgba(99, 102, 241, 0.8);
+    background-color: rgba(99, 102, 241, 0.15);
+    color: rgba(76, 29, 149, 1);
+    font-weight: 600;
   }
 
   .tag-empty-state {
