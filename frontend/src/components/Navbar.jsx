@@ -11,7 +11,7 @@ import { BACKEND_URL } from "../config.js";
 export default function Navbar() {
   const [open, setOpen] = useState(false);
 
-  
+
   const [clubs, setClubs] = useState([]);
   const [selectedClub, setSelectedClub] = useState("");
 
@@ -26,12 +26,12 @@ export default function Navbar() {
     user = null;
   }
 
-  
+
   const isSuperAdmin = Boolean(user?.isSuperAdmin);
   const isClubAdmin = Boolean(user?.isAdmin);
   const canCreateEvents = isSuperAdmin || isClubAdmin;
 
-  
+
   useEffect(() => {
     if (!isToken) return;
     (async () => {
@@ -47,7 +47,7 @@ export default function Navbar() {
     })();
   }, [isToken]);
 
-  
+
   const handleClubSelect = (e) => {
     const id = e.target.value;
     setSelectedClub(id);
@@ -71,8 +71,8 @@ export default function Navbar() {
               <button
                 type="button"
                 className="inline-flex items-center px-3 py-1.5 text-sm font-medium rounded-md shadow-sm bg-primary text-primary-foreground hover:opacity-95"
-                
-                onClick={() => navigate("/events/new")}
+
+                onClick={() => navigate("/add")}
               >
                 <Plus className="inline-block w-4 h-4 mr-2" />
                 Add Event
@@ -95,9 +95,9 @@ export default function Navbar() {
             </a>
           </div>
 
-          {}
+          { }
           <div className="hidden sm:flex sm:items-center sm:space-x-6 navbar-right">
-            {}
+            { }
             {isToken && (
               <select
                 value={selectedClub}

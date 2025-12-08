@@ -32,7 +32,11 @@ function App() {
         {/* New route used by updated Dashboard / EventDetails */}
         <Route path="/events/:id" element={<EventDetails />} />
         {/* Create event (admin only via UI + backend) */}
-        <Route path="/events/new" element={<CreateEvent />} />
+        {/* <Route path="/events/new" element={<CreateEvent />} /> somebody made this, we already have an add event, so ive no clue why. it also just straight up doesnt work right now. */}
+        {/* im going to keep it here commented out for now incase we need something from it later */}
+
+        <Route path="/add" element={<AddEvent />} />
+        {/* This is the actual component for adding.keep in mind this is seans sole contributon so removing it would remove his work entirely */}
 
         <Route path="/map" element={<MapPage />} />
         <Route path="/favorites" element={<Favorites />} />
