@@ -17,8 +17,7 @@ connectDB();
  */
 app.use(
   cors({
-    origin: (process.env.FRONTEND_URL && process.env.FRONTEND_URL.trim())
-      || ['http://localhost:3000', 'http://localhost:5173'],
+    origin:['http://localhost:3000', 'http://localhost:5173', "https://eventconnect.social/", "https://eventconnect.social"],
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'Origin', 'Accept'],
     credentials: true,
