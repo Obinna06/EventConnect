@@ -21,7 +21,7 @@ import './SquareHolder.css';
 export const containerClass = "w-full flex flex-wrap justify-center items-start";
 export const itemClass = "box-border px-2 mb-3";
 
-const SquareHolder = ({ tasks = [], minItemWidth = 220, gap = 12, onTaskClick = () => {} }) => {
+const SquareHolder = ({ tasks = [], minItemWidth = 220, gap = 12, onTaskClick = () => { } }) => {
     const containerStyle = {
         display: "flex",
         flexWrap: "wrap",

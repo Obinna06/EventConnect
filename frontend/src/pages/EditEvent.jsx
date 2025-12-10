@@ -1,16 +1,18 @@
-// Import React functions and router hooks
+// frontend/src/pages/EditEvent.jsx
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-const  API_URL = import.meta.env.VITE_API_URL;
+import { BACKEND_URL } from "../config.js";
+import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
+import "../index.css";
+import { Calendar, Clock, MapPin, Users, Save, X } from "lucide-react";
+
+
 
 function EditEvent() {
-  // Get event ID from URL parameter (e.g., /edit/6712abc123)
   const { id } = useParams();
-
-  // useNavigate allows us to go back to the dashboard after saving
   const navigate = useNavigate();
 
-  // Store event details in local state
   const [event, setEvent] = useState({
     eventName: "",
     date: "",
@@ -18,20 +20,42 @@ function EditEvent() {
     endTime: "",
     location: "",
     description: "",
+    image: "",
+    club: null,
   });
 
-  // Track loading state while fetching data
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
 
-  // useEffect runs once when the component loads
-  // It fetches the current event details from the backend by ID
+  // Fetch existing event details
   useEffect(() => {
     const fetchEvent = async () => {
       try {
-        const res = await fetch(`${API_URL}/api/data/${id}`);
+        const res = await fetch(`${BACKEND_URL}/api/data/${id}`);
+        if (!res.ok) throw new Error("Failed to fetch event");
         const data = await res.json();
-        // Populate form with event data
-        setEvent(data);
+        // attach raw event first
+        setEvent((prev) => ({ ...prev, ...data }));
+
+        // if event doesn't include full club object but has a clubId/club reference, fetch club
+        const maybeClubId =
+          data.club && typeof data.club === "string"
+            ? data.club
+            : data.clubId || data.club_id || (data.club && data.club._id) || null;
+
+        if (!data.club && maybeClubId) {
+          try {
+            const clubRes = await fetch(`${BACKEND_URL}/api/search/clubs/${maybeClubId}`);
+            if (clubRes.ok) {
+              const clubJson = await clubRes.json();
+              const clubData = clubJson.data ?? clubJson;
+              setEvent((prev) => ({ ...prev, club: clubData }));
+            }
+          } catch (err) {
+            // ignore club fetch errors (still show event)
+            console.debug("Failed to fetch club for event:", err);
+          }
+        }
       } catch (err) {
         console.error("Error fetching event:", err);
         alert("Failed to load event details.");
@@ -43,132 +67,159 @@ function EditEvent() {
     fetchEvent();
   }, [id]);
 
-  // Handle input field changes (form controlled components)
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setEvent((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    setEvent((prev) => ({ ...prev, [name]: value }));
   };
 
-  // When the form is submitted, send the updated data to backend
   const handleSubmit = async (e) => {
     e.preventDefault();
-
+    setSaving(true);
     try {
-      // PUT request sends updated event data to backend
-      const res = await fetch(`${API_URL}/api/data/${id}`, {
+      const token = localStorage.getItem("token");
+      const res = await fetch(`${BACKEND_URL}/api/data/${id}`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify(event),
       });
-
       if (!res.ok) {
-        throw new Error("Failed to update event");
+        const body = await res.json().catch(() => ({}));
+        const msg =
+          body?.message || body?.error || "Failed to update event";
+        throw new Error(msg);
       }
-
       alert("Event updated successfully!");
-
-      // Navigate back to dashboard after saving
-      navigate("/dashboard");
+      navigate(`/event/${id}`); // go back to details page
     } catch (err) {
       console.error("Error updating event:", err);
       alert("There was a problem updating the event.");
+    } finally {
+      setSaving(false);
     }
   };
 
-  // If still loading data, show simple loading message
-  if (loading) return <p style={{ padding: 20 }}>Loading event...</p>;
+  if (loading) return <p className="p-6 text-muted">Loading event…</p>;
+
+  // Prefer event image, fallback to club logo, then other fallbacks
+  const previewImage =
+    event.image ||
+    event.poster ||
+    event.photo ||
+    event.imageUrl ||
+    event.posterUrl ||
+    event.club?.logo ||
+    event.club?.image ||
+    "/src/assets/MAYNOOTHLOGO.png";
+
+  const clubName = event.club?.name || event.club?.clubName || "Unknown Club";
+  const clubImage =
+    event.club?.logo || event.club?.image || event.club?.photo || event.club?.avatar || "/src/assets/MAYNOOTHLOGO.png";
 
   return (
-    <div style={{ padding: "20px" }}>
-      <h2>Edit Event</h2>
+    <div className="bg-background min-h-screen text-foreground flex flex-col">
+      <Navbar />
 
-      {/* Main form for editing the event */}
-      <form
-        onSubmit={handleSubmit}
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          gap: "10px",
-          maxWidth: "400px",
-          margin: "auto",
-        }}
-      >
-        {/* Input fields tied to event state */}
-        <label>
-          Event Name:
-          <input
-            name="eventName"
-            value={event.eventName || ""}
-            onChange={handleChange}
-            required
-          />
-        </label>
+      <main className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-12">
+        <div className="edit-event-container">
+          <header className="edit-hero">
+            <div className="hero-left">
+              <img src={previewImage} alt="event visual" className="hero-image" />
+            </div>
+            <div className="hero-body">
+              <h1 className="hero-title">{event.eventName || "Untitled Event"}</h1>
+              <p className="hero-sub">{event.tagline || event.subtitle || "Update event details and preview changes live."}</p>
 
-        <label>
-          Date:
-          <input
-            name="date"
-            value={event.date || ""}
-            onChange={handleChange}
-            placeholder="e.g., 2025-12-12"
-          />
-        </label>
+              <div className="hero-meta">
+                <span className="meta-item"><Calendar className="meta-icon" /> {event.date || "TBD"}</span>
+                <span className="meta-item"><Clock className="meta-icon" /> {event.startTime ? `${event.startTime}${event.endTime ? ` — ${event.endTime}` : ""}` : "TBD"}</span>
+                <span className="meta-item"><MapPin className="meta-icon" /> {event.location || "TBD"}</span>
+              </div>
 
-        <label>
-          Start Time:
-          <input
-            name="startTime"
-            value={event.startTime || ""}
-            onChange={handleChange}
-            placeholder="e.g., 14:30"
-          />
-        </label>
+              <div className="club-chip">
+                <img src={clubImage} alt={clubName} className="club-avatar" />
+                <div className="club-info">
+                  <div className="club-name"><Users className="inline w-4 h-4 mr-2" />{clubName}</div>
+                  <div className="club-sub muted">Club details & settings</div>
+                </div>
+              </div>
+            </div>
+            <div className="hero-actions">
+              <button onClick={() => navigate(-1)} className="btn-outline">
+                <X className="w-4 h-4 mr-2" /> Cancel
+              </button>
+              <button onClick={handleSubmit} disabled={saving} className="btn-primary">
+                <Save className="w-4 h-4 mr-2" /> {saving ? "Saving…" : "Save Changes"}
+              </button>
+            </div>
+          </header>
 
-        <label>
-          End Time:
-          <input
-            name="endTime"
-            value={event.endTime || ""}
-            onChange={handleChange}
-            placeholder="e.g., 16:00"
-          />
-        </label>
+          <section className="edit-grid">
+            <form className="edit-form" onSubmit={handleSubmit}>
+              <div className="form-row">
+                <label className="field-label">Event name</label>
+                <input name="eventName" value={event.eventName || ""} onChange={handleChange} required className="input" />
+              </div>
 
-        <label>
-          Location:
-          <input
-            name="location"
-            value={event.location || ""}
-            onChange={handleChange}
-            placeholder="Event venue or room"
-          />
-        </label>
+              <div className="form-row grid-3">
+                <div>
+                  <label className="field-label">Date</label>
+                  <input name="date" value={event.date || ""} onChange={handleChange} placeholder="MM/DD/YYYY" className="input" />
+                </div>
+                <div>
+                  <label className="field-label">Start time</label>
+                  <input name="startTime" value={event.startTime || ""} onChange={handleChange} placeholder="HH:MM" className="input" />
+                </div>
+                <div>
+                  <label className="field-label">End time</label>
+                  <input name="endTime" value={event.endTime || ""} onChange={handleChange} placeholder="HH:MM" className="input" />
+                </div>
+              </div>
 
-        <label>
-          Description:
-          <textarea
-            name="description"
-            value={event.description || ""}
-            onChange={handleChange}
-            rows="4"
-            placeholder="Describe the event here..."
-          />
-        </label>
+              <div className="form-row">
+                <label className="field-label">Location</label>
+                <input name="location" value={event.location || ""} onChange={handleChange} placeholder="Room/venue" className="input" />
+              </div>
 
-        {/* Submit and Cancel buttons */}
-        <div style={{ display: "flex", gap: 10 }}>
-          <button type="submit">Save Changes</button>
-          <button type="button" onClick={() => navigate("/dashboard")}>
-            Cancel
-          </button>
+              <div className="form-row">
+                <label className="field-label">Image URL</label>
+                <input name="image" value={event.image || ""} onChange={handleChange} placeholder="https://..." className="input" />
+              </div>
+
+              <div className="form-row">
+                <label className="field-label">Description</label>
+                <textarea name="description" value={event.description || ""} onChange={handleChange} rows={6} className="textarea" />
+              </div>
+
+              <div className="form-actions">
+                <button type="button" onClick={() => { setEvent((p) => ({ ...p, description: "" })); }} className="btn-ghost">Clear</button>
+                <button type="submit" className="btn-primary">{saving ? "Saving…" : "Save Changes"}</button>
+              </div>
+            </form>
+
+            <aside className="edit-preview">
+              <div className="preview-card">
+                <img src={previewImage} alt="preview" className="preview-image" />
+                <div className="preview-body">
+                  <h3 className="preview-title">{event.eventName || "Untitled Event"}</h3>
+                  <div className="preview-meta muted">
+                    <div><Calendar className="inline w-4 h-4 mr-2" />{event.date || "TBD"}</div>
+                    <div><Clock className="inline w-4 h-4 mr-2" />{event.startTime || "TBD"}</div>
+                    <div><MapPin className="inline w-4 h-4 mr-2" />{event.location || "TBD"}</div>
+                  </div>
+                  <p className="preview-desc">{event.description || "No description provided."}</p>
+                </div>
+              </div>
+            </aside>
+          </section>
         </div>
-      </form>
+
+      </main>
     </div>
+
   );
 }
 
 export default EditEvent;
-

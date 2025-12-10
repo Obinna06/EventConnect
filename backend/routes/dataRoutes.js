@@ -1,14 +1,27 @@
+// backend/routes/dataRoutes.js
 const express = require('express');
 const router = express.Router();
+const multer = require('multer');
 const dataController = require('../controllers/dataController');
+const requireAuth = require('../middleware/auth'); // NEW
 
-// use this for now, and later for debugging purpouses etc
+const upload = multer({ storage: multer.memoryStorage() });
+
+router.post(
+  '/presign',
+  upload.single('file'),
+  dataController.generatePresignUrl
+);
+
+// Public: list + view events
 router.get('/', dataController.getAllData);
-
-// use this to get a specific item according to id, probably gonna want this for the "clicking in title" feature
 router.get('/:id', dataController.getDataById);
 
-// PUT (update) an event by ID
-router.put('/:id', dataController.updateData);
+// CHANGED: protect create & update so req.user is set
+router.put('/:id', requireAuth, dataController.updateData); // CHANGED
+router.post('/', requireAuth, dataController.createData);   // CHANGED
+
+// NEW: delete event (only allowed for super-admin or club admin of the event)
+router.delete('/:id', requireAuth, dataController.deleteData); // NEW
 
 module.exports = router;

@@ -3,21 +3,44 @@ import Navbar from "../components/Navbar";
 import SquareHolder from "../components/SquareHolder";
 const  API_URL = import.meta.env.VITE_API_URL;
 import SearchFilter from "../components/SearchFilter";
+import ImageDragAndDrop from "../components/ImageDragAndDrop";
 import { useNavigate } from "react-router-dom";
+import Footer from "../components/Footer";
+
+import { BACKEND_URL } from "../config.js";
 
 function Dashboard() {
 
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
     const navigate = useNavigate();
+<<<<<<< HEAD
     const [data, setData] = useState(null);
     const api = `${API_URL}/api`;
     
+=======
+
+    const handleClick = () => {
+        navigate('/add');
+    };
+
+    /**
+     * Fetch all events (default view)
+     */
+
+>>>>>>> dev
     const fetchAllData = async () => {
+
+        console.log(`${BACKEND_URL}/api/data`);
+
         setLoading(true);
         setError(null);
         try {
+<<<<<<< HEAD
             const response = await fetch(`${api}/data`);
+=======
+            const response = await fetch(`${BACKEND_URL}/api/data`);
+>>>>>>> dev
             const result = await response.json();
             setData(result);
         } catch (error) {
@@ -47,7 +70,11 @@ function Dashboard() {
             });
 
             const queryString = queryParams.toString();
+<<<<<<< HEAD
             const url = queryString ? `${api}/search?${queryString}` : `${api}/api/data`;
+=======
+            const url = queryString ? `${BACKEND_URL}/api/search?${queryString}` : `${BACKEND_URL}/api/data`;
+>>>>>>> dev
 
             const response = await fetch(url);
             const result = await response.json();
@@ -82,34 +109,43 @@ function Dashboard() {
         fetchAllData();
     }, []);
 
-      // NEW: open the editor for the clicked event
-    const handleTaskClick = (eventData) => {
-      navigate(`/edit/${eventData._id}`);
-    };
+        // NEW: open details page for the clicked event
+  const handleTaskClick = (eventData) => {
+    navigate(`/events/${eventData._id}`);
+  };
+
 
     return (
-        <div>
+        <div className="min-h-screen flex flex-col">
             <Navbar/>
 
-            {/* Search and Filter Component */}
-            <SearchFilter onSearch={handleSearch} onReset={handleReset} />
+            <main className="flex-1">
+                {/* keeps page content centered and constrained */}
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    {/* Search and Filter Component */}
+                    <SearchFilter onSearch={handleSearch} onReset={handleReset} />
 
             {/* Loading State */}
             {loading && <p>Loading events...</p>}
 
-            {/* Error State */}
-            {error && <p style={{color: 'red'}}>Error: {error}</p>}
-
-
+                    {/* Error State */}
+                    {error && <p style={{color: 'red'}}>Error: {error}</p>}
+            
             {/* Event Display */}
             {!loading && !error && data && data.length > 0 ? (
-                <div>b
+                <div>
                     <SquareHolder tasks={data} onTaskClick={handleTaskClick} />
                 </div>
             ) : (
                 <p>No events found matching your criteria</p>
-        )}  
+            )}  
+                </div>
+            </main>
+
+            {/* Footer sits at bottom because main uses flex-1 */}
+            <Footer />
         </div>
+
     );
 }
 
