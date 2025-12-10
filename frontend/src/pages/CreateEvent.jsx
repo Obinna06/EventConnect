@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
-import { BACKEND_URL } from "../config.js";
+const BACKEND_URL = import.meta.env.VITE_API_URL;
 
 export default function CreateEvent() {
   const navigate = useNavigate();

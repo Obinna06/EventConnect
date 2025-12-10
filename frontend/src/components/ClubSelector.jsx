@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { BACKEND_URL } from "../config.js";
+const BACKEND_URL = import.meta.env.VITE_API_URL;
 
 /*
   ClubSelector props:

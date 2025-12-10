@@ -13,7 +13,7 @@ import Navbar from "../components/Navbar";
 import SquareHolder from "../components/SquareHolder";
 import "../index.css";
 
-import { BACKEND_URL } from "../config.js";
+const BACKEND_URL = import.meta.env.VITE_API_URL;
 
 export default function ClubInfo() {
   const { id } = useParams();

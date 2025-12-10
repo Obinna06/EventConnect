@@ -3,7 +3,7 @@ import React, { useEffect, useState, useMemo } from "react";
 import Navbar from "../components/Navbar";
 import { useParams, useNavigate, Link } from "react-router-dom";
 // intentionally not importing local CSS to avoid layout poisoning
-import { BACKEND_URL } from "../config.js";
+const BACKEND_URL = import.meta.env.VITE_API_URL;
 
 import ImageHolder from "../components/imageHolder";
 import TagPill from "../components/TagPill";

@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { BACKEND_URL } from '../config.js';
+const BACKEND_URL = import.meta.env.VITE_API_URL;
 
 export default function OauthCallback() {
   const navigate = useNavigate();

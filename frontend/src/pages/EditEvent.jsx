@@ -1,7 +1,7 @@
 // frontend/src/pages/EditEvent.jsx
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { BACKEND_URL } from "../config.js";
+const BACKEND_URL = import.meta.env.VITE_API_URL;
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import "../index.css";

@@ -6,7 +6,7 @@ import { Link } from "react-router-dom";
 import { User, Heart, Plus, MapPin } from "lucide-react";
 
 
-import { BACKEND_URL } from "../config.js";
+const BACKEND_URL = import.meta.env.VITE_API_URL;
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);

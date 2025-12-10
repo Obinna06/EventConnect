@@ -1,5 +1,5 @@
 import React, { useState, useRef, useCallback } from "react";
-import { BACKEND_URL } from "../config.js";
+const BACKEND_URL = import.meta.env.VITE_API_URL;
 
 export default function ImageDragAndDrop({ onUploadedUrl }) {
     const [dragging, setDragging] = useState(false);

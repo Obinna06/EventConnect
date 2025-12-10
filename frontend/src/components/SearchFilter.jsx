@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import './SearchFilter.css';
-import { BACKEND_URL } from '../config.js';
+const BACKEND_URL = import.meta.env.VITE_API_URL;
 /**
  * SearchFilter Component
  * Provides search bar and filter options for events

@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import SquareHolder from "../components/SquareHolder";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-import { BACKEND_URL } from "../config";
+const BACKEND_URL = import.meta.env.VITE_API_URL;
 
 const Favorites = () => {
   const [user, setUser] = useState(null);

@@ -3,8 +3,8 @@ import Footer from "../components/Footer";
 import React, { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 
-import { BACKEND_URL, FRONTEND_URL } from "../config.js";
-
+import { FRONTEND_URL } from "../config.js";
+const BACKEND_URL = import.meta.env.VITE_API_URL;
 export default function Profile() {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);

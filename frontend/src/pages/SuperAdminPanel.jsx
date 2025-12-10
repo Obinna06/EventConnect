@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-import { BACKEND_URL } from "../config";
+const BACKEND_URL = import.meta.env.VITE_API_URL;
 
 function SuperAdminPanel() {
   const [email, setEmail] = useState("");
