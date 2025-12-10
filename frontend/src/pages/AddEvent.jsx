@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-import "./AddEvent.css";
 import ImageDragAndDrop from "../components/ImageDragAndDrop";
 
 import { BACKEND_URL } from "../config.js";
@@ -126,12 +125,29 @@ export default function AddEvent() {
       <main
         ref={mainRef}
         className="flex-1 overflow-auto"
-        style={{ maxHeight: "calc(100vh - var(--navbar-height, 64px))" }}
+        // push content down so the fixed navbar doesn't overlap the form
+        style={{
+          maxHeight: "calc(100vh - var(--navbar-height, 64px))",
+          paddingTop: "calc(var(--navbar-height, 64px) + 16px)"
+        }}
       >
+        {/* Page-scoped override: force Club select to use white background + black text here */}
+        <style>{`
+          /* Only target the ClubSelector inside AddEvent */
+          .add-event-club-select select,
+          .add-event-club-select select option {
+            background-color: #ffffff !important;
+            color: #000000 !important;
+          }
+        `}</style>
+
         <h2>Add Event</h2>
         <form onSubmit={handleSubmit} style={{ ...shell, display: "grid", gap: 12 }}>
 
-          <ClubSelector value={selectedClubId} onChange={setSelectedClubId} />
+          {/* wrap ClubSelector so the page-scoped CSS above applies only here */}
+          <div className="add-event-club-select">
+            <ClubSelector value={selectedClubId} onChange={setSelectedClubId} />
+          </div>
           {/* pass uploaded image URL up to this page */}
 
           <div style={row}>

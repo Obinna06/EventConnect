@@ -820,3 +820,25 @@ select:focus,
 .navbar-right select {
   vertical-align: middle;
 }
+
+/* ClubSelector dropdown: ensure solid background in both light and dark themes */
+.club-selector-dropdown {
+  /* Use the token-defined card color as a solid background */
+  background-color: hsl(var(--card)) !important;
+  color: hsl(var(--foreground)) !important;
+  /* Prevent parent/backdrop transparency from bleeding through */
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background-image: none !important;
+  opacity: 1 !important;
+  /* keep border and shadow visible */
+  border-color: hsl(var(--border)) !important;
+  box-shadow: 0 8px 24px rgba(2,6,23,0.12) !important;
+}
+
+/* Ensure option rows remain readable on the solid background */
+.club-selector-dropdown button,
+.club-selector-dropdown div {
+  background: transparent !important;
+  color: inherit !important;
+}
