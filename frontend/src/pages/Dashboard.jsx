@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import Navbar from "../components/Navbar";
 import SquareHolder from "../components/SquareHolder";
-const API_URL = import.meta.env.VITE_API_URL;
 import SearchFilter from "../components/SearchFilter";
 import ImageDragAndDrop from "../components/ImageDragAndDrop";
 import { useNavigate } from "react-router-dom";
@@ -11,6 +10,7 @@ import { BACKEND_URL } from "../config.js";
 
 function Dashboard() {
 
+    const [data, setData] = useState(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
     const navigate = useNavigate();
