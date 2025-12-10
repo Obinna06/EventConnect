@@ -1,55 +1,50 @@
 import React, { useEffect, useState } from "react";
 import { BACKEND_URL } from "../config.js";
 
-export default function ClubSelector({ value, onChange }) {
+/*
+  ClubSelector props:
+  - value: currently selected club id (string)
+  - onChange: fn(id) called when a club is selected
+  - placeholder: optional placeholder text
+*/
+export default function ClubSelector({ value, onChange, placeholder = "Select organising club" }) {
   const [clubs, setClubs] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    (async () => {
+    async function load() {
       setLoading(true);
-      setError(null);
       try {
-        const token = localStorage.getItem("token");
-        console.log('[ClubSelector] token present:', Boolean(token), 'tokenLen:', token ? token.length : 0);
-        // adjust endpoint if your backend uses a different path
-        const res = await fetch(`${BACKEND_URL}/api/clubs/admin`, {
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
-          // if your backend uses HttpOnly cookie auth, uncomment credentials line:
-          // credentials: 'include',
-        });
-        console.log('[ClubSelector] fetch status:', res.status);
-        if (!res.ok) throw new Error(`Fetch failed (${res.status})`);
-        const data = await res.json();
-        console.log('[ClubSelector] response JSON:', data);
-        if (!cancelled) setClubs(data.clubs ?? data);
-      } catch (err) {
-        console.error('[ClubSelector] fetch error:', err);
-        if (!cancelled) setError(err.message || "Failed to load clubs");
+        const res = await fetch(`${BACKEND_URL}/api/search/clubs`);
+        const json = await res.json().catch(() => ({}));
+        const items = (json.data && Array.isArray(json.data)) ? json.data : (json || []);
+        if (!cancelled) setClubs(items);
+      } catch (e) {
+        console.warn("ClubSelector: failed to load clubs", e);
       } finally {
         if (!cancelled) setLoading(false);
       }
-    })();
-    return () => (cancelled = true);
+    }
+    load();
+    return () => { cancelled = true; };
   }, []);
 
-  if (loading) return <p>Loading clubs…</p>;
-  if (error) return <p style={{ color: "salmon" }}>Error loading clubs: {error}</p>;
-
   return (
-    <div style={{ display: "grid", gap: 6 }}>
-      <label style={{ fontWeight: 600, fontSize: 14 }}>Organising Club</label>
+    <div className="w-full max-w-md">
+      <label className="sr-only">{placeholder}</label>
       <select
         value={value || ""}
-        onChange={(e) => onChange(e.target.value)}
-        style={{ padding: "8px 10px", borderRadius: 8, border: "1px solid #ddd" }}
+        onChange={(e) => onChange && onChange(e.target.value)}
+        aria-label={placeholder}
+        className="w-full inline-flex items-center justify-between px-3 py-2 rounded-md border-border border focus:outline-none focus:ring-2 focus:ring-primary/25"
+        // last-resort override: always white bg and black text
+        style={{ backgroundColor: "#ffffff", color: "#000000" }}
       >
-        <option value="">-- select a club --</option>
-        {clubs.map((c) => (
-          <option key={c._id || c.id} value={c._id || c.id}>
-            {c.name || c.title || c.displayName || c.email}
+        <option value="">{loading ? "Loading clubs…" : "All clubs"}</option>
+        {clubs.map((club) => (
+          <option key={club._id} value={String(club._id)}>
+            {club.name}
           </option>
         ))}
       </select>

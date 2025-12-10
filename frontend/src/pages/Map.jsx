@@ -1,13 +1,16 @@
 import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
 import { MapContainer, TileLayer } from 'react-leaflet';
 
 const campusCenter = [53.3829, -6.6026];
 
 function MapPage() {
     return (
-        <div className="min-h-screen bg-background text-foreground">
+        <div className="bg-background min-h-screen text-foreground flex flex-col">
             <Navbar />
-            <main className="pt-24 pb-10 px-4 sm:px-6 lg:px-8">
+
+            {/* main grows to push footer down */}
+            <main className="flex-1 pt-24 pb-10 px-4 sm:px-6 lg:px-8">
                 <div className="max-w-6xl mx-auto">
                     <section className="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
                         <header className="px-6 py-4 border-b border-border">
@@ -32,6 +35,8 @@ function MapPage() {
                     </section>
                 </div>
             </main>
+
+            <Footer />
         </div>
     );
 }

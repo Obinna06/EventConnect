@@ -23,6 +23,8 @@ export default function ClubInfo() {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [showCopiedPopup, setShowCopiedPopup] = useState(false);
   const [isJoined, setIsJoined] = useState(false);
+  const [joinLoading, setJoinLoading] = useState(false);
+  const [joinError, setJoinError] = useState("");
 
   // ----- ADMIN PANEL STATE -----
   const [adminEmail, setAdminEmail] = useState("");
@@ -80,8 +82,67 @@ export default function ClubInfo() {
   };
 
   // (front-end only join/leave toggle for now)
-  const handleJoinLeave = () => {
-    setIsJoined((prev) => !prev);
+  const handleJoinLeave = async () => {
+    if (!id) return;
+    setJoinError("");
+    setJoinLoading(true);
+    try {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        setJoinError("You must be signed in to join a club.");
+        setJoinLoading(false);
+        return;
+      }
+
+      const endpoint = `${BACKEND_URL}/api/clubs/${id}/${isJoined ? "leave" : "join"}`;
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const msg = body?.message || body?.error || `Request failed (${res.status})`;
+        setJoinError(msg);
+        console.warn("Join/Leave error:", msg);
+        setJoinLoading(false);
+        return;
+      }
+
+      // Prefer server-provided updated user object when available
+      const updatedUser = body?.user ?? body?.data ?? null;
+      if (updatedUser) {
+        try {
+          localStorage.setItem("user", JSON.stringify(updatedUser));
+        } catch (e) { /* ignore localStorage failures */ }
+      } else {
+        // Fallback: locally add/remove club id from user.memberOf/adminOf arrays
+        try {
+          const localUser = JSON.parse(localStorage.getItem("user") || "null");
+          if (localUser) {
+            const memberSet = new Set([...(localUser.memberOf || []).map(String)]);
+            if (isJoined) {
+              memberSet.delete(String(id));
+            } else {
+              memberSet.add(String(id));
+            }
+            localUser.memberOf = Array.from(memberSet);
+            localStorage.setItem("user", JSON.stringify(localUser));
+          }
+        } catch (e) { /* ignore */ }
+      }
+
+      // Toggle UI state
+      setIsJoined((prev) => !prev);
+    } catch (err) {
+      console.error("Failed to join/leave club:", err);
+      setJoinError("Network error, please try again.");
+    } finally {
+      setJoinLoading(false);
+    }
   };
 
   // ----- ADMIN HELPERS -----
@@ -261,6 +322,13 @@ export default function ClubInfo() {
   return (
     <>
       <Navbar />
+      {joinError && (
+        <div className="max-w-7xl mx-auto px-4 mt-4">
+          <div className="rounded-md bg-red-50 text-red-700 p-3 mb-2">
+            {joinError}
+          </div>
+        </div>
+      )}
 
       {/* Copied to Clipboard Popup */}
       {showCopiedPopup && (
@@ -302,6 +370,7 @@ export default function ClubInfo() {
                       onClick={handleJoinLeave}
                       type="button"
                       className="flex items-center justify-center gap-2 w-40 px-6 py-3 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700 transition-colors shadow-lg"
+                      disabled={joinLoading}
                     >
                       <UserMinus className="w-5 h-5" />
                       Leave Club
@@ -311,6 +380,7 @@ export default function ClubInfo() {
                       onClick={handleJoinLeave}
                       type="button"
                       className="flex items-center justify-center gap-2 w-40 px-6 py-3 bg-white text-blue-600 font-semibold rounded-lg hover:bg-gray-100 transition-colors shadow-lg"
+                      disabled={joinLoading}
                     >
                       <Users className="w-5 h-5" />
                       Join Club
@@ -334,11 +404,11 @@ export default function ClubInfo() {
             {/* About + gallery */}
             <div className="grid md:grid-cols-2 gap-8 mb-12 -mt-4">
               {/* About */}
-              <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-8 relative z-10">
-                <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
+              <div className="bg-card rounded-xl shadow-lg border border-border p-8 relative z-10">
+                <h2 className="text-2xl font-bold text-foreground mb-4">
                   About the club
                 </h2>
-                <p className="text-gray-600 dark:text-gray-300 text-lg leading-relaxed">
+                <p className="text-muted text-lg leading-relaxed">
                   {club.description}
                 </p>
               </div>
@@ -383,11 +453,10 @@ export default function ClubInfo() {
                       key={index}
                       onClick={() => setCurrentImageIndex(index)}
                       type="button"
-                      className={`w-2 h-2 rounded-full transition-all ${
-                        index === currentImageIndex
-                          ? "bg-blue-600 w-8"
-                          : "bg-gray-300 dark:bg-gray-600 hover:bg-gray-400"
-                      }`}
+                      className={`w-2 h-2 rounded-full transition-all ${index === currentImageIndex
+                        ? "bg-blue-600 w-8"
+                        : "bg-gray-300 dark:bg-gray-600 hover:bg-gray-400"
+                        }`}
                       aria-label={`Go to image ${index + 1}`}
                     />
                   ))}
@@ -397,48 +466,48 @@ export default function ClubInfo() {
 
             {/* ADMIN PANEL */}
             {isSuperAdmin && (
-            <div className="bg-white dark:bg-gray-900 rounded-xl shadow-lg border 
+              <div className="bg-white dark:bg-gray-900 rounded-xl shadow-lg border 
                             border-gray-200 dark:border-gray-700 p-6 my-12
                             text-gray-900 dark:text-gray-100">
-                
+
                 {/* Title */}
                 <h2 className="text-xl font-bold mb-4 text-gray-900 dark:text-white flex items-center gap-2">
-                Manage Club Admins
+                  Manage Club Admins
                 </h2>
 
                 {/* Sub heading */}
                 <h3 className="font-semibold mb-2 text-gray-700 dark:text-gray-300">
-                Current Admins:
+                  Current Admins:
                 </h3>
 
                 {/* Admin list */}
                 {adminList.length > 0 ? (
-                <ul className="mb-4">
+                  <ul className="mb-4">
                     {adminList.map((a) => (
-                    <li
+                      <li
                         key={a._id}
                         className="flex justify-between items-center py-1 
                                 text-gray-800 dark:text-gray-200"
-                    >
+                      >
                         <span>{a.email}</span>
                         <button
-                        className="px-2 py-1 text-xs bg-red-600 hover:bg-red-700 
+                          className="px-2 py-1 text-xs bg-red-600 hover:bg-red-700 
                                     text-white rounded"
-                        onClick={() => handleRemoveAdmin(a._id)}
-                        disabled={a._id === user?._id}
+                          onClick={() => handleRemoveAdmin(a._id)}
+                          disabled={a._id === user?._id}
                         >
-                        Remove
+                          Remove
                         </button>
-                    </li>
+                      </li>
                     ))}
-                </ul>
+                  </ul>
                 ) : (
-                <p className="text-gray-600 dark:text-gray-400">No admins yet.</p>
+                  <p className="text-gray-600 dark:text-gray-400">No admins yet.</p>
                 )}
 
                 {/* Input + Button */}
                 <form onSubmit={handleAssignAdmin} className="flex flex-col sm:flex-row gap-3 mt-4">
-                <input
+                  <input
                     type="email"
                     placeholder="Email"
                     value={adminEmail}
@@ -447,23 +516,23 @@ export default function ClubInfo() {
                             bg-white dark:bg-gray-800
                             text-gray-900 dark:text-gray-100
                             border-gray-300 dark:border-gray-600"
-                />
-                <button
+                  />
+                  <button
                     type="submit"
                     className="bg-indigo-600 hover:bg-indigo-700
                             text-white px-4 py-2 rounded whitespace-nowrap"
-                >
+                  >
                     Add Admin
-                </button>
+                  </button>
                 </form>
 
                 {/* Result message */}
                 {adminMessage && (
-                <p className="mt-2 text-sm text-gray-900 dark:text-gray-200">
+                  <p className="mt-2 text-sm text-gray-900 dark:text-gray-200">
                     {adminMessage}
-                </p>
+                  </p>
                 )}
-            </div>
+              </div>
             )}
 
 

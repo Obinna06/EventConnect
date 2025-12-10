@@ -1,5 +1,5 @@
 // frontend/src/components/Navbar.jsx
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { ThemeToggle } from "./ThemeToggle";
 import { useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
@@ -10,6 +10,8 @@ import { BACKEND_URL } from "../config.js";
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const [clubMenuOpen, setClubMenuOpen] = useState(false);
+  const clubMenuRef = useRef(null);
 
 
   const [clubs, setClubs] = useState([]);
@@ -99,18 +101,63 @@ export default function Navbar() {
           <div className="hidden sm:flex sm:items-center sm:space-x-6 navbar-right">
             { }
             {isToken && (
-              <select
-                value={selectedClub}
-                onChange={handleClubSelect}
-                className="text-sm font-medium px-2 py-1 rounded-md bg-white text-gray-900 dark:bg-gray-800 dark:text-gray-100 border"
-              >
-                <option value="">Clubs</option>
-                {clubs.map((club) => (
-                  <option key={club._id} value={club._id}>
-                    {club.name}
-                  </option>
-                ))}
-              </select>
+              <div className="relative" ref={clubMenuRef}>
+                <button
+                  type="button"
+                  aria-haspopup="listbox"
+                  aria-expanded={clubMenuOpen}
+                  onClick={() => setClubMenuOpen((s) => !s)}
+                  onKeyDown={(e) => {
+                    if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setClubMenuOpen(true);
+                    }
+                    if (e.key === "Escape") setClubMenuOpen(false);
+                  }}
+                  className="inline-flex items-center text-sm font-medium px-3 py-1 rounded-md bg-card text-foreground border-border focus:outline-none focus:ring-2 focus:ring-primary/25"
+                  style={{ minWidth: 140 }}
+                >
+                  <span className="truncate mr-2">
+                    {selectedClub
+                      ? (clubs.find((c) => String(c._id) === String(selectedClub))?.name || "Clubs")
+                      : "Clubs"}
+                  </span>
+                  <svg className={`w-4 h-4 transition-transform ${clubMenuOpen ? "rotate-180" : ""}`} viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
+                    <path d="M6 8l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+
+                {clubMenuOpen && (
+                  <div
+                    role="listbox"
+                    tabIndex={-1}
+                    className="absolute right-0 w-56 max-h-64 overflow-auto rounded-md border border-border bg-primary text-primary-foreground shadow-lg z-50"
+                    // place the dropdown directly below the button and add extra clearance
+                    style={{ top: "100%", transform: "translateY(28px)" }}
+                    onKeyDown={(e) => { if (e.key === "Escape") setClubMenuOpen(false); }}
+                  >
+                    <button
+                      className="w-full text-left px-3 py-2 text-sm bg-transparent hover:bg-primary/90 focus:bg-primary/90"
+                      onClick={() => { setSelectedClub(""); setClubMenuOpen(false); }}
+                    >
+                      All clubs
+                    </button>
+                    {clubs.map((club) => (
+                      <button
+                        key={club._id}
+                        className="w-full text-left px-3 py-2 text-sm bg-transparent hover:bg-primary/90 focus:bg-primary/90"
+                        onClick={() => {
+                          setSelectedClub(String(club._id));
+                          setClubMenuOpen(false);
+                          navigate(`/clubs/${club._id}`);
+                        }}
+                      >
+                        {club.name}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             )}
 
             <a
@@ -135,7 +182,7 @@ export default function Navbar() {
                 className="flex items-center gap-2 text-muted hover:text-foreground"
               >
                 <User className="w-4 h-4" />{" "}
-                <span className="text-sm">My Profile</span>
+                <span className="text-sm">Profile</span>
               </a>
             ) : (
               <a

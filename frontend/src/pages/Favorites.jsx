@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import SquareHolder from "../components/SquareHolder";
 import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
 import { BACKEND_URL } from "../config";
 
 const Favorites = () => {
@@ -47,10 +48,10 @@ const Favorites = () => {
   if (loading) return <p className="p-10">Loading your favorites...</p>;
 
   return (
-    <div>
+    <div className="bg-background min-h-screen text-foreground flex flex-col">
       <Navbar />
 
-      <div className="max-w-7xl mx-auto px-6 pt-28 pb-12">
+      <main className="flex-1 max-w-7xl mx-auto px-6 pt-28 pb-12">
         <h1 className="text-3xl font-bold mb-10 text-center">
           Your Favorite Events
         </h1>
@@ -68,7 +69,9 @@ const Favorites = () => {
             }}
           />
         )}
-      </div>
+      </main>
+
+      <Footer />
     </div>
   );
 };
