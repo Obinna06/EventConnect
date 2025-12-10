@@ -50,14 +50,32 @@ const pretty = (v) => {
 // derive usable image src from common DB shapes
 function getImageSrc(val) {
   if (!val) return null;
-  if (typeof val === "string" && val.trim() !== "") return val;
-  if (typeof val === "object") {
-    if (val.url) return val.url;
-    if (val.src) return val.src;
-    if (val.filename) return `${BACKEND_URL}/${val.filename}`;
-    if (val.path) return `${BACKEND_URL}/${val.path}`;
+
+  const isFullUrl = (s) =>
+    typeof s === "string" && (s.startsWith("http://") || s.startsWith("https://"));
+
+  if (typeof val === "string") {
+    const s = val.trim();
+    if (!s) return null;
+    // only accept absolute URLs — treat tokens like "ADD LATER" or relative names as missing
+    if (isFullUrl(s)) return s;
     return null;
   }
+
+  if (typeof val === "object") {
+    if (typeof val.url === "string" && isFullUrl(val.url)) return val.url;
+    if (typeof val.src === "string" && isFullUrl(val.src)) return val.src;
+    if (val.filename) {
+      const candidate = `${BACKEND_URL}/${val.filename}`;
+      if (isFullUrl(candidate)) return candidate;
+    }
+    if (val.path) {
+      const candidate = `${BACKEND_URL}/${val.path}`;
+      if (isFullUrl(candidate)) return candidate;
+    }
+    return null;
+  }
+
   return null;
 }
 
