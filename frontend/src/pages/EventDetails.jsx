@@ -401,6 +401,14 @@ function EventDetails() {
     event.clubName ||
     "Unknown Club";
 
+  // Use getImageSrc so non-URL tokens (like "ADD LATER" or plain names) return null.
+  // ImageHolder will render the placeholder when null or when the URL 404s.
+  const clubLogoSrc =
+    getImageSrc(
+      (event.club && (event.club.logo || event.club.image || event.club.photo)) ||
+      (event.organiser && (event.organiser.logo || event.organiser.image))
+    ) || null;
+
   const shownKeys = new Set([
     "_id",
     "eventName",
@@ -573,19 +581,11 @@ function EventDetails() {
                       to={`/clubs/${clubId}`}
                       className="inline-flex items-center gap-3 px-2 py-1 rounded-full bg-card hover:shadow-sm"
                     >
-                      <img
-                        src={
-                          (event.club &&
-                            (event.club.logo ||
-                              event.club.image ||
-                              event.club.photo)) ||
-                          (event.organiser &&
-                            (event.organiser.logo ||
-                              event.organiser.image)) ||
-                          "/src/assets/MAYNOOTHLOGO.png"
-                        }
+                      <ImageHolder
+                        src={clubLogoSrc}
                         alt={clubName}
-                        className="w-8 h-8 rounded-md object-cover"
+                        size={32}
+                        className="rounded-md overflow-hidden"
                       />
                       <span className="text-lg font-semibold text-indigo-600 hover:underline">
                         {clubName}
@@ -593,16 +593,11 @@ function EventDetails() {
                     </Link>
                   ) : (
                     <div className="inline-flex items-center gap-3 px-2 py-1 rounded-full bg-card border border-border">
-                      <img
-                        src={
-                          (event.club &&
-                            (event.club.logo ||
-                              event.club.image ||
-                              event.club.photo)) ||
-                          "/src/assets/MAYNOOTHLOGO.png"
-                        }
+                      <ImageHolder
+                        src={clubLogoSrc}
                         alt={clubName}
-                        className="w-8 h-8 rounded-md object-cover"
+                        size={32}
+                        className="rounded-md overflow-hidden"
                       />
                       <div className="text-lg font-semibold">
                         {clubName}
