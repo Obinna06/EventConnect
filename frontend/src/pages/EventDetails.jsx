@@ -498,10 +498,12 @@ function EventDetails() {
   })();
 
   return (
-    <div className="bg-background min-h-screen text-foreground">
+    // make page a column flex layout so footer is pushed to the bottom
+    <div className="bg-background min-h-screen text-foreground flex flex-col">
       <Navbar />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12">
+      {/* make main expand to fill available space so footer sits at page bottom */}
+      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12">
         {/* header with back + id */}
         <div className="mb-6 relative">
           <div className="absolute left-0 top-0">

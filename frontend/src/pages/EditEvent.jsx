@@ -3,10 +3,9 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { BACKEND_URL } from "../config.js";
 import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
 import "../index.css";
 import { Calendar, Clock, MapPin, Users, Save, X } from "lucide-react";
-import Footer from "../components/Footer.jsx";
-
 
 
 
@@ -120,9 +119,10 @@ function EditEvent() {
     event.club?.logo || event.club?.image || event.club?.photo || event.club?.avatar || "/src/assets/MAYNOOTHLOGO.png";
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="bg-background min-h-screen text-foreground flex flex-col">
       <Navbar />
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-12">
+
+      <main className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-12">
         <div className="edit-event-container">
           <header className="edit-hero">
             <div className="hero-left">
@@ -217,7 +217,6 @@ function EditEvent() {
         </div>
 
       </main>
-      <Footer />
     </div>
 
   );

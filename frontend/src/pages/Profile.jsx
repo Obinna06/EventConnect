@@ -1,4 +1,5 @@
 import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
 import React, { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 
@@ -161,10 +162,12 @@ export default function Profile() {
     );
 
     return (
-        <>
+        // page-level flex layout so Footer sits at bottom
+        <div className="bg-background min-h-screen text-foreground flex flex-col">
             <Navbar />
 
-            <main className="max-w-2xl mx-auto px-4 py-8">
+            {/* main grows to push footer down */}
+            <main className="flex-1 max-w-2xl mx-auto px-4 py-8">
                 <h1 className="text-2xl font-semibold mb-4">Profile</h1>
 
                 {loading ? (
@@ -258,6 +261,8 @@ export default function Profile() {
                     </>
                 )}
             </main>
-        </>
+
+            <Footer />
+        </div>
     );
 }
