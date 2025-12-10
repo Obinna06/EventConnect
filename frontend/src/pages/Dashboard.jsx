@@ -1,7 +1,7 @@
-import {useState , useEffect} from "react";
+import { useState, useEffect } from "react";
 import Navbar from "../components/Navbar";
 import SquareHolder from "../components/SquareHolder";
-const  API_URL = import.meta.env.VITE_API_URL;
+const API_URL = import.meta.env.VITE_API_URL;
 import SearchFilter from "../components/SearchFilter";
 import ImageDragAndDrop from "../components/ImageDragAndDrop";
 import { useNavigate } from "react-router-dom";
@@ -14,11 +14,6 @@ function Dashboard() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
     const navigate = useNavigate();
-<<<<<<< HEAD
-    const [data, setData] = useState(null);
-    const api = `${API_URL}/api`;
-    
-=======
 
     const handleClick = () => {
         navigate('/add');
@@ -28,7 +23,6 @@ function Dashboard() {
      * Fetch all events (default view)
      */
 
->>>>>>> dev
     const fetchAllData = async () => {
 
         console.log(`${BACKEND_URL}/api/data`);
@@ -36,11 +30,7 @@ function Dashboard() {
         setLoading(true);
         setError(null);
         try {
-<<<<<<< HEAD
-            const response = await fetch(`${api}/data`);
-=======
             const response = await fetch(`${BACKEND_URL}/api/data`);
->>>>>>> dev
             const result = await response.json();
             setData(result);
         } catch (error) {
@@ -70,15 +60,11 @@ function Dashboard() {
             });
 
             const queryString = queryParams.toString();
-<<<<<<< HEAD
-            const url = queryString ? `${api}/search?${queryString}` : `${api}/api/data`;
-=======
             const url = queryString ? `${BACKEND_URL}/api/search?${queryString}` : `${BACKEND_URL}/api/data`;
->>>>>>> dev
 
             const response = await fetch(url);
             const result = await response.json();
-            
+
             //Handle different response formats
             if (result.success) {
                 setData(result.data);
@@ -100,7 +86,7 @@ function Dashboard() {
         fetchAllData();
     };
 
-    
+
 
     /**
      * Load all events on component mount
@@ -109,15 +95,15 @@ function Dashboard() {
         fetchAllData();
     }, []);
 
-        // NEW: open details page for the clicked event
-  const handleTaskClick = (eventData) => {
-    navigate(`/events/${eventData._id}`);
-  };
+    // NEW: open details page for the clicked event
+    const handleTaskClick = (eventData) => {
+        navigate(`/events/${eventData._id}`);
+    };
 
 
     return (
         <div className="min-h-screen flex flex-col">
-            <Navbar/>
+            <Navbar />
 
             <main className="flex-1">
                 {/* keeps page content centered and constrained */}
@@ -125,20 +111,20 @@ function Dashboard() {
                     {/* Search and Filter Component */}
                     <SearchFilter onSearch={handleSearch} onReset={handleReset} />
 
-            {/* Loading State */}
-            {loading && <p>Loading events...</p>}
+                    {/* Loading State */}
+                    {loading && <p>Loading events...</p>}
 
                     {/* Error State */}
-                    {error && <p style={{color: 'red'}}>Error: {error}</p>}
-            
-            {/* Event Display */}
-            {!loading && !error && data && data.length > 0 ? (
-                <div>
-                    <SquareHolder tasks={data} onTaskClick={handleTaskClick} />
-                </div>
-            ) : (
-                <p>No events found matching your criteria</p>
-            )}  
+                    {error && <p style={{ color: 'red' }}>Error: {error}</p>}
+
+                    {/* Event Display */}
+                    {!loading && !error && data && data.length > 0 ? (
+                        <div>
+                            <SquareHolder tasks={data} onTaskClick={handleTaskClick} />
+                        </div>
+                    ) : (
+                        <p>No events found matching your criteria</p>
+                    )}
                 </div>
             </main>
 
