@@ -6,6 +6,7 @@ import ImageHolder from './imageHolder';
 
 import { useNavigate } from 'react-router-dom';
 import { Calendar, Clock, MapPin, Users } from 'lucide-react';
+import placeholderImage from '../assets/placeholder/placeholder_image.png'; // placeholder provided by you
 
 const Square = ({ obj }) => {
   const navigate = useNavigate();
@@ -18,6 +19,25 @@ const Square = ({ obj }) => {
 
   if (!obj) return null; // avoid rendering if no data
 
+  // Determine a valid image URL or fallback to placeholder.
+  function resolveImage(srcCandidate) {
+    if (!srcCandidate) return placeholderImage;
+    // strings: check for common invalid token or non-URL values
+    if (typeof srcCandidate === 'string') {
+      const s = srcCandidate.trim();
+      if (!s || s === 'ADD LATER') return placeholderImage;
+      if (s.startsWith('http://') || s.startsWith('https://')) return s;
+      // not an absolute URL -> treat as missing (use placeholder)
+      return placeholderImage;
+    }
+    // objects: prefer url/src fields if they look like full URLs
+    if (typeof srcCandidate === 'object') {
+      const u = srcCandidate.url || srcCandidate.src || srcCandidate.path || srcCandidate.filename;
+      if (typeof u === 'string' && (u.startsWith('http://') || u.startsWith('https://'))) return u;
+      return placeholderImage;
+    }
+    return placeholderImage;
+  }
 
   // This is the REAL definition — the one you intended.
   const {
@@ -31,6 +51,10 @@ const Square = ({ obj }) => {
 
   const clubName = club?.name || club?.clubName || 'Unknown Club';
 
+  const imageSrc = resolveImage(
+    obj.image || obj.imageUrl || obj.img || obj.photo || obj.poster || obj.photo
+  );
+
   return (
     <div
       role="button"
@@ -41,12 +65,12 @@ const Square = ({ obj }) => {
       }}
       className="cursor-pointer w-full"
     >
-      <div className="bg-card card-hover p-4 rounded-lg border border-gray-200/40 dark:border-gray-700/30 w-full h-full animate-fade-in flex flex-col items-center gap-4"> 
+      <div className="bg-card card-hover p-4 rounded-lg border border-gray-200/40 dark:border-gray-700/30 w-full h-full animate-fade-in flex flex-col items-center gap-4">
 
-        
+
         {/* <ImageHolder src={} alt="event" size={150} style={{ objectFit: 'contain' }} /> */}
         {/* When integrating with real data, replace the src prop above with something like: src={obj.imageUrl} */}
-        <ImageHolder  src = {obj.image} alt="event" size={150} style={{ objectFit: 'contain' }} />
+        <ImageHolder src={imageSrc} alt="event" size={150} style={{ objectFit: 'cover' }} />
 
         <div className="square-content text-center">
           <style>{`

@@ -49,10 +49,17 @@ const dataSchema = new mongoose.Schema({
   image: {
     type: String,
     default: 'ADD LATER',
+  },
+  // TTL field: document will be removed by Mongo when deleteAt is reached
+  deleteAt: {
+    type: Date,
+    default: null,
   }
 }, {
   timestamps: true, // Adds createdAt and updatedAt
 });
-// this is just a demo schema, change it to whatever you want
 
-module.exports = mongoose.model('Data', dataSchema); 
+// TTL index: expire documents when deleteAt is reached
+dataSchema.index({ deleteAt: 1 }, { expireAfterSeconds: 0 });
+
+module.exports = mongoose.model('Data', dataSchema);
