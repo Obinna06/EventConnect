@@ -1,40 +1,37 @@
 // backend/controllers/authController.js
-const User = require('../models/user');
-const bcrypt = require('bcryptjs');
+const User = require("../models/user");
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
 
 /**
  * POST /api/auth/register
  */
 exports.register = async (req, res, next) => {
   try {
-    console.log('ENTER register()', req.body); // you should see email & password here
-
     const { email, password } = req.body;
 
     if (!email || !password) {
-      return res.status(400).json({ error: 'Email and password are required.' });
+      return res.status(400).json({ error: "Email and password are required." });
     }
-    if (password.length < 8) {
-      return res.status(400).json({ error: 'Password must be at least 8 characters.' });
+    if (String(password).length < 8) {
+      return res.status(400).json({ error: "Password must be at least 8 characters." });
     }
 
-    const exists = await User.findOne({ email });
+    const exists = await User.findOne({ email: String(email).toLowerCase() });
     if (exists) {
-      return res.status(409).json({ error: 'Email already in use.' });
+      return res.status(409).json({ error: "Email already in use." });
     }
 
-    // hash the password and save under the schema field name: "password"
     const hash = await bcrypt.hash(String(password), 12);
-    const doc = await User.create({ email: String(email), password: hash });
+    const doc = await User.create({
+      email: String(email).toLowerCase(),
+      password: hash,
+    });
 
     return res.status(201).json({
-      user: { id: doc._id, email: doc.email, isAdmin: doc.isAdmin }
+      user: { id: doc._id, email: doc.email, isAdmin: doc.isAdmin },
     });
   } catch (err) {
-    console.error('REGISTER ERROR:', err);
-    if (err.name === 'ValidationError') {
-      return res.status(400).json({ error: err.message });
-    }
     return next(err);
   }
 };
@@ -44,83 +41,33 @@ exports.register = async (req, res, next) => {
  */
 exports.login = async (req, res, next) => {
   try {
-    console.log('LOGIN body:', req.body);
     const { email, password } = req.body;
 
-    if (!email || !password)
-      return res.status(400).json({ error: 'Email and password are required.' });
+    if (!email || !password) {
+      return res.status(400).json({ error: "Email and password are required." });
+    }
 
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email: String(email).toLowerCase() });
     if (!user) {
-      console.log('LOGIN fail: no user');
-      return res.status(401).json({ error: 'Invalid credentials.' });
+      return res.status(401).json({ error: "Invalid credentials." });
     }
 
     const ok = await bcrypt.compare(String(password), user.password);
     if (!ok) {
-      console.log('LOGIN fail: wrong password');
-      return res.status(401).json({ error: 'Invalid credentials.' });
+      return res.status(401).json({ error: "Invalid credentials." });
     }
 
-    console.log('LOGIN success for', email);
-    return res.json({ user: { id: user._id, email: user.email, isAdmin: user.isAdmin } });
-  } catch (err) {
-    console.error('LOGIN ERROR:', err);
-    return next(err);
-  }
-};
-
-
-
-   
-  //const passwordHash = await bcrypt.hash(password, 12);
-    /*
-    const user = await User.create({ first, last, email, passwordHash });*/
-   /*onsole.log('hashed password ok');
-    const user = await User.create({
-        email,
-        password: hash,
-    });
-
-
-    return res.status(201).json({
-      user: { id: user._id, first: user.first, last: user.last, email: user.email }
-    });
-  } catch (err) {
-    return next(err);
-  }
-};
-
-exports.login = async (req, res, next) => {
-  try {
-    const { email, password } = req.body;
-
-    const user = await User.findOne({ email });
-    if (!user) return res.status(401).json({ error: 'Invalid credentials.' });
-
-    const ok = await bcrypt.compare(password, user.passwordHash);
-    if (!ok) return res.status(401).json({ error: 'Invalid credentials.' });
-
-    // const token = jwt.sign({ sub: user._id, email: user.email }, process.env.JWT_SECRET, { expiresIn: '7d' });
+    const token = jwt.sign(
+      { sub: user._id.toString(), email: user.email, isAdmin: user.isAdmin },
+      process.env.JWT_SECRET,
+      { expiresIn: "7d" }
+    );
 
     return res.json({
-      user: { id: user._id, first: user.first, last: user.last, email: user.email }
-      // , token
+      user: { id: user._id, email: user.email, isAdmin: user.isAdmin },
+      token,
     });
   } catch (err) {
     return next(err);
   }
-};*/
-
-
-
-/*
-exports.login = async (req, res) => { // user data exists
 };
-
-exports.register = async (req, res) => { // user data doesnt, login button pressed etc
-};
-
-// just what i had in mind, feel free to change it
-
-// while there should be a "admin feature" , we can just do it manually thourgh postgres to get it working :)*/

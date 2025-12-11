@@ -1,6 +1,12 @@
 const mongoose = require('mongoose');
 
 const userSchema = new mongoose.Schema({
+name: { type: String, default: "" },
+studentId: { type: String, default: "" },
+course: { type: String, default: "" },
+year: { type: String, default: "" },
+
+
   email: {
     type: String,
     required: true,
@@ -26,6 +32,25 @@ const userSchema = new mongoose.Schema({
     ref: 'Society',
     default: [],
   },
+
+  memberships:{
+    type:[
+      {
+        society:{
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "Society",
+          required: true,
+        },
+        role:{
+          type: String,
+          default: "Member",
+          enum: ["Member", "Secretary", "Treasurer", "Chairperson", "Vice Chair"],
+        },
+      },
+    ],
+    default: [],
+  },
+  
   favoritedEvents: {
     type: [mongoose.Schema.Types.ObjectId],
     ref: 'Event',

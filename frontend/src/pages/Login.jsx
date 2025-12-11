@@ -1,13 +1,15 @@
 import { useState } from "react";
-import { Link } from "react-router-dom"; // this is my link for the sign up page 
+import { Link, useNavigate } from "react-router-dom";
 import "./Login.css";
 
 export default function Login() {
-  const [email, setEmail]       = useState("");
+  const navigate = useNavigate();
+
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError]       = useState("");
-  const [loading, setLoading]   = useState(false);
-  const [welcome, setWelcome]   = useState(false);
+
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   async function handleLogin(e) {
     e.preventDefault();
@@ -18,7 +20,7 @@ export default function Login() {
       const res = await fetch("http://localhost:5000/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password })
+        body: JSON.stringify({ email, password }),
       });
 
       const data = await res.json().catch(() => ({}));
@@ -28,8 +30,8 @@ export default function Login() {
         return;
       }
 
-      
-      setWelcome(true); // show welcome screen and stay on this page
+      localStorage.setItem("token", data.token);
+      navigate("/profile");
     } catch {
       setError("Network error. Please try again.");
     } finally {
@@ -37,22 +39,6 @@ export default function Login() {
     }
   }
 
-  // Welcome screen after successful login
-  if (welcome) {
-    return (
-      <div className="campus-page">
-        <div className="campus-card">
-          <h1 className="title">Welcome back!</h1>
-          <p className="muted">Signed in as <strong>{email}</strong></p>
-          <button className="btn btn--neutral" onClick={() => setWelcome(false)}>
-            Back
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  // Default login form
   return (
     <div className="campus-page">
       <div className="campus-card">

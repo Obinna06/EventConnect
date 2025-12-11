@@ -36,9 +36,14 @@ app.use((req,_res, next) => {
 
 const authRoutes = require('./routes/authRoutes');
 const dataRoutes = require('./routes/dataRoutes');
+const userRoutes = require('./routes/userRoutes');
+const societyRoutes = require("./routes/societyRoutes");
 
 app.use('/api/auth', authRoutes);
 app.use('/api/data', dataRoutes);
+app.use('/api/users', userRoutes);
+app.use("/api/societies", societyRoutes);
+
 
 // use PORT from .env (fallback to 5000)
 const PORT = process.env.PORT || 5000;
