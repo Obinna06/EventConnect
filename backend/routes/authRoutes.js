@@ -37,10 +37,17 @@ router.get(
     );
 
     console.log('OAuth callback succeeded for user:', req.user.email || req.user.id);
-    const frontend = (process.env.FRONTEND_URL || 'http://localhost:5173').trim();
-    const redirectUrl = `${frontend}/oauth-callback#token=${encodeURIComponent(
-      token
-    )}`;
+
+    // Normalize FRONTEND_URL to an absolute URL (ensure scheme present)
+    let frontend = (process.env.FRONTEND_URL || 'http://localhost:5173').trim();
+    if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(frontend)) {
+      // default to https if no scheme provided (adjust if you prefer http)
+      frontend = 'https://' + frontend;
+    }
+
+    // build absolute redirect URL and append token as hash
+    const base = new URL(frontend);
+    const redirectUrl = new URL('/oauth-callback', base).toString() + '#token=' + encodeURIComponent(token);
     console.log('Redirecting to frontend token URL:', redirectUrl);
 
     return res.redirect(redirectUrl);
