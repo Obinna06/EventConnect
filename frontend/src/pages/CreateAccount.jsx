@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import "./Login.css";
 
-import { BACKEND_URL } from "../config.js";
+const BACKEND_URL = import.meta.env.VITE_API_URL;
 
 export default function CreateAccount() {
   const [first, setFirst] = useState("");
@@ -26,52 +26,52 @@ export default function CreateAccount() {
   }
 
   //Block of code to have a false sumbmission because DB wasn't connected 
- /*ync function handleSubmit(e) {
+  /*ync function handleSubmit(e) {
+     e.preventDefault();
+     setError(""); setOk("");
+ 
+     const v = validate();
+     if (v) { setError(v); return; }
+ 
+     setLoading(true);
+     // placeholder "success" for now
+     await new Promise(r => setTimeout(r, 600));
+     setLoading(false);
+     setOk("Account created! You can now log in.");
+     setFirst(""); setLast(""); setEmail(""); setPassword(""); setConfirm(""); setAgree(false);
+   }*/
+
+  async function handleSubmit(e) {
     e.preventDefault();
-    setError(""); setOk("");
+    setError("");
+    setOk("");
 
     const v = validate();
     if (v) { setError(v); return; }
 
     setLoading(true);
-    // placeholder "success" for now
-    await new Promise(r => setTimeout(r, 600));
-    setLoading(false);
-    setOk("Account created! You can now log in.");
-    setFirst(""); setLast(""); setEmail(""); setPassword(""); setConfirm(""); setAgree(false);
-  }*/
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/auth/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ first, last, email, password })
+      });
 
-   async function handleSubmit(e) {
-  e.preventDefault();
-  setError(""); 
-  setOk("");
+      const data = await res.json();
 
-  const v = validate();
-  if (v) { setError(v); return; }
+      if (!res.ok) {
+        setError(data.error || "Sign up failed.");
+        return;
+      }
 
-  setLoading(true);
-  try {
-    const res = await fetch(`${BACKEND_URL}/api/auth/register`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ first, last, email, password })
-    });
-
-    const data = await res.json();
-
-    if (!res.ok) {
-      setError(data.error || "Sign up failed.");
-      return;
+      setOk("Account created! You can now log in.");
+      setFirst(""); setLast(""); setEmail(""); setPassword(""); setConfirm(""); setAgree(false);
+    } catch (err) {
+      setError("Network error. Please try again.");
+    } finally {
+      setLoading(false);
     }
-
-    setOk("Account created! You can now log in.");
-    setFirst(""); setLast(""); setEmail(""); setPassword(""); setConfirm(""); setAgree(false);
-  } catch (err) {
-    setError("Network error. Please try again.");
-  } finally {
-    setLoading(false);
   }
-}
 
 
   return (
@@ -82,7 +82,7 @@ export default function CreateAccount() {
 
         {error && <div className="alert">{error}</div>}
         {ok && (
-          <div className="alert" style={{borderColor:"#16a34a40", background:"#16a34a24", color:"#14532d"}}>
+          <div className="alert" style={{ borderColor: "#16a34a40", background: "#16a34a24", color: "#14532d" }}>
             {ok}
           </div>
         )}
@@ -91,36 +91,36 @@ export default function CreateAccount() {
           <div className="grid-2">
             <label className="field">
               <span className="label">First name</span>
-              <input className="input" placeholder="First name" value={first} onChange={e=>setFirst(e.target.value)} />
+              <input className="input" placeholder="First name" value={first} onChange={e => setFirst(e.target.value)} />
             </label>
 
             <label className="field">
               <span className="label">Last name</span>
-              <input className="input" placeholder="Last name" value={last} onChange={e=>setLast(e.target.value)} />
+              <input className="input" placeholder="Last name" value={last} onChange={e => setLast(e.target.value)} />
             </label>
           </div>
 
           <label className="field">
             <span className="label">College email</span>
             <input className="input" type="email" placeholder="name@college.ie"
-                   value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" />
+              value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" />
           </label>
 
           <label className="field">
             <span className="label">Password</span>
             <input className="input" type="password" placeholder="Create a password"
-                   value={password} onChange={e=>setPassword(e.target.value)} autoComplete="new-password" />
+              value={password} onChange={e => setPassword(e.target.value)} autoComplete="new-password" />
           </label>
 
           <label className="field">
             <span className="label">Confirm password</span>
             <input className="input" type="password" placeholder="Re-enter password"
-                   value={confirm} onChange={e=>setConfirm(e.target.value)} autoComplete="new-password" />
+              value={confirm} onChange={e => setConfirm(e.target.value)} autoComplete="new-password" />
           </label>
 
           <div className="meta-row">
             <label className="meta-left">
-              <input className="checkbox" type="checkbox" checked={agree} onChange={e=>setAgree(e.target.checked)} />
+              <input className="checkbox" type="checkbox" checked={agree} onChange={e => setAgree(e.target.checked)} />
               <span>I agree to the terms</span>
             </label>
             <a className="link" href="/privacy">Privacy</a>
