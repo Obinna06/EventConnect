@@ -7,7 +7,7 @@ const bcrypt = require('bcryptjs');
 
 const clientID = (process.env.GOOGLE_CLIENT_ID || '').trim();
 const clientSecret = (process.env.GOOGLE_CLIENT_SECRET || '').trim();
-const callbackURL = (process.env.GOOGLE_CALLBACK_URL || `${(process.env.BACKEND_URL || 'http://localhost:5000').trim()}/api/auth/google/callback`).trim();
+const callbackURL = (process.env.GOOGLE_CALLBACK_URL || `${(process.env.API_URL).trim()}/api/auth/google/callback`).trim();
 
 if (!clientID || !clientSecret) {
   console.warn('Google OAuth not configured: set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in .env to enable Google login.');
