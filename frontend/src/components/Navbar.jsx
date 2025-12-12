@@ -168,13 +168,15 @@ export default function Navbar() {
               <span className="text-sm">Map</span>
             </a>
 
-            <a
-              href="/favorites"
-              className="flex items-center gap-2 text-muted hover:text-foreground"
-            >
-              <Heart className="w-4 h-4" />{" "}
-              <span className="text-sm">Favorites</span>
-            </a>
+            {isToken && (
+              <a
+                href="/favorites"
+                className="flex items-center gap-2 text-muted hover:text-foreground"
+              >
+                <Heart className="w-4 h-4" />{" "}
+                <span className="text-sm">Favorites</span>
+              </a>
+            )}
 
             {isToken ? (
               <a

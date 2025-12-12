@@ -4,6 +4,8 @@ import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import ImageDragAndDrop from "../components/ImageDragAndDrop";
 
+
+
 const BACKEND_URL = import.meta.env.VITE_API_URL;
 import ClubSelector from "../components/ClubSelector";
 
@@ -108,7 +110,7 @@ export default function AddEvent() {
   const shell = { maxWidth: 520, margin: "0 auto", textAlign: "left" };
   const row = { display: "flex", flexDirection: "column", gap: 6 };
   const label = { fontWeight: 600, fontSize: 14 };
-  const input = { padding: "8px 10px", borderRadius: 8, border: "1px solid #ddd" };
+  const input = { border: "5px  var(--color-primary)" };
   const actions = { display: "flex", gap: 10, marginTop: 12 };
 
   // ensure the main content can scroll and starts at the top
@@ -152,7 +154,7 @@ export default function AddEvent() {
 
           <div style={row}>
             <label style={label} htmlFor="eventName">Event Name</label>
-            <input id="eventName" name="eventName" value={form.eventName} onChange={handleChange} style={input} required />
+            <input className="color-primary" id="eventName" name="eventName" value={form.eventName} onChange={handleChange} style={input} required />
           </div>
 
           <div style={{ display: "grid", gap: 12, gridTemplateColumns: "1fr 1fr" }}>
