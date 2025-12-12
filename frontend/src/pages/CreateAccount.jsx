@@ -120,8 +120,41 @@ export default function CreateAccount() {
 
           <div className="meta-row">
             <label className="meta-left">
-              <input className="checkbox" type="checkbox" checked={agree} onChange={e => setAgree(e.target.checked)} />
-              <span>I agree to the terms</span>
+              {/* custom visible checkbox (replaces hidden/overridden native checkbox) */}
+              <div
+                role="checkbox"
+                aria-checked={agree}
+                tabIndex={0}
+                onClick={() => setAgree(!agree)}
+                onKeyDown={(e) => {
+                  if (e.key === " " || e.key === "Enter") {
+                    e.preventDefault();
+                    setAgree(!agree);
+                  }
+                }}
+                style={{ display: "inline-flex", alignItems: "center", gap: 8, cursor: "pointer", userSelect: "none" }}
+              >
+                <div
+                  style={{
+                    width: 18,
+                    height: 18,
+                    border: "2px solid #64748b",
+                    borderRadius: 6,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    background: agree ? "#2563eb" : "#ffffff",
+                    boxSizing: "border-box",
+                  }}
+                >
+                  {agree && (
+                    <svg width="12" height="10" viewBox="0 0 12 10" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
+                      <path d="M1 5L4 8L11 1" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  )}
+                </div>
+                <span>I agree to the terms</span>
+              </div>
             </label>
             <a className="link" href="/privacy">Privacy</a>
           </div>
