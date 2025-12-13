@@ -8,4 +8,7 @@ router.get('/', dataController.getAllData);
 // use this to get a specific item according to id, probably gonna want this for the "clicking in title" feature
 router.get('/:id', dataController.getDataById);
 
+// PUT (update) an event by ID
+router.put('/:id', dataController.updateData);
+
 module.exports = router;

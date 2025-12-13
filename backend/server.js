@@ -38,15 +38,17 @@ const authRoutes = require('./routes/authRoutes');
 const dataRoutes = require('./routes/dataRoutes');
 const userRoutes = require('./routes/userRoutes');
 const societyRoutes = require("./routes/societyRoutes");
+const searchRoutes = require('./routes/searchRoutes'); //Added search routes
 
 app.use('/api/auth', authRoutes);
 app.use('/api/data', dataRoutes);
 app.use('/api/users', userRoutes);
 app.use("/api/societies", societyRoutes);
+app.use('/api/search', searchRoutes); //Using search routes
 
 
 // use PORT from .env (fallback to 5000)
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
