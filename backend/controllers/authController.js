@@ -2,6 +2,8 @@
 const User = require('../models/user');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const crypto = require('crypto');
+const sendEmail = require('../config/sendEmail');
 
 /**
  * POST /api/auth/register
@@ -45,9 +47,6 @@ exports.register = async (req, res, next) => {
     });
   } catch (err) {
     console.error('REGISTER ERROR:', err);
-    if (err.name === 'ValidationError') {
-      return res.status(400).json({ error: err.message });
-    }
     return next(err);
   }
 };
@@ -77,9 +76,7 @@ exports.login = async (req, res, next) => {
     }
 
     console.log('LOGIN success for', email);
-
-    // CHANGED: unified secret + role fields in payload
-    const secret = (process.env.JWT_SECRET || 'devsecret').trim(); // CHANGED
+    const secret = (process.env.JWT_SECRET || 'devsecret').trim(); 
     const token = jwt.sign(
       {
         userId: user._id,
@@ -97,8 +94,8 @@ exports.login = async (req, res, next) => {
       user: {
         id: user._id,
         email: user.email,
-        isSuperAdmin: user.isSuperAdmin, // NEW
-        isAdmin: user.isAdmin,           // NEW
+        isSuperAdmin: user.isSuperAdmin, 
+        isAdmin: user.isAdmin,           
         adminOf: user.adminOf,
       },
     });
@@ -108,7 +105,65 @@ exports.login = async (req, res, next) => {
   }
 };
 
-// for JWT-based "me"
+/**
+ * POST /api/auth/forgot-password
+ */
+exports.forgotPassword = async (req, res) => {
+  const { email } = req.body;
+
+  const user = await User.findOne({ email });
+  if (!user) {
+    return res.json({ message: 'If the email exists, a reset link has been sent.' });
+  }
+
+  const token = crypto.randomBytes(32).toString('hex');
+
+  user.resetPasswordToken = token;
+  user.resetPasswordExpires = Date.now() + 15 * 60 * 1000;
+  await user.save();
+
+  const resetUrl = `${process.env.FRONTEND_URL}/reset-password?token=${token}`;
+
+  await sendEmail({
+    to: user.email,
+    subject: 'Reset your password',
+    text: `Click the link to reset your password:\n\n${resetUrl}`
+  });
+
+  return res.json({ message: 'If the email exists, a reset link has been sent.' });
+};
+
+/**
+ * POST /api/auth/reset-password
+ */
+exports.resetPassword = async (req, res) => {
+  const { token, password } = req.body;
+
+  if (!password || password.length < 8) {
+    return res.status(400).json({ error: 'Password must be at least 8 characters.' });
+  }
+
+  const user = await User.findOne({
+    resetPasswordToken: token,
+    resetPasswordExpires: { $gt: Date.now() }
+  });
+
+  if (!user) {
+    return res.status(400).json({ error: 'Invalid or expired token.' });
+  }
+
+  user.password = await bcrypt.hash(String(password), 12);
+  user.resetPasswordToken = undefined;
+  user.resetPasswordExpires = undefined;
+  await user.save();
+
+  return res.json({ message: 'Password updated successfully.' });
+};
+
+/**
+ * GET /api/auth/me
+ */
+
 exports.me = async (req, res) => {
   try {
     const auth = req.headers.authorization;
@@ -122,7 +177,7 @@ exports.me = async (req, res) => {
     const user = await User.findById(payload.userId).select('-password');
     if (!user) return res.status(404).json({ error: 'User not found' });
     res.json({ user });
-  } catch (err) {
+  } catch {
     res.status(401).json({ error: 'Invalid token' });
   }
 };

@@ -11,7 +11,6 @@ export default function AddEvent() {
   const navigate = useNavigate();
   const [selectedClubId, setSelectedClubId] = useState("");
   const [imageUrl, setImageUrl] = useState(null);
-
   const [form, setForm] = useState({
     eventName: "",
     date: "",
@@ -25,6 +24,27 @@ export default function AddEvent() {
 
   const [submitting, setSubmitting] = useState(false);
   const [msg, setMsg] = useState("");
+  const [clubs, setClubs] = useState([]);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
+  useEffect(() => {
+    const user = JSON.parse(localStorage.getItem("user"));
+    const userId = user?._id || user?.id;
+    if (!userId) return;
+
+    fetch(`http://localhost:5000/api/clubs/admin/${userId}`)
+      .then(res => res.json())
+      .then(data => {
+        setClubs(data);
+        if (data.length === 1) {
+          setForm(f => ({ ...f, clubId: data[0]._id }));
+        }
+      })
+      .catch(err => console.error("Error fetching clubs:", err));
+  }, []);
 
   const handleChange = (e) => {
     const { name, type, checked, value } = e.target;
@@ -57,6 +77,14 @@ export default function AddEvent() {
 
     setSubmitting(true);
     setMsg("");
+
+    const user = JSON.parse(localStorage.getItem("user"));
+    const userId = user?._id || user?.id;
+    if (!userId) {
+      setMsg("User not logged in.");
+      setSubmitting(false);
+      return;
+    }
 
     try {
       const user = (() => {
@@ -95,8 +123,8 @@ export default function AddEvent() {
         throw new Error(text || `Request failed (${res.status})`);
       }
 
-      setMsg("Event Added");
-      setTimeout(() => navigate("/dashboard"), 350);
+      setMsg("✅ Event added!");
+      setTimeout(() => navigate("/dashboard"), 500);
     } catch (e2) {
       console.error(e2);
       setMsg(e2.message || "Something went wrong.");

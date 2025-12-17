@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "./Login.css";
+<<<<<<< HEAD
 
+=======
+>>>>>>> AddEventFinal
 import { BACKEND_URL } from "../config.js";
 
 export default function Login() {
@@ -93,6 +96,11 @@ export default function Login() {
             {loading ? "Signing in..." : "Log in"}
           </button>
         </form>
+
+        {/* ✅ ADD THIS LINE HERE */}
+        <p className="fineprint">
+          <Link className="link" to="/forgot-password">Forgot your password?</Link>
+        </p>
 
         <p className="fineprint">
           Don’t have an account? <Link className="link" to="/signup">Sign up</Link>
