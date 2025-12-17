@@ -45,7 +45,7 @@ const SquareHolder = ({ tasks = [], minItemWidth = 220, gap = 12, onTaskClick = 
 
     return (
         <div className={containerClass} style={{ ...containerStyle, paddingTop }}>
-            {tasks.map((task, idx) => {
+            {Array.isArray(tasks) && tasks.map((task, idx) => {
                 const key = task._id || task.id || idx;
                 return (
                     <div

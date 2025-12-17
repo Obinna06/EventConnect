@@ -1,15 +1,16 @@
 // backend/controllers/authController.js
 const User = require('../models/user');
 const bcrypt = require('bcryptjs');
-
-const jwt = require('jsonwebtoken'); // this is how we handle token stuff
+const jwt = require('jsonwebtoken');
+const crypto = require('crypto');
+const sendEmail = require('../config/sendEmail');
 
 /**
  * POST /api/auth/register
  */
 exports.register = async (req, res, next) => {
   try {
-    console.log('ENTER register()', req.body); // you should see email & password here
+    console.log('ENTER register()', req.body);
 
     const { email, password } = req.body;
 
@@ -25,7 +26,6 @@ exports.register = async (req, res, next) => {
       return res.status(409).json({ error: 'Email already in use.' });
     }
 
-    // hash the password and save under the schema field name: "password"
     const hash = await bcrypt.hash(String(password), 12);
     const doc = await User.create({ email: String(email), password: hash });
 
@@ -34,9 +34,6 @@ exports.register = async (req, res, next) => {
     });
   } catch (err) {
     console.error('REGISTER ERROR:', err);
-    if (err.name === 'ValidationError') {
-      return res.status(400).json({ error: err.message });
-    }
     return next(err);
   }
 };
@@ -64,11 +61,7 @@ exports.login = async (req, res, next) => {
       return res.status(401).json({ error: 'Invalid credentials.' });
     }
 
-    console.log('LOGIN success for', email);
-
-    // Create a JWT token for the user
-    const token = jwt.sign
-    (
+    const token = jwt.sign(
       {
         userId: user._id,
         email: user.email,
@@ -78,34 +71,88 @@ exports.login = async (req, res, next) => {
       { expiresIn: '7d' }
     );
 
-    return res.json // return the token and user info
-    ({
+    return res.json({
       token,
-      user: { id: user._id, email: user.email, isAdmin: user.isAdmin } 
+      user: { id: user._id, email: user.email, isAdmin: user.isAdmin }
     });
-
   } catch (err) {
     console.error('LOGIN ERROR:', err);
     return next(err);
   }
 };
 
-//for jwt autenticaimg 
+/**
+ * POST /api/auth/forgot-password
+ */
+exports.forgotPassword = async (req, res) => {
+  const { email } = req.body;
 
+  const user = await User.findOne({ email });
+  if (!user) {
+    return res.json({ message: 'If the email exists, a reset link has been sent.' });
+  }
+
+  const token = crypto.randomBytes(32).toString('hex');
+
+  user.resetPasswordToken = token;
+  user.resetPasswordExpires = Date.now() + 15 * 60 * 1000;
+  await user.save();
+
+  const resetUrl = `${process.env.FRONTEND_URL}/reset-password?token=${token}`;
+
+  await sendEmail({
+    to: user.email,
+    subject: 'Reset your password',
+    text: `Click the link to reset your password:\n\n${resetUrl}`
+  });
+
+  return res.json({ message: 'If the email exists, a reset link has been sent.' });
+};
+
+/**
+ * POST /api/auth/reset-password
+ */
+exports.resetPassword = async (req, res) => {
+  const { token, password } = req.body;
+
+  if (!password || password.length < 8) {
+    return res.status(400).json({ error: 'Password must be at least 8 characters.' });
+  }
+
+  const user = await User.findOne({
+    resetPasswordToken: token,
+    resetPasswordExpires: { $gt: Date.now() }
+  });
+
+  if (!user) {
+    return res.status(400).json({ error: 'Invalid or expired token.' });
+  }
+
+  user.password = await bcrypt.hash(String(password), 12);
+  user.resetPasswordToken = undefined;
+  user.resetPasswordExpires = undefined;
+  await user.save();
+
+  return res.json({ message: 'Password updated successfully.' });
+};
+
+/**
+ * GET /api/auth/me
+ */
 exports.me = async (req, res) => {
   try {
     const auth = req.headers.authorization;
     if (!auth) return res.status(401).json({ error: 'No token' });
     const token = auth.split(' ')[1];
-    const payload = require('jsonwebtoken').verify(token, process.env.JWT_SECRET);
-    const User = require('../models/user');
+    const payload = jwt.verify(token, process.env.JWT_SECRET);
     const user = await User.findById(payload.userId).select('-password');
     if (!user) return res.status(404).json({ error: 'User not found' });
     res.json({ user });
-  } catch (err) {
+  } catch {
     res.status(401).json({ error: 'Invalid token' });
   }
 };
+
 
 
    

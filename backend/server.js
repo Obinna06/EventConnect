@@ -28,6 +28,20 @@ app.use(passport.session());
 app.use(require('cors')({ origin: process.env.FRONTEND_URL, credentials: true }));
 app.use(express.json());
 
+const Club = require("./models/club");
+
+app.get("/api/clubs/admin/:userId", async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const clubs = await Club.find({ admins: userId }).select("_id name");
+    res.json(clubs);
+  } catch (err) {
+    console.error("Error fetching clubs for admin:", err);
+    res.status(500).json({ error: "Server error" });
+  }
+});
+
+
 // app.use((req,_res, next) => {
 //   console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
 //   next();

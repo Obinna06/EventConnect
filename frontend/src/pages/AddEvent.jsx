@@ -1,11 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import "./AddEvent.css";
 
 export default function AddEvent() {
   const navigate = useNavigate();
-
   const [form, setForm] = useState({
     eventName: "",
     date: "",
@@ -14,11 +13,33 @@ export default function AddEvent() {
     location: "",
     description: "",
     RSVPNeeded: false,
-    tags: "", 
+    tags: "",
+    clubId: "",
   });
 
   const [submitting, setSubmitting] = useState(false);
   const [msg, setMsg] = useState("");
+  const [clubs, setClubs] = useState([]);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
+  useEffect(() => {
+    const user = JSON.parse(localStorage.getItem("user"));
+    const userId = user?._id || user?.id;
+    if (!userId) return;
+
+    fetch(`http://localhost:5000/api/clubs/admin/${userId}`)
+      .then(res => res.json())
+      .then(data => {
+        setClubs(data);
+        if (data.length === 1) {
+          setForm(f => ({ ...f, clubId: data[0]._id }));
+        }
+      })
+      .catch(err => console.error("Error fetching clubs:", err));
+  }, []);
 
   const handleChange = (e) => {
     const { name, type, checked, value } = e.target;
@@ -33,7 +54,7 @@ export default function AddEvent() {
     if (!form.endTime) return "End time is required";
     if (!form.location.trim()) return "Location is required";
     if (!form.description.trim()) return "Description is required";
-    // quick time ordering check on same day
+    if (!form.clubId) return "You must select a club";
     const start = new Date(`${form.date}T${form.startTime}`);
     const end = new Date(`${form.date}T${form.endTime}`);
     if (!(end > start)) return "End time must be after start time";
@@ -51,6 +72,14 @@ export default function AddEvent() {
     setSubmitting(true);
     setMsg("");
 
+    const user = JSON.parse(localStorage.getItem("user"));
+    const userId = user?._id || user?.id;
+    if (!userId) {
+      setMsg("User not logged in.");
+      setSubmitting(false);
+      return;
+    }
+
     try {
       const payload = {
         eventName: form.eventName.trim(),
@@ -64,9 +93,13 @@ export default function AddEvent() {
           .split(",")
           .map((t) => t.trim())
           .filter(Boolean),
+        createdBy: userId,
+        lastUpdatedBy: userId,
+        clubId: form.clubId,
+        muLifeLink: "",
       };
 
-      const res = await fetch("http://localhost:3000/api/data", {
+      const res = await fetch("http://localhost:5000/api/data", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -77,8 +110,8 @@ export default function AddEvent() {
         throw new Error(text || `Request failed (${res.status})`);
       }
 
-      setMsg("Event Added");
-      setTimeout(() => navigate("/dashboard"), 350);
+      setMsg("✅ Event added!");
+      setTimeout(() => navigate("/dashboard"), 500);
     } catch (e2) {
       console.error(e2);
       setMsg(e2.message || "Something went wrong.");
@@ -138,6 +171,16 @@ export default function AddEvent() {
             <label style={label} htmlFor="tags">Tags (comma separated)</label>
             <input id="tags" name="tags" placeholder="commuter, stem, sport" value={form.tags} onChange={handleChange} style={input} />
           </div>
+        </div>
+
+        <div style={row}>
+          <label style={label} htmlFor="clubId">Select Club</label>
+          <select id="clubId" name="clubId" value={form.clubId} onChange={handleChange} style={input} required>
+            <option value="">-- Choose a club --</option>
+            {clubs.map((club) => (
+              <option key={club._id} value={club._id}>{club.name}</option>
+            ))}
+          </select>
         </div>
 
         <div style={actions}>

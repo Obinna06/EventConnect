@@ -155,25 +155,3 @@ function Dashboard() {
 }
 
 export default Dashboard;
-
-// I HAVE PUT THE CURRENT TASK SCHEMA BELOW, IT IS IN JSON FORMAT
-// USE THE NAMES ON THE LEFT HAND SIDE TO GRAB THE DATA FROM AN OBJECT
-
-// {
-//     "_id":{"$oid":"68e7deb66c1c8cb3254a235c"},
-//     "eventName":"DUMMY MEETING",
-//     "date":"12/12/2025",
-//     "startTime":"14:30:00",
-//     "endTime":"16:00:00",
-//     "RSVPNeeded":true,
-//     "location":"TSI 1",
-//     "description":"DUMMY TEXT",
-//     "tags":["commuter","stem","sport"],
-//     "createdBy":{"$oid":"6712345678901234567890ab"},
-//     "muLifeLink":"https://mulife.ie"
-//     "clubId": {"$oid":"68e8ee4fcb948e0ad9fd4120"} //THIS LINKS TO SEPERATE MONGODB DATABASE FOR CLUBS
-// }
-
-// each lookup will take the clubId from the event and match it to the _id in the clubs collection
-// then it will add a "club" field to the event containing the matched club document
-// so you can access the club data like event.club.name, event.club.description, etc.

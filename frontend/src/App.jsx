@@ -9,9 +9,10 @@ import ClubInfo from './pages/ClubInfo';
 import CreateAccount from './pages/CreateAccount';
 import Profile from './pages/Profile';
 import OauthCallback from './pages/OauthCallback.jsx';
-
 import MapPage from './pages/Map';
 import AddEvent from './pages/AddEvent';
+import ForgotPassword from './pages/ForgotPassword.jsx';
+import ResetPassword from "./pages/ResetPassword";
 
 
 
@@ -31,6 +32,8 @@ function App() {
           <Route path= "/profile" element= {<Profile />} />
           <Route path="/oauth-callback" element={<OauthCallback />} />
           <Route path="/add" element={<AddEvent />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
         </Routes>
     </Router>
   );

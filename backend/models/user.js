@@ -31,6 +31,14 @@ const userSchema = new mongoose.Schema({
     ref: 'Event',
     default: [],
   },
+
+  resetPasswordToken: {
+    type: String,
+  },
+  resetPasswordExpires: {
+    type: Date,
+  },
+
 }, {
   timestamps: true,
 });
