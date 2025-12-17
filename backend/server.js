@@ -64,9 +64,7 @@ app.use(
 app.use(passport.initialize());
 app.use(passport.session());
 
-<<<<<<< HEAD
-/**
-=======
+
 app.use(require('cors')({ origin: process.env.FRONTEND_URL, credentials: true }));
 app.use(express.json());
 
@@ -104,9 +102,7 @@ app.get("/api/clubs/admin/:userId", async (req, res) => {
 // For now, data should roughly look like this, feel free to message the groupchat if you think something should be altered
 
 
->>>>>>> AddEventFinal
 
- */
 const authRoutes = require('./routes/authRoutes');
 const dataRoutes = require('./routes/dataRoutes');
 const searchRoutes = require('./routes/searchRoutes');
@@ -119,7 +115,6 @@ app.use('/api/search', searchRoutes);
 app.use('/api/clubs', clubRoutes); // 
 app.use('/api/user', userRoutes);
 
-<<<<<<< HEAD
 /**
  * Server start
  
@@ -135,14 +130,3 @@ console.log(
   ' FRONTEND_URL=',
   (process.env.FRONTEND_URL || '').trim()
 );
-
-
-
-=======
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server running on ${PORT}`));
-
-
-
-
->>>>>>> AddEventFinal

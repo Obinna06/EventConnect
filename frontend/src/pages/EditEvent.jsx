@@ -32,10 +32,7 @@ function EditEvent() {
     const fetchEvent = async () => {
       try {
         const res = await fetch(`${BACKEND_URL}/api/data/${id}`);
-<<<<<<< HEAD
         if (!res.ok) throw new Error("Failed to fetch event");
-=======
->>>>>>> AddEventFinal
         const data = await res.json();
         // attach raw event first
         setEvent((prev) => ({ ...prev, ...data }));
@@ -79,11 +76,7 @@ function EditEvent() {
     e.preventDefault();
     setSaving(true);
     try {
-<<<<<<< HEAD
       const token = localStorage.getItem("token");
-=======
-      // PUT request sends updated event data to backend
->>>>>>> AddEventFinal
       const res = await fetch(`${BACKEND_URL}/api/data/${id}`, {
         method: "PUT",
         headers: {
